@@ -153,7 +153,10 @@ function viewHome(){
     ['#/prayer','prayer','الصلاة والقبلة','المواقيت والاتجاه'],
     ['#/learn','learn','التعليم والفقه','فتاوى من دار الإفتاء'],
     ['#/stories','stories','القصص والسيرة','قصص القرآن ومحطات السيرة'],
-    ['#/quiz','quiz','المسابقات','أسئلة ومراجعها']
+    ['#/quiz','quiz','المسابقات','أسئلة ومراجعها'],
+    ['#/ask','learn','اسأل','وصّل سؤالك لمصدر موثوق'],
+    ['#/sheikhs','stories','الدعاة والمشايخ','مواقع وقنوات رسمية'],
+    ['#/fasting','prayer','الصيام','أيام الصيام وفضلها']
   ];
   var th='';
   for(var i=0;i<tiles.length;i++){
@@ -208,6 +211,8 @@ function viewMore(){
     ['#/learn','learn','تعلّم','الفقه والدروس'],
     ['#/stories','stories','القصص والسيرة','قصص القرآن ومحطات السيرة'],
     ['#/fasting','prayer','الصيام','أيام الصيام وفضلها ومواعيدها'],
+    ['#/sheikhs','stories','الدعاة والمشايخ','مواقعهم وقنواتهم الرسمية'],
+    ['#/ask','learn','اسأل','بنوصلك لمصدر مفتوح'],
     ['#/quiz','quiz','المسابقات','تحديات وأسئلة بمراجعها'],
     ['#/tasbih','adhkar','المسبحة','عدّاد تسبيح يشتغل أوفلاين'],
     ['#/sources','learn','المصادر','كل مصدر ومحتواه'],
@@ -729,11 +734,11 @@ function viewSources(){
      '<div class="small">من كتاب <b>«حصن المسلم من أذكار الكتاب والسنة»</b> — د. سعيد بن علي بن وهف القحطاني، عن طريق الموقع الرسمي للكتاب.</div>'+
      '<div class="src"><a href="https://www.hisnmuslim.com" target="_blank" rel="noopener">hisnmuslim.com</a><br>عدد التكرار المذكور هو ما ورد في الكتاب نفسه. الكتاب المطبوع بيذكر تخريج كل ذكر؛ وده مش متاح في نسخة الموقع، فبنعرض اسم الكتاب والذكر بدل ما نكتب تخريج مش متأكدين منه.</div></div>';
   h+='<div class="card"><div class="card-h"><span class="dot"></span>الفقه والفتاوى</div>'+
-     '<div class="small">كل درس في «التعليم والفقه» هو فتوى منشورة على موقع <b>دار الإفتاء المصرية</b>، ومكتوب معاها رقم الفتوى وتاريخها واسم المفتي ولينك الفتوى الأصلية.</div>'+
-     '<div class="src"><a href="https://www.dar-alifta.org" target="_blank" rel="noopener">dar-alifta.org</a></div></div>';
+     '<div class="small">كل فتوى أو درس في التطبيق منقول من مصدر مسمّى، ومكتوب معاه رقم الفتوى ولينك الأصل. المصادر: <b>دار الإفتاء المصرية</b>، و<b>إسلام ويب</b>، و<b>موقع الشيخ ابن باز</b>، و<b>موقع الشيخ ابن عثيمين</b>. ولما المذاهب تختلف بنسمّي المذهب صريح بدل ما نختار واحد من غير ما نقول.</div>'+
+     '<div class="src"><a href="https://www.dar-alifta.org" target="_blank" rel="noopener">dar-alifta.org</a> · <a href="https://www.islamweb.net" target="_blank" rel="noopener">islamweb.net</a> · <a href="https://binbaz.org.sa" target="_blank" rel="noopener">binbaz.org.sa</a> · <a href="https://binothaimeen.net" target="_blank" rel="noopener">binothaimeen.net</a></div></div>';
   h+='<div class="card"><div class="card-h"><span class="dot"></span>مواقيت الصلاة والقبلة</div>'+
-     '<div class="small">المواقيت محسوبة بطريقة <b>الهيئة المصرية العامة للمساحة</b> عن طريق <b>Aladhan API</b>، وزاوية القبلة محسوبة هندسيًا من إحداثيات المدينة إلى الكعبة.</div>'+
-     '<div class="src"><a href="https://aladhan.com" target="_blank" rel="noopener">aladhan.com</a></div></div>';
+     '<div class="small">المواقيت بتتحسب على جهازك من إحداثيات المدينة نفسها (مش باسم المدينة)، بطريقة <b>الهيئة المصرية العامة للمساحة</b>، فبتشتغل من غير إنترنت. زاوية القبلة محسوبة هندسيًا من الإحداثيات إلى الكعبة.</div>'+
+     '<div class="src">معادلات المواقيت معتمدة على حساب الشمس، والاختبارات اللي عملناها بتطابق مواقيت الهيئة المصرية للمدن المصرية.</div></div>';
   h+='<div class="card"><div class="card-h"><span class="dot"></span>القصص والسيرة</div>'+
      '<div class="small">القصص والمحطات معروضة بنصوص الآيات نفسها وتفسير «الميسر»، من غير أي سرد مكتوب من عندنا. التاريخ مكتوب بس لما يكون من مصدر مسمّى (تاريخ غزوة بدر من دار الإفتاء).</div></div>';
   h+='<div class="note">لو لقيت خطأ في نص آية أو ذكر أو فتوى، ده مش مقصود — كل النصوص منقولة من مصادرها، وأي تصحيح بيبدأ من المصدر الأصلي.</div>';
@@ -899,6 +904,63 @@ function srcRow(s){
   return '<div class="src">المصدر: <a href="'+esc(s.url)+'" target="_blank" rel="noopener">'+esc(s.name)+'</a></div>';
 }
 
+
+/* ============================ الدعاة والمشايخ ============================ */
+function viewSheikhs(){
+  navBar('more');
+  loader('بجيب قائمة الشيوخ…');
+  data('sheikhs').then(function(SH){
+    var h=topbar('الدعاة والمشايخ','مواقعهم الرسمية');
+    h+='<div class="note">'+esc(SH.note)+'</div>';
+    h+='<div class="card">';
+    for(var i=0;i<SH.sheikhs.length;i++){
+      var s=SH.sheikhs[i];
+      h+='<div class="sh"><div class="shn">'+esc(s.name)+'</div>'+
+         '<div class="shr">'+esc(s.role)+'</div>'+
+         '<div class="sht">'+esc(s.text)+'</div><div class="shl">';
+      for(var j=0;j<s.links.length;j++){
+        h+='<a class="shlink" href="'+esc(s.links[j].url)+'" target="_blank" rel="noopener">'+esc(s.links[j].label)+' ↗</a>';
+      }
+      h+='</div></div>';
+    }
+    h+='</div>'+QUIET;
+    appEl.innerHTML=h;
+  }).catch(function(){ fail(); });
+}
+
+
+/* ============================ اسأل ============================ */
+var ASK_TOPICS=['الوضوء','الصلاة','الزكاة','الصيام','الحج','النكاح','الطلاق','البيوع','الأيمان','المواريث'];
+var ASK_SRC=[
+  {n:'دار الإفتاء المصرية', d:'بحث في فتاوى الدار', u:function(q){ return 'https://www.dar-alifta.org/ar/search?q='+encodeURIComponent(q); }},
+  {n:'إسلام ويب', d:'بحث في فتاوى إسلام ويب (عن طريق جوجل)', u:function(q){ return 'https://www.google.com/search?q=site%3Aislamweb.net+'+encodeURIComponent(q); }},
+  {n:'موقع الشيخ ابن باز', d:'بحث في فتاوى ومقالات الموقع', u:function(q){ return 'https://binbaz.org.sa/search?q='+encodeURIComponent(q); }},
+  {n:'موقع الشيخ ابن عثيمين', d:'بحث في فتاوى الموقع (عن طريق جوجل)', u:function(q){ return 'https://www.google.com/search?q=site%3Abinothaimeen.net+'+encodeURIComponent(q); }}
+];
+function viewAsk(){
+  navBar('more');
+  var h=topbar('اسأل','بنوصلك لمصدر مفتوح');
+  h+='<div class="note">إحنا مش بنفتي. بتكتب سؤالك، والتطبيق بيفتحلك البحث في موقع عالم موثوق، والفتوى تقراها من المصدر نفسه. لو السؤال في أمر شخصي أو طلاق أو مواريث، اسأل عالم متخصص مش تطبيق.</div>';
+  h+='<div class="card"><div class="card-h"><span class="dot"></span>سؤالك</div>'+
+     '<input id="askq" class="askin" type="search" placeholder="اكتب سؤالك… مثال: حكم المسح على الجورب" autocomplete="off">'+
+     '<div class="chips" id="askchips">';
+  for(var i=0;i<ASK_TOPICS.length;i++) h+='<button class="chip" data-act="asktopic" data-t="'+esc(ASK_TOPICS[i])+'">'+esc(ASK_TOPICS[i])+'</button>';
+  h+='</div></div>';
+  h+='<div class="section"><h3>اسأل في</h3></div><div class="card">';
+  for(var j=0;j<ASK_SRC.length;j++){
+    h+='<div class="row" style="gap:10px"><span><span class="t">'+esc(ASK_SRC[j].n)+'</span><br><span class="s">'+esc(ASK_SRC[j].d)+'</span></span>'+
+       '<button class="btn" style="margin-inline-start:auto;white-space:nowrap" data-act="askgo" data-i="'+j+'">ابحث</button></div>';
+  }
+  h+='</div>';
+  h+='<div class="note">بعض المواقع مش بتقبل لينك فيه السؤال، فبنفتح جوجل مقصور على الموقع نفسه — النتيجة بتفضل من الموقع الرسمي.</div>';
+  h+=QUIET;
+  appEl.innerHTML=h;
+}
+function askQuery(){
+  var e=document.getElementById('askq');
+  return e? String(e.value||'').trim() : '';
+}
+
 /* ============================ الراوتر ============================ */
 var timers=[];
 function stopTimers(){ for(var i=0;i<timers.length;i++) clearInterval(timers[i]); timers=[]; }
@@ -919,6 +981,8 @@ function route(){
   if(r==='seerah') return viewSeerah(a);
   if(r==='quiz') return a?startQuiz(a):viewQuiz();
   if(r==='fasting') return viewFasting();
+  if(r==='sheikhs') return viewSheikhs();
+  if(r==='ask') return viewAsk();
   if(r==='sources') return viewSources();
   if(r==='settings') return viewSettings();
   if(r==='install'){ location.hash='#/settings'; return; }
@@ -950,6 +1014,14 @@ document.addEventListener('click',function(e){
     if(act==='dhikr'){ dhikrTap(+t.getAttribute('data-door'),+t.getAttribute('data-idx'),+t.getAttribute('data-c')); return; }
     if(act==='tbpreset'){ return; }
     if(act==='tbreset'){ store.set('deenna.tb',{p:store.get('deenna.tb',{p:0}).p,n:0}); viewTasbih(); return; }
+    if(act==='asktopic'){ var qe=document.getElementById('askq'); if(qe){ qe.value=t.getAttribute('data-t'); qe.focus(); } return; }
+    if(act==='askgo'){
+      var q=askQuery();
+      if(q.length<3){ toast('اكتب سؤالك الأول'); return; }
+      var src=ASK_SRC[+t.getAttribute('data-i')];
+      if(src) window.open(src.u(q),'_blank','noopener');
+      return;
+    }
     if(act==='calnav'){
       var st=hMonthStart(fastAnchor), step=+t.getAttribute('data-d');
       if(st){
