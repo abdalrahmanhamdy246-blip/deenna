@@ -1,7 +1,7 @@
 /* ديننا — service worker */
-const V='deenna-v3';
+const V='deenna-v4';
 const SHELL=['./','index.html','app.css','app.js','fonts.js','manifest.webmanifest',
-  'learn.json','fasting.json','stories.json','seerah.json','quiz.json','adhkar.json','qmeta.json','t1.json','places.json','prayer.js'];
+  'learn.json','fasting.json','sheikhs.json','stories.json','seerah.json','quiz.json','adhkar.json','qmeta.json','t1.json','places.json','prayer.js'];
 self.addEventListener('install',e=>{
   self.skipWaiting();
   e.waitUntil(caches.open(V).then(c=>c.addAll(SHELL).catch(()=>{})));
