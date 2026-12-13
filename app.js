@@ -142,6 +142,7 @@ function viewHome(){
     q.push('<a class="qrow" href="#/quran/'+P.lastRead.s+'"><span class="ic">'+IC.quran+'</span>'+
       '<span><span class="qt">تابع القراءة</span><span class="qs" id="lr"></span></span><span class="chev">‹</span></a>');
   }
+  var _fr=fastRow(); if(_fr) q.unshift(_fr);
   q.push('<a class="qrow" href="#/adhkar/27"><span class="ic">'+IC.adhkar+'</span>'+
     '<span><span class="qt">أذكار الصباح والمساء</span><span class="qs">ورد اليوم من حصن المسلم</span></span><span class="chev">‹</span></a>');
   q.push('<a class="qrow" href="#/quiz/daily"><span class="ic">'+IC.quiz+'</span>'+
@@ -206,6 +207,7 @@ function viewMore(){
   var rows=[
     ['#/learn','learn','تعلّم','الفقه والدروس'],
     ['#/stories','stories','القصص والسيرة','قصص القرآن ومحطات السيرة'],
+    ['#/fasting','prayer','الصيام','أيام الصيام وفضلها ومواعيدها'],
     ['#/quiz','quiz','المسابقات','تحديات وأسئلة بمراجعها'],
     ['#/tasbih','adhkar','المسبحة','عدّاد تسبيح يشتغل أوفلاين'],
     ['#/sources','learn','المصادر','كل مصدر ومحتواه'],
@@ -778,6 +780,125 @@ function useMyLocation(){
   },function(){ toast('مش قادر أجيب موقعك — اختار المدينة يدوي'); },{timeout:8000});
 }
 
+
+/* ============================ الصيام ============================ */
+var WD_AR=['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'];
+var WD_SHORT=['أحد','اثن','ثلا','أرب','خمي','جمع','سبت'];
+var FD=null, fastAnchor=new Date();
+function fastingData(){ return FD? Promise.resolve(FD) : data('fasting').then(function(j){ FD=j; return j; }); }
+function hnum(date){
+  try{
+    var d=new Date(date.getFullYear(),date.getMonth(),date.getDate(),12,0,0);
+    var p=new Intl.DateTimeFormat('en-u-ca-islamic-umalqura',{day:'numeric',month:'numeric',year:'numeric'}).formatToParts(d);
+    var o={}; for(var i=0;i<p.length;i++) o[p[i].type]=p[i].value;
+    return {d:+o.day, m:+o.month, y:+o.year};
+  }catch(e){ return null; }
+}
+function hMonthName(date){
+  try{ return new Intl.DateTimeFormat('ar-SA-u-ca-islamic-umalqura',{month:'long'}).format(date); }
+  catch(e){ return ''; }
+}
+function sameDay(a,b){ return a.getFullYear()===b.getFullYear()&&a.getMonth()===b.getMonth()&&a.getDate()===b.getDate(); }
+// أيام لا يُصام فيها: عيد الفطر، وعيد الأضحى وأيام التشريق
+function fastForbidden(h){ return (h.m===10&&h.d===1) || (h.m===12&&h.d>=10&&h.d<=13); }
+function fastingTags(date){
+  var h=hnum(date); if(!h) return [];
+  if(fastForbidden(h)) return [];
+  var wd=date.getDay(), t=[];
+  if(h.m===9) t.push('رمضان');
+  if(wd===1) t.push('الاثنين');
+  if(wd===4) t.push('الخميس');
+  if(h.d===13||h.d===14||h.d===15) t.push('الأيام البيض');
+  if(h.m===1&&h.d===9) t.push('تاسوعاء');
+  if(h.m===1&&h.d===10) t.push('عاشوراء');
+  if(h.m===12&&h.d===9) t.push('يوم عرفة');
+  if(h.m===10&&h.d>=2&&h.d<=7) t.push('الست من شوال');
+  return t;
+}
+function fastCard(){
+  var today=new Date(), tom=new Date(today.getFullYear(),today.getMonth(),today.getDate()+1);
+  var tt=fastingTags(today), tm=fastingTags(tom);
+  if(tt.length) return {t:'النهارده صيام', s:tt.join(' و '), when:today};
+  if(tm.length) return {t:'بكرة صيام', s:tm.join(' و '), when:tom};
+  for(var i=2;i<70;i++){
+    var d=new Date(today.getFullYear(),today.getMonth(),today.getDate()+i);
+    var g=fastingTags(d);
+    if(g.length){
+      var h=hnum(d);
+      return {t:'أقرب صيام', s:'بعد '+arNum(i)+' يوم — '+WD_AR[d.getDay()]+' '+arNum(h.d)+' '+hMonthName(d)+' · '+g.join(' و '), when:d};
+    }
+  }
+  return null;
+}
+function fastRow(){
+  var c=fastCard(); if(!c) return '';
+  return '<a class="qrow" href="#/fasting"><span class="ic">'+IC.prayer+'</span>'+
+    '<span><span class="qt">'+esc(c.t)+'</span><span class="qs">'+esc(c.s)+'</span></span><span class="chev">‹</span></a>';
+}
+function hMonthStart(date){
+  var d=new Date(date.getFullYear(),date.getMonth(),date.getDate());
+  for(var i=0;i<40;i++){ var h=hnum(d); if(h&&h.d===1) return d; d.setDate(d.getDate()-1); }
+  return null;
+}
+function drawFastingCal(){
+  var start=hMonthStart(fastAnchor); if(!start) return '';
+  var h0=hnum(start), cells=[], d=new Date(start), guard=0;
+  while(guard++<32){
+    var h=hnum(d); if(!h||h.m!==h0.m||h.y!==h0.y) break;
+    cells.push({d:new Date(d), h:h, tags:fastingTags(d), today:sameDay(d,new Date())});
+    d.setDate(d.getDate()+1);
+  }
+  var hd='', i;
+  for(i=0;i<7;i++) hd+='<div class="wd">'+WD_SHORT[i]+'</div>';
+  var body='';
+  for(i=0;i<start.getDay();i++) body+='<div class="cd out"></div>';
+  for(i=0;i<cells.length;i++){
+    var c=cells[i];
+    body+='<div class="cd'+(c.tags.length?' fast':'')+(c.today?' today':'')+'">'+
+      '<span class="dn">'+arNum(c.h.d)+'</span>'+
+      (c.tags.length?'<span class="dt"></span>':'')+'</div>';
+  }
+  return '<div class="calhead"><button class="calbtn" data-act="calnav" data-d="-1" aria-label="الشهر السابق">›</button>'+
+    '<div class="calmon">'+esc(hMonthName(start))+' '+arNum(h0.y)+' هـ</div>'+
+    '<button class="calbtn" data-act="calnav" data-d="1" aria-label="الشهر التالي">‹</button></div>'+
+    '<div class="cal">'+hd+body+'</div>';
+}
+function drawCalArrows(){}
+function viewFasting(){
+  navBar('more');
+  loader('بجيب مواعيد الصيام…');
+  fastingData().then(function(F){
+    var c=fastCard();
+    var h=topbar('الصيام','أيام الصيام وفضلها');
+    if(c){
+      h+='<div class="fastnow"><div class="ft">'+esc(c.t)+'</div><div class="fs">'+esc(c.s)+'</div></div>';
+    }
+    h+='<div class="section"><h3>شهر '+esc(hMonthName(hMonthStart(fastAnchor)||new Date()))+'</h3></div>';
+    h+='<div class="card" id="calwrap">'+drawFastingCal()+'</div>';
+    h+='<div class="section"><h3>أيام الصيام</h3></div><div class="card">';
+    for(var i=0;i<F.types.length;i++){
+      var t=F.types[i];
+      h+='<div class="ftype"><div class="fh"><b>'+esc(t.name)+'</b><span class="chip">'+esc(t.kind)+'</span></div>'+
+         '<div class="fw">'+esc(t.when)+'</div>'+
+         '<div class="fx">'+esc(t.text)+'</div>'+
+         (t.note?'<div class="fn">'+esc(t.note)+'</div>':'')+
+         srcRow(t.src)+'</div>';
+    }
+    h+='</div>';
+    h+='<div class="section"><h3>'+esc(F.niyyah.title)+'</h3></div><div class="card"><div class="fx">'+esc(F.niyyah.text)+'</div>'+srcRow(F.niyyah.src)+'</div>';
+    h+=QUIET;
+    appEl.innerHTML=h;
+  }).catch(function(){ fail(); });
+}
+function srcRow(s){
+  if(!s) return '';
+  if(Object.prototype.toString.call(s)==='[object Array]'){
+    var o=''; for(var i=0;i<s.length;i++) o+=(i?' · ':'')+'<a href="'+esc(s[i].url)+'" target="_blank" rel="noopener">'+esc(s[i].name)+'</a>';
+    return '<div class="src">المصدر: '+o+'</div>';
+  }
+  return '<div class="src">المصدر: <a href="'+esc(s.url)+'" target="_blank" rel="noopener">'+esc(s.name)+'</a></div>';
+}
+
 /* ============================ الراوتر ============================ */
 var timers=[];
 function stopTimers(){ for(var i=0;i<timers.length;i++) clearInterval(timers[i]); timers=[]; }
@@ -797,6 +918,7 @@ function route(){
   if(r==='story') return viewStory(a);
   if(r==='seerah') return viewSeerah(a);
   if(r==='quiz') return a?startQuiz(a):viewQuiz();
+  if(r==='fasting') return viewFasting();
   if(r==='sources') return viewSources();
   if(r==='settings') return viewSettings();
   if(r==='install'){ location.hash='#/settings'; return; }
@@ -828,6 +950,20 @@ document.addEventListener('click',function(e){
     if(act==='dhikr'){ dhikrTap(+t.getAttribute('data-door'),+t.getAttribute('data-idx'),+t.getAttribute('data-c')); return; }
     if(act==='tbpreset'){ return; }
     if(act==='tbreset'){ store.set('deenna.tb',{p:store.get('deenna.tb',{p:0}).p,n:0}); viewTasbih(); return; }
+    if(act==='calnav'){
+      var st=hMonthStart(fastAnchor), step=+t.getAttribute('data-d');
+      if(st){
+        var nd;
+        if(step>0){
+          var h0=hnum(st), d=new Date(st);
+          for(var k=0;k<32;k++){ d.setDate(d.getDate()+1); var hh=hnum(d); if(!hh||hh.m!==h0.m||hh.y!==h0.y) break; }
+          nd=d;
+        } else { nd=new Date(st.getFullYear(),st.getMonth(),st.getDate()-1); }
+        fastAnchor=nd;
+      }
+      var w=document.getElementById('calwrap'); if(w) w.innerHTML=drawFastingCal();
+      return;
+    }
     if(act==='compass'){ startCompass(); return; }
     if(act==='refreshprayer'){ drawPrayer(); return; }
     if(act==='geoloc'){ useMyLocation(); return; }
