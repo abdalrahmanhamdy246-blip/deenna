@@ -300,7 +300,7 @@ function openAyah(sid,idx){
     tafsirFor(sid,idx).then(function(txt2){
       var e=document.getElementById('tf'); if(!e) return;
       e.classList.remove('load');
-      e.textContent = txt2 || 'التفسير مش متاح دلوقتي.';
+      e.textContent = (txt2 || 'التفسير مش متاح دلوقتي.').replace(/\s*[-–—]\s*$/,'');
     }).catch(function(){
       var e=document.getElementById('tf');
       if(e){ e.classList.remove('load'); e.textContent='التفسير لسه بيتحمّل — محتاج اتصال بالإنترنت أول مرة، وبعدها بيتخزن.'; }
