@@ -154,6 +154,7 @@ function viewHome(){
     ['#/learn','learn','التعليم والفقه','فتاوى من دار الإفتاء'],
     ['#/stories','stories','القصص والسيرة','قصص القرآن ومحطات السيرة'],
     ['#/quiz','quiz','المسابقات','أسئلة ومراجعها'],
+    ['#/course','learn','تعلم علوم شرعية','طهارة ← صلاة ← فقه'],
     ['#/ask','learn','اسأل','وصّل سؤالك لمصدر موثوق'],
     ['#/sheikhs','stories','الدعاة والمشايخ','مواقع وقنوات رسمية'],
     ['#/fasting','prayer','الصيام','أيام الصيام وفضلها']
@@ -213,6 +214,7 @@ function viewMore(){
     ['#/fasting','prayer','الصيام','أيام الصيام وفضلها ومواعيدها'],
     ['#/sheikhs','stories','الدعاة والمشايخ','مواقعهم وقنواتهم الرسمية'],
     ['#/ask','learn','اسأل','بنوصلك لمصدر مفتوح'],
+    ['#/course','learn','تعلم علوم شرعية','مسار: طهارة ← صلاة ← فقه'],
     ['#/quiz','quiz','المسابقات','تحديات وأسئلة بمراجعها'],
     ['#/tasbih','adhkar','المسبحة','عدّاد تسبيح يشتغل أوفلاين'],
     ['#/sources','learn','المصادر','كل مصدر ومحتواه'],
@@ -962,6 +964,100 @@ function askQuery(){
   return e? String(e.value||'').trim() : '';
 }
 
+
+/* ============================ تعلم علوم شرعية ============================ */
+var CO=null;
+function course(){ return CO? Promise.resolve(CO) : data('course').then(function(j){ CO=j; return j; }); }
+function courseDone(){ if(!P.course) P.course={}; return P.course; }
+function courseFlat(C){
+  var out=[], u, i;
+  for(u=0;u<C.units.length;u++) for(i=0;i<C.units[u].lessons.length;i++) out.push({u:u, i:i, l:C.units[u].lessons[i]});
+  return out;
+}
+function viewCourse(){
+  navBar('more');
+  loader('بجيب الدروس…');
+  course().then(function(C){
+    var flat=courseFlat(C), done=courseDone(), nDone=0, k;
+    for(k=0;k<flat.length;k++) if(done[flat[k].l.learn]) nDone++;
+    var pct=Math.round(nDone*100/flat.length);
+    var h=topbar(C.title,'مسار مرتب من الطهارة للفقه');
+    h+='<div class="card"><div class="cbar"><i style="width:'+pct+'%"></i></div>'+
+       '<div class="cstat">خلصت '+arNum(nDone)+' من '+arNum(flat.length)+' دروس</div>'+
+       '<div class="src">'+esc(C.intro)+'</div></div>';
+    var unlocked=true, u;
+    for(u=0;u<C.units.length;u++){
+      var U=C.units[u];
+      h+='<div class="section"><h3>'+esc(U.title)+'</h3></div><div class="card">';
+      for(var i=0;i<U.lessons.length;i++){
+        var l=U.lessons[i], isDone=!!done[l.learn];
+        var num=arNum(u*10+i+1);
+        if(isDone){
+          h+='<a class="crow done" href="#/course/'+esc(l.learn)+'"><span class="cn">'+num+'</span>'+
+             '<span><span class="ct">'+esc(l.title)+'</span><span class="cs">تم ✓</span></span></a>';
+          unlocked=true;
+        } else if(unlocked){
+          h+='<a class="crow" href="#/course/'+esc(l.learn)+'"><span class="cn">'+num+'</span>'+
+             '<span><span class="ct">'+esc(l.title)+'</span><span class="cs">'+esc(U.sub)+'</span></span></a>';
+          unlocked=false;
+        } else {
+          h+='<div class="crow lock"><span class="cn">'+num+'</span>'+
+             '<span><span class="ct">'+esc(l.title)+'</span><span class="cs">بعد ما تخلص اللي قبله</span></span></div>';
+        }
+      }
+      h+='</div>';
+    }
+    h+=QUIET;
+    appEl.innerHTML=h;
+  }).catch(function(){ fail(); });
+}
+function viewCourseLesson(id){
+  navBar('more');
+  loader('بجيب الدرس…');
+  Promise.all([course(), data('learn'), data('quiz')]).then(function(res){
+    var C=res[0], L=res[1], Q=res[2], l=null, unit=null, idx=-1, k, u, i;
+    for(u=0;u<C.units.length;u++) for(i=0;i<C.units[u].lessons.length;i++){
+      if(C.units[u].lessons[i].learn===id){ l=C.units[u].lessons[i]; unit=C.units[u]; }
+    }
+    for(k=0;k<L.length;k++) if(L[k].id===id) var fatwa=L[k];
+    if(!l||!fatwa){ location.hash='#/course'; return; }
+    var done=courseDone(), isDone=!!done[id];
+    var h=topbar(l.title,'',{back:true});
+    h+='<div class="card"><span class="pill">'+esc(unit.title)+'</span>';
+    if(fatwa.q) h+='<div class="lq"><b>السؤال:</b> '+esc(fatwa.q)+'</div>';
+    for(i=0;i<fatwa.p.length;i++){
+      var line=fatwa.p[i];
+      var isH = line.length<80 && !/[.؛:»]$/.test(line) && line.indexOf(' ')<26 && line.length>2;
+      var body=esc(line).replace(/﴿([^﴾]*)﴾/g,'<span class="qv">﴿$1﴾</span>');
+      h+= isH ? '<div class="lp h">'+body+'</div>' : '<p class="lp">'+body+'</p>';
+    }
+    if(fatwa.note) h+='<div class="note">'+esc(fatwa.note)+'</div>';
+    h+='<div class="src"><b>المصدر:</b> '+esc(fatwa.src.org)+(fatwa.src.no?' — فتوى رقم '+arNum(fatwa.src.no):'')+
+       (fatwa.src.date?' — '+esc(fatwa.src.date):'')+
+       '<br><a href="'+esc(fatwa.src.url)+'" target="_blank" rel="noopener">اقرأ الفتوى كاملة</a></div></div>';
+    h+='<div class="section"><h3>فيديو الدرس</h3></div><div class="card"><div class="vslot">'+
+       '<div class="vi">▶</div><div class="vt">مكان الفيديو</div><div class="vs">شرح الدرس بالفيديو هيتضاف هنا — من غير تصوير أشخاص، بالرسم والنص والتلاوة المسجلة.</div></div></div>';
+    h+='<div class="section"><h3>أسئلة المراجعة</h3></div><div class="card">';
+    if(!l.quiz || !l.quiz.length){
+      h+='<div class="small muted">أسئلة الدرس ده لسه بتتجهز — كل سؤال هيبقى جوابه من نص الفتوى نفسها.</div>';
+    } else {
+      for(i=0;i<l.quiz.length;i++){
+        var q=Q[l.quiz[i]]; if(!q) continue;
+        h+='<div class="cq"><div class="cqq">'+esc(q.q)+'</div>';
+        for(var j=0;j<q.o.length;j++){
+          h+='<div class="cqo" data-act="cq" data-i="'+i+'" data-j="'+j+'" data-a="'+q.a+'">'+esc(q.o[j])+'</div>';
+        }
+        h+='<div class="cqa" id="cqa-'+i+'" hidden>'+esc(q.w)+' — <span class="muted">'+esc(q.r)+'</span></div></div>';
+      }
+    }
+    h+='</div>';
+    h+='<div class="card"><button class="btn '+(isDone?'ghost':'')+'" style="width:100%" data-act="coursedone" data-id="'+esc(id)+'">'+
+       (isDone?'تم ✓ — تقدر تعيد الدرس':'خلصت الدرس')+'</button></div>';
+    h+=QUIET;
+    appEl.innerHTML=h;
+  }).catch(function(){ fail(); });
+}
+
 /* ============================ الراوتر ============================ */
 var timers=[];
 function stopTimers(){ for(var i=0;i<timers.length;i++) clearInterval(timers[i]); timers=[]; }
@@ -984,6 +1080,7 @@ function route(){
   if(r==='fasting') return viewFasting();
   if(r==='sheikhs') return viewSheikhs();
   if(r==='ask') return viewAsk();
+  if(r==='course') return a?viewCourseLesson(a):viewCourse();
   if(r==='sources') return viewSources();
   if(r==='settings') return viewSettings();
   if(r==='install'){ location.hash='#/settings'; return; }
@@ -1015,6 +1112,18 @@ document.addEventListener('click',function(e){
     if(act==='dhikr'){ dhikrTap(+t.getAttribute('data-door'),+t.getAttribute('data-idx'),+t.getAttribute('data-c')); return; }
     if(act==='tbpreset'){ return; }
     if(act==='tbreset'){ store.set('deenna.tb',{p:store.get('deenna.tb',{p:0}).p,n:0}); viewTasbih(); return; }
+    if(act==='coursedone'){
+      var cid=t.getAttribute('data-id'); var d=courseDone(); d[cid]=true; saveP();
+      toast('تم ✓ الدرس اللي بعده اتفتح'); location.hash='#/course'; return;
+    }
+    if(act==='cq'){
+      var box=t.parentNode; var okk=(+t.getAttribute('data-j'))===(+t.getAttribute('data-a'));
+      var ans=box.querySelector('.cqa');
+      t.classList.add(okk?'right':'wrong');
+      if(ans){ ans.hidden=false; }
+      haptic(okk?[12,30,12]:18);
+      return;
+    }
     if(act==='asktopic'){ var qe=document.getElementById('askq'); if(qe){ qe.value=t.getAttribute('data-t'); qe.focus(); } return; }
     if(act==='askgo'){
       var q=askQuery();
