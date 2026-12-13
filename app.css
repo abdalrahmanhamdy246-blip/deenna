@@ -404,6 +404,7 @@ html[data-theme='dark'] .sheet-x{background:rgba(245,241,232,.08)}
 
 /* learn */
 .chips{display:flex;gap:7px;overflow-x:auto;padding:2px 0 10px;scrollbar-width:none}
+.chips.wrap{flex-wrap:wrap;overflow:visible;padding-bottom:2px}
 .chips::-webkit-scrollbar{display:none}
 .chip.on{background:var(--emerald);color:var(--ivory);border-color:var(--emerald)}
 html[data-theme='dark'] .chip{background:rgba(245,241,232,.08);color:var(--ink-2)}
@@ -489,3 +490,8 @@ html[data-theme='dark'] .shlink{color:var(--gold);background:rgba(245,241,232,.0
 .askin{width:100%;box-sizing:border-box;margin-top:10px;padding:13px 14px;border-radius:14px;border:1px solid var(--line-2);
   background:var(--surface);color:var(--ink);font-family:var(--font-ui);font-size:var(--fs-14)}
 .askin:focus{outline:2px solid rgba(18,63,53,.25);outline-offset:1px}
+
+/* chips sitting on a light card surface */
+.card .chip{background:rgba(18,63,53,.06);color:var(--emerald-ink);border-color:rgba(18,63,53,.14)}
+html[data-theme='dark'] .card .chip{background:rgba(245,241,232,.08);color:var(--ivory);border-color:rgba(245,241,232,.14)}
+.chips.wrap .chip{padding:7px 12px;font-size:var(--fs-12);cursor:pointer}
