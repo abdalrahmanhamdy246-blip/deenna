@@ -472,3 +472,20 @@ html[data-theme='dark'] .ftype .fh b{color:var(--gold)}
 .ftype .fw{font-size:var(--fs-11);color:var(--ink-3);margin-top:2px}
 .ftype .fx{font-size:var(--fs-13);line-height:1.95;margin-top:6px}
 .ftype .fn{font-size:var(--fs-11);line-height:1.85;color:var(--ink-2);margin-top:6px;padding-inline-start:9px;border-inline-start:2px solid var(--line-2)}
+
+/* ===== الدعاة والمشايخ ===== */
+.sh{padding:13px 2px;border-bottom:1px solid var(--line)}
+.sh:last-child{border-bottom:0}
+.sh .shn{font-size:var(--fs-15);font-weight:700;color:var(--emerald-ink)}
+html[data-theme='dark'] .sh .shn{color:var(--gold)}
+.sh .shr{font-size:var(--fs-11);color:var(--ink-3);margin-top:2px}
+.sh .sht{font-size:var(--fs-13);line-height:1.9;margin-top:6px}
+.sh .shl{display:flex;flex-wrap:wrap;gap:8px;margin-top:9px}
+.shlink{font-size:var(--fs-12);font-weight:600;color:var(--emerald);border:1px solid var(--line-2);
+  border-radius:999px;padding:6px 12px;text-decoration:none;background:rgba(18,63,53,.04)}
+html[data-theme='dark'] .shlink{color:var(--gold);background:rgba(245,241,232,.05)}
+
+/* ===== اسأل ===== */
+.askin{width:100%;box-sizing:border-box;margin-top:10px;padding:13px 14px;border-radius:14px;border:1px solid var(--line-2);
+  background:var(--surface);color:var(--ink);font-family:var(--font-ui);font-size:var(--fs-14)}
+.askin:focus{outline:2px solid rgba(18,63,53,.25);outline-offset:1px}
