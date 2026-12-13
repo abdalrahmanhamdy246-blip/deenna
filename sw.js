@@ -1,6 +1,6 @@
 /* ديننا — service worker */
-const V='deenna-v1';
-const SHELL=['./','index.html','app.css','app.js','manifest.webmanifest',
+const V='deenna-v2';
+const SHELL=['./','index.html','app.css','app.js','fonts.js','manifest.webmanifest',
   'learn.json','stories.json','seerah.json','quiz.json','adhkar.json','qmeta.json','t1.json','places.json','prayer.js'];
 self.addEventListener('install',e=>{
   self.skipWaiting();
