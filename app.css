@@ -495,3 +495,29 @@ html[data-theme='dark'] .shlink{color:var(--gold);background:rgba(245,241,232,.0
 .card .chip{background:rgba(18,63,53,.06);color:var(--emerald-ink);border-color:rgba(18,63,53,.14)}
 html[data-theme='dark'] .card .chip{background:rgba(245,241,232,.08);color:var(--ivory);border-color:rgba(245,241,232,.14)}
 .chips.wrap .chip{padding:7px 12px;font-size:var(--fs-12);cursor:pointer}
+
+/* ===== تعلم علوم شرعية ===== */
+.cbar{height:7px;border-radius:7px;background:rgba(16,28,43,.08);overflow:hidden;margin:4px 0 8px}
+.cbar i{display:block;height:100%;background:linear-gradient(to left,var(--emerald),var(--gold));border-radius:7px}
+html[data-theme='dark'] .cbar{background:rgba(245,241,232,.12)}
+.cstat{font-size:var(--fs-12);font-weight:700;color:var(--emerald-ink)}
+html[data-theme='dark'] .cstat{color:var(--gold)}
+.crow{display:flex;align-items:center;gap:11px;padding:12px 2px;border-bottom:1px solid var(--line);text-decoration:none;color:inherit}
+.crow:last-child{border-bottom:0}
+.crow .cn{width:26px;height:26px;border-radius:50%;background:rgba(18,63,53,.08);color:var(--emerald-ink);
+  font-size:11px;font-weight:700;display:grid;place-items:center;flex:0 0 auto}
+.crow .ct{display:block;font-size:var(--fs-13);font-weight:700}
+.crow .cs{display:block;font-size:var(--fs-11);color:var(--ink-3);margin-top:2px}
+.crow.done .cn{background:var(--emerald);color:var(--ivory)}
+.crow.lock{opacity:.45}
+.vslot{border:1.5px dashed var(--line-2);border-radius:16px;padding:22px 14px;text-align:center}
+.vslot .vi{font-size:20px;color:var(--gold-ink)}
+.vslot .vt{font-size:var(--fs-13);font-weight:700;margin-top:6px}
+.vslot .vs{font-size:var(--fs-11);color:var(--ink-3);margin-top:6px;line-height:1.8}
+.cq{padding:10px 0;border-bottom:1px solid var(--line)}
+.cq:last-child{border-bottom:0}
+.cqq{font-size:var(--fs-13);font-weight:700;line-height:1.8}
+.cqo{margin-top:8px;padding:10px 12px;border:1px solid var(--line-2);border-radius:12px;font-size:var(--fs-13);cursor:pointer}
+.cqo.right{background:rgba(18,63,53,.1);border-color:var(--emerald)}
+.cqo.wrong{background:rgba(180,60,50,.08);border-color:rgba(180,60,50,.35)}
+.cqa{margin-top:8px;font-size:var(--fs-12);line-height:1.85;color:var(--ink-2)}
