@@ -2,99 +2,121 @@
   "note": "الروابط كلها للمواقع أو القنوات الرسمية فقط. التطبيق مش بيستضيف صوت ولا فيديو لأي شيخ، وبيفتحلك المصدر نفسه. المحتوى على المواقع دي مسؤولية أصحابها.",
   "sheikhs": [
     {
-      "id": "samir-mostafa",
-      "name": "الشيخ سمير مصطفى",
-      "role": "داعية — حلوان، مصر",
-      "text": "له خطب ومواعظ صوتية على قناته الرسمية على SoundCloud، وقناة على تليجرام.",
+      "id": "adwy",
+      "group": "الشيوخ اللي بيتابعهم",
+      "name": "الشيخ مصطفى العدوي",
+      "role": "داعية — مصر",
+      "text": "موقعه الرسمي للفتاوى والدروس والكتب، وفيه مجالس تفسير القرآن كاملة.",
       "links": [
-        {
-          "label": "خطبه على SoundCloud",
-          "url": "https://soundcloud.com/shsamirmostafa"
-        },
-        {
-          "label": "تليجرام",
-          "url": "https://t.me/sh_samirmostafa"
-        }
+        { "label": "الموقع الرسمي", "url": "https://mostafaaladwy.com/" },
+        { "label": "يوتيوب", "url": "https://www.youtube.com/c/mostafaaladwy" },
+        { "label": "تليجرام", "url": "https://t.me/aladwey" }
       ]
     },
     {
-      "id": "shaarawy",
-      "name": "الشيخ محمد متولي الشعراوي",
-      "role": "رحمه الله",
-      "text": "أرشيف «خواطر الشعراوي» في تفسير القرآن على موقعه الرسمي: حلقات صوتية ومرئية وكتب.",
+      "id": "alkamees",
+      "group": "الشيوخ اللي بيتابعهم",
+      "name": "الشيخ د. عثمان الخميس",
+      "role": "داعية — الكويت",
+      "text": "منصته العلمية الرسمية للدروس والفتاوى، وله قناة رسمية على يوتيوب.",
       "links": [
-        {
-          "label": "الموقع الرسمي",
-          "url": "https://www.elsharawy.com/"
-        }
-      ]
-    },
-    {
-      "id": "ibn-baz",
-      "name": "الشيخ عبد العزيز بن باز",
-      "role": "رحمه الله",
-      "text": "موقعه الرسمي: فتاوى ومقالات ودروس مكتوبة وصوتية.",
-      "links": [
-        {
-          "label": "الموقع الرسمي",
-          "url": "https://binbaz.org.sa/"
-        }
-      ]
-    },
-    {
-      "id": "ibn-uthaymeen",
-      "name": "الشيخ محمد بن صالح بن عثيمين",
-      "role": "رحمه الله",
-      "text": "موقعه الرسمي: فتاوى ودروس وكتب، وفيه شرحه لكتب العلم.",
-      "links": [
-        {
-          "label": "الموقع الرسمي",
-          "url": "https://binothaimeen.net/"
-        }
-      ]
-    },
-    {
-      "id": "ali-gomaa",
-      "name": "أ. د. علي جمعة",
-      "role": "عالم أزهري",
-      "text": "موقعه الرسمي فيه فتاواه ودروسه ومحاضراته ومكتبته.",
-      "links": [
-        {
-          "label": "الموقع الرسمي",
-          "url": "https://www.draligomaa.com/"
-        }
+        { "label": "المنصة الرسمية", "url": "https://othmanalkhamees.com/" },
+        { "label": "يوتيوب", "url": "https://www.youtube.com/@othmanalkamees" }
       ]
     },
     {
       "id": "huwaini",
+      "group": "الشيوخ اللي بيتابعهم",
       "name": "الشيخ أبو إسحاق الحويني",
-      "role": "داعية مصري",
+      "role": "داعية — مصر",
       "text": "موقعه الرسمي فيه دروسه ومحاضراته ومؤلفاته.",
       "links": [
-        {
-          "label": "الموقع الرسمي",
-          "url": "https://alheweny.org/"
-        }
+        { "label": "الموقع الرسمي", "url": "https://alheweny.org/" }
+      ]
+    },
+    {
+      "id": "samir-mostafa",
+      "group": "الشيوخ اللي بيتابعهم",
+      "name": "الشيخ سمير مصطفى",
+      "role": "داعية — حلوان، مصر",
+      "text": "خطبه ومواعظه الصوتية على قناته الرسمية على SoundCloud، وله قناة على تليجرام.",
+      "links": [
+        { "label": "خطبه على SoundCloud", "url": "https://soundcloud.com/shsamirmostafa" },
+        { "label": "تليجرام", "url": "https://t.me/sh_samirmostafa" }
+      ]
+    },
+    {
+      "id": "alaa-hamed",
+      "group": "الشيوخ اللي بيتابعهم",
+      "name": "المهندس علاء حامد",
+      "role": "داعية — مصر",
+      "text": "موقعه الرسمي فيه سلاسله العلمية ودروسه التربوية، وله قناة رسمية على يوتيوب.",
+      "links": [
+        { "label": "الموقع الرسمي", "url": "https://3laahamed.com/" },
+        { "label": "يوتيوب", "url": "https://www.youtube.com/@3laaHamed" }
+      ]
+    },
+    {
+      "id": "amgad-samir",
+      "group": "الشيوخ اللي بيتابعهم",
+      "name": "الشيخ أمجد سمير",
+      "role": "داعية — مصر",
+      "text": "موقعه الرسمي مكتبة لمحاضراته وخطبه وسلاسله، وله قناة رسمية على يوتيوب.",
+      "links": [
+        { "label": "الموقع الرسمي", "url": "https://www.amgadsamir.com/" },
+        { "label": "يوتيوب", "url": "https://www.youtube.com/@amgad_samir" }
       ]
     },
     {
       "id": "yaqob",
+      "group": "الشيوخ اللي بيتابعهم",
       "name": "الشيخ محمد حسين يعقوب",
-      "role": "داعية مصري",
+      "role": "داعية — مصر",
       "text": "موقع «الربانية» الرسمي، وله قناة على يوتيوب وقناة على تليجرام.",
       "links": [
-        {
-          "label": "موقع الربانية",
-          "url": "https://yaqob.com/"
-        },
-        {
-          "label": "يوتيوب",
-          "url": "https://www.youtube.com/@RabaniaTube"
-        },
-        {
-          "label": "تليجرام",
-          "url": "https://t.me/s/alrabania"
-        }
+        { "label": "موقع الربانية", "url": "https://yaqob.com/" },
+        { "label": "يوتيوب", "url": "https://www.youtube.com/@RabaniaTube" },
+        { "label": "تليجرام", "url": "https://t.me/s/alrabania" }
+      ]
+    },
+    {
+      "id": "shaarawy",
+      "group": "مراجع وعلماء",
+      "name": "الشيخ محمد متولي الشعراوي",
+      "role": "رحمه الله",
+      "text": "أرشيف «خواطر الشعراوي» في تفسير القرآن على موقعه الرسمي: حلقات صوتية ومرئية وكتب.",
+      "links": [
+        { "label": "الموقع الرسمي", "url": "https://www.elsharawy.com/" }
+      ]
+    },
+    {
+      "id": "ibn-baz",
+      "group": "مراجع وعلماء",
+      "name": "الشيخ عبد العزيز بن باز",
+      "role": "رحمه الله",
+      "text": "موقعه الرسمي: فتاوى ومقالات ودروس مكتوبة وصوتية.",
+      "links": [
+        { "label": "الموقع الرسمي", "url": "https://binbaz.org.sa/" }
+      ]
+    },
+    {
+      "id": "ibn-uthaymeen",
+      "group": "مراجع وعلماء",
+      "name": "الشيخ محمد بن صالح بن عثيمين",
+      "role": "رحمه الله",
+      "text": "موقعه الرسمي: فتاوى ودروس وكتب، وفيه شرحه لكتب العلم.",
+      "links": [
+        { "label": "الموقع الرسمي", "url": "https://binothaimeen.net/" }
+      ]
+    },
+    {
+      "id": "ali-gomaa",
+      "group": "مراجع وعلماء",
+      "name": "أ. د. علي جمعة",
+      "role": "عالم أزهري",
+      "text": "موقعه الرسمي فيه فتاواه ودروسه ومحاضراته ومكتبته.",
+      "links": [
+        { "label": "الموقع الرسمي", "url": "https://www.draligomaa.com/" }
       ]
     }
   ]
