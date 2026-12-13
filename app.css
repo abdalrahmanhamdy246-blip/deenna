@@ -443,3 +443,32 @@ html[data-theme='dark'] .opt .k{background:rgba(212,175,112,.14);color:var(--gol
   box-shadow:0 6px 20px rgba(0,0,0,.25)}
 .foot{text-align:center;color:var(--ink-3);font-size:var(--fs-11);padding:26px 10px 10px;line-height:1.8}
 .pin{width:13px;height:13px;vertical-align:-1px;margin-inline-end:4px;opacity:.85}
+
+/* ===== الصيام ===== */
+.fastnow{background:var(--emerald);color:var(--ivory);border-radius:18px;padding:14px 16px;margin-top:var(--sp-4);
+  background-image:radial-gradient(circle at 12% 18%, rgba(212,175,112,.18), transparent 42%)}
+.fastnow .ft{font-size:var(--fs-19);font-weight:700;color:var(--gold)}
+.fastnow .fs{font-size:var(--fs-12);color:rgba(245,241,232,.86);margin-top:4px}
+.calhead{display:flex;align-items:center;justify-content:space-between;gap:var(--sp-3);padding:2px 0 var(--sp-3)}
+.calmon{font-size:var(--fs-14);font-weight:700;color:var(--emerald-ink)}
+html[data-theme='dark'] .calmon{color:var(--gold)}
+.calbtn{width:30px;height:30px;border-radius:50%;border:1px solid var(--line-2);background:transparent;color:var(--ink-2);
+  font-size:16px;line-height:1;display:grid;place-items:center;cursor:pointer}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}
+.cal .wd{text-align:center;font-size:10px;color:var(--ink-3);font-weight:600;padding-bottom:2px}
+.cal .cd{position:relative;aspect-ratio:1/1;display:grid;place-items:center;border-radius:11px;font-size:var(--fs-12);
+  color:var(--ink);background:rgba(16,28,43,.035)}
+html[data-theme='dark'] .cal .cd{background:rgba(245,241,232,.05)}
+.cal .cd.out{background:transparent}
+.cal .cd.fast{border:1px solid var(--gold);color:var(--gold-ink);font-weight:700}
+html[data-theme='dark'] .cal .cd.fast{color:var(--gold)}
+.cal .cd.today{background:var(--emerald);color:var(--ivory);font-weight:700}
+.cal .cd .dt{position:absolute;bottom:4px;width:4px;height:4px;border-radius:50%;background:var(--gold)}
+.ftype{padding:12px 2px;border-bottom:1px solid var(--line)}
+.ftype:last-child{border-bottom:0}
+.ftype .fh{display:flex;align-items:center;gap:8px}
+.ftype .fh b{font-size:var(--fs-14);font-weight:700;color:var(--emerald-ink)}
+html[data-theme='dark'] .ftype .fh b{color:var(--gold)}
+.ftype .fw{font-size:var(--fs-11);color:var(--ink-3);margin-top:2px}
+.ftype .fx{font-size:var(--fs-13);line-height:1.95;margin-top:6px}
+.ftype .fn{font-size:var(--fs-11);line-height:1.85;color:var(--ink-2);margin-top:6px;padding-inline-start:9px;border-inline-start:2px solid var(--line-2)}
