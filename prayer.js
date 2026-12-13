@@ -96,6 +96,11 @@ export function nextPrayer(times, now = new Date()) {
   return { key: 'fajr', at: tt.fajr, label: 'الفجر', remaining: 24 - h + tt.fajr, tomorrow: true };
 }
 
+const AR_DIGITS = '٠١٢٣٤٥٦٧٨٩';
+export function arDigits(s) {
+  return String(s).replace(/[0-9]/g, (d) => AR_DIGITS[+d]);
+}
+
 export function fmtTime(h, digits = true) {
   if (h == null) return '—';
   const total = Math.round(h * 60);
@@ -103,16 +108,16 @@ export function fmtTime(h, digits = true) {
   const mm = total % 60;
   const pm = hh >= 12;
   hh = hh % 12; if (hh === 0) hh = 12;
-  return `${hh}:${String(mm).padStart(2, '0')} ${pm ? 'م' : 'ص'}`;
+  const out = `${hh}:${String(mm).padStart(2, '0')} ${pm ? 'م' : 'ص'}`;
+  return digits ? arDigits(out) : out;
 }
 
 export function fmtRemaining(hours) {
   let mins = Math.max(0, Math.round(hours * 60));
   const h = Math.floor(mins / 60); mins = mins % 60;
-  const iso = (n) => `\u2066${n}\u2069`; // bidi isolate, so digits sit inside the Arabic sentence
   const parts = [];
-  if (h) parts.push(`${iso(h)} ${h === 1 ? 'ساعة' : h === 2 ? 'ساعتين' : h <= 10 ? 'ساعات' : 'ساعة'}`);
-  if (mins) parts.push(`${iso(mins)} دقيقة`);
+  if (h) parts.push(`${arDigits(h)} ${h === 1 ? 'ساعة' : h === 2 ? 'ساعتين' : h <= 10 ? 'ساعات' : 'ساعة'}`);
+  if (mins) parts.push(`${arDigits(mins)} دقيقة`);
   if (!parts.length) parts.push('أقل من دقيقة');
   return parts.join(' و');
 }
@@ -154,5 +159,5 @@ export function cardinal(deg) {
   return names[Math.round(deg / 45) % 8];
 }
 
-window.PT={METHODS,prayerTimes,PRAYER_ORDER,PRAYER_AR,nextPrayer,fmtTime,fmtRemaining,hijriDate,gregorian,qibla,cardinal};
+window.PT={METHODS,prayerTimes,PRAYER_ORDER,PRAYER_AR,nextPrayer,fmtTime,fmtRemaining,hijriDate,gregorian,qibla,cardinal,arDigits};
 window.dispatchEvent(new Event("pt-ready"));
