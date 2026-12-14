@@ -1,7 +1,7 @@
 /* ديننا — service worker */
-const V='deenna-v14';
+const V='deenna-v15';
 const SHELL=['./','index.html','app.css','app.js','fonts.js','manifest.webmanifest',
-  'learn.json','fasting.json','sheikhs.json','course.json','stories.json','seerah.json','quiz.json','adhkar.json','qmeta.json','t1.json','places.json','prayer.js','deenna-push.js','seerah-series.js','audio/salli-ala-nabi.mp3','audio/salli-ala-nabi.ogg'];
+  'learn.json','fasting.json','sheikhs.json','course.json','stories.json','seerah.json','quiz.json','adhkar.json','qmeta.json','t1.json','places.json','prayer.js','deenna-push.js','seerah-series.js','learn-refs.js','audio/salli-ala-nabi.mp3','audio/salli-ala-nabi.ogg'];
 self.addEventListener('install',e=>{
   self.skipWaiting();
   e.waitUntil(caches.open(V).then(c=>c.addAll(SHELL).catch(()=>{})));
