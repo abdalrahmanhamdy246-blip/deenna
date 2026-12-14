@@ -26,7 +26,7 @@
   function refsBlock() {
     var h = '<div class="card" id="learnRefs"><div class="card-h"><span class="dot"></span>مراجع وشرح</div>';
     for (var i = 0; i < REFS.length; i++) h += row(REFS[i].t, REFS[i].s, REFS[i].u);
-    h += '<div class="note" style="margin-top:10px">مراجع لكل درس:</div>';
+    h += '<div style="font-size:13px;font-weight:700;margin:12px 0 2px">مراجع لكل درس</div>';
     for (var j = 0; j < PER.length; j++) h += row(PER[j].t, PER[j].s, PER[j].u);
     h += '<div class="note">الروابط بتفتح المواقع الرسمية نفسها — التطبيق مش بينقل الفتوى ولا بيختصرها.</div></div>';
     return h;
