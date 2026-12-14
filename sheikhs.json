@@ -309,6 +309,27 @@
    ]
   },
   {
+   "id": "ahmed-galal",
+   "group": "علماء ومشايخ",
+   "name": "د. أحمد جلال",
+   "role": "داعية",
+   "text": "قناته الرسمية على يوتيوب فيها محاضراته ودروسه، وله قناة على تليجرام وحساب على SoundCloud بالاسم نفسه.",
+   "links": [
+    {
+     "label": "يوتيوب",
+     "url": "https://youtube.com/@dr.ahmedgalal"
+    },
+    {
+     "label": "تليجرام",
+     "url": "https://t.me/ahmeddgalall1980"
+    },
+    {
+     "label": "SoundCloud",
+     "url": "https://soundcloud.com/ahmed-galal-412125487"
+    }
+   ]
+  },
+  {
    "id": "shaarawy",
    "group": "مراجع وعلماء",
    "name": "الشيخ محمد متولي الشعراوي",
