@@ -1,5 +1,5 @@
 /* ديننا — service worker */
-const V='deenna-v21';
+const V='deenna-v22';
 const SHELL=['./','index.html','app.css','app.js','fonts.js','manifest.webmanifest',
   'learn.json','fasting.json','sheikhs.json','course.json','stories.json','seerah.json','quiz.json','adhkar.json','qmeta.json','t1.json','places.json','prayer.js','deenna-push.js','seerah-series.js','learn-refs.js','audio/salli-ala-nabi.mp3','audio/salli-ala-nabi.ogg'];
 self.addEventListener('install',e=>{
@@ -7,7 +7,7 @@ self.addEventListener('install',e=>{
   e.waitUntil(caches.open(V).then(c=>c.addAll(SHELL).catch(()=>{})));
 });
 self.addEventListener('activate',e=>{
-  e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==V).map(k=>caches.delete(k)))).then(()=>self.clients.claim()));
+  e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==V&&k.indexOf('deenna-audio')!==0).map(k=>caches.delete(k)))).then(()=>self.clients.claim()));
 });
 self.addEventListener('fetch',e=>{
   const req=e.request;
