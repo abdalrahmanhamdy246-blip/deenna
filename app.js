@@ -93,7 +93,7 @@ var ADHAN_LIST=[
   {k:'jazi',   n:'أذان محمد جازي عبدالله'}
 ];
 var ADHAN_CHUNKS={haram:5,madinah:3,naqsh:4,qatami:4,refaat:5,jazi:6};
-var ADHAN_URL={}, ADHAN_LOADING={}, ADHAN_AUDIO=null, ADHAN_BUSY=false;
+var ADHAN_URL={}, ADHAN_LOADING={}, ADHAN_AUDIO=null, ADHAN_PLAYING=null;
 function adhanPickKey(){ var k=S.adhanPick,i; for(i=0;i<ADHAN_LIST.length;i++) if(ADHAN_LIST[i].k===k) return k; return 'haram'; }
 function adhanName(k){ var i; for(i=0;i<ADHAN_LIST.length;i++) if(ADHAN_LIST[i].k===k) return ADHAN_LIST[i].n; return ''; }
 function b64ToBlob(b64){
@@ -122,19 +122,34 @@ function loadAdhan(k){
   });
   return ADHAN_LOADING[k];
 }
+function adhanBtn(k){
+  var b=document.querySelector('[data-act="adprev"][data-k="'+k+'"]');
+  if(!b) return null;
+  var playing=(ADHAN_PLAYING===k);
+  b.textContent=playing?'إيقاف':'اسمع';
+  if(playing) b.classList.remove('ghost'); else b.classList.add('ghost');
+  return b;
+}
+function adhanStopPreview(){
+  var k=ADHAN_PLAYING;
+  ADHAN_PLAYING=null;
+  if(ADHAN_AUDIO){ try{ ADHAN_AUDIO.pause(); ADHAN_AUDIO.currentTime=0; }catch(e){} }
+  if(k) adhanBtn(k);
+}
 function adhanPlayKey(k){
   if(!k) k=adhanPickKey();
-  if(ADHAN_BUSY) return;
-  ADHAN_BUSY=true;
+  if(ADHAN_PLAYING===k){ adhanStopPreview(); return; }   // نفس التسجيل: وقّف
+  adhanStopPreview();                                    // أي تسجيل تاني بيقف
   loadAdhan(k).then(function(url){
     if(SND_NOW){ try{ SND_NOW.pause(); SND_NOW.currentTime=0; }catch(e){} }
     if(!ADHAN_AUDIO){ ADHAN_AUDIO=new Audio(); ADHAN_AUDIO.preload='auto'; }
     ADHAN_AUDIO.src=url; ADHAN_AUDIO.volume=0.85;
-    var p=ADHAN_AUDIO.play();
-    if(p && p.catch) p.catch(function(){ toast('دوس «اسمع» تاني عشان يشتغل الصوت'); });
-    ADHAN_AUDIO.onended=function(){ ADHAN_BUSY=false; };
-    setTimeout(function(){ ADHAN_BUSY=false; }, 1500);
-  }).catch(function(){ ADHAN_BUSY=false; toast('الأذان مش محمّل'); });
+    ADHAN_AUDIO.onended=function(){ ADHAN_PLAYING=null; adhanBtn(k); };
+    var pr=ADHAN_AUDIO.play();
+    if(pr && pr.catch) pr.catch(function(){ toast('دوس «اسمع» تاني عشان يشتغل الصوت'); });
+    ADHAN_PLAYING=k;
+    adhanBtn(k);
+  }).catch(function(){ toast('الأذان مش محمّل'); });
 }
 function adhanDue(){
   if(S.adhan===false) return;
@@ -157,7 +172,9 @@ function adhanDue(){
 function bindAdhan(){
   adhanDue();
   setInterval(adhanDue, 30000);
-  document.addEventListener('visibilitychange', function(){ if(document.visibilityState==='visible') adhanDue(); });
+  document.addEventListener('visibilitychange', function(){
+    if(document.visibilityState==='visible') adhanDue(); else adhanStopPreview();
+  });
 }
 
 /* ============================ بيانات ============================ */
@@ -1733,6 +1750,7 @@ var timers=[];
 function stopTimers(){ for(var i=0;i<timers.length;i++) clearInterval(timers[i]); timers=[]; }
 function route(){
   stopTimers(); closeSheet(); compassOn=false;
+  if(!/^#?\/?settings/.test(location.hash||'')) adhanStopPreview();
   var h=(location.hash||'').replace(/^#\/?/,'');
   var p=h.split('/'), r=p[0]||'home', a=p[1]||'';
   window.scrollTo(0,0);
@@ -1859,7 +1877,7 @@ document.addEventListener('click',function(e){
       viewSettings(); return;
     }
     if(act==='adprev'){ adhanPlayKey(t.getAttribute('data-k')); return; }
-    if(act==='adpick'){ S.adhanPick=t.getAttribute('data-k'); saveS(); viewSettings(); toast('الأذان: '+adhanName(S.adhanPick)); return; }
+    if(act==='adpick'){ adhanStopPreview(); S.adhanPick=t.getAttribute('data-k'); saveS(); viewSettings(); toast('الأذان: '+adhanName(S.adhanPick)); return; }
     if(act==='adhtog'){ S.adhan=(S.adhan===false); saveS(); viewSettings(); toast(S.adhan!==false?'الأذان وقت الصلاة مفتوح':'الأذان وقت الصلاة مقفول'); return; }
     if(act==='qsnd'){
       S.qsnd=(S.qsnd===false); saveS();                 // true = sound on
