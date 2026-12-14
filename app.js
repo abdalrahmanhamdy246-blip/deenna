@@ -321,8 +321,12 @@ function viewHome(){
       '<span><span class="qt">تابع القراءة</span><span class="qs" id="lr"></span></span><span class="chev">‹</span></a>');
   }
   var _fr=fastRow(); if(_fr) q.unshift(_fr);
+  q.unshift('<a class="qrow" href="#/daily"><span class="ic">'+IC.quran+'</span>'+
+    '<span><span class="qt">آية اليوم وحديث اليوم</span><span class="qs">تتغيّر كل يوم</span></span><span class="chev">‹</span></a>');
   q.push('<a class="qrow" href="#/adhkar/27"><span class="ic">'+IC.adhkar+'</span>'+
     '<span><span class="qt">أذكار الصباح والمساء</span><span class="qs">ورد اليوم من حصن المسلم</span></span><span class="chev">‹</span></a>');
+  q.push('<a class="qrow" href="#/track"><span class="ic">'+IC.prayer+'</span>'+
+    '<span><span class="qt">تتبع الصلاة</span><span class="qs">سجلّك وأيامك المتتابعة</span></span><span class="chev">‹</span></a>');
   q.push('<a class="qrow" href="#/quiz/daily"><span class="ic">'+IC.quiz+'</span>'+
     '<span><span class="qt">تحدي اليوم</span><span class="qs">٧ أسئلة من أقسام التطبيق</span></span><span class="chev">‹</span></a>');
   var tiles=[
@@ -1111,6 +1115,9 @@ function drawPrayer(){
        '<div class="ka">الكعبة</div><div class="lbl" id="qlbl">'+esc(PT.cardinal(b))+' — من الشمال، في اتجاه عقارب الساعة</div></div>'+
        '<button class="btn ghost wide" data-act="compass">تشغيل البوصلة</button>'+
        '<div class="note">الزاوية محسوبة من إحداثيات مكانك إلى الكعبة. لو شغّلت البوصلة، السهم بيلف مع حركة الموبايل.</div></div>';
+    h+='<div class="card"><div class="card-h"><span class="dot"></span>تتبع الصلاة</div>'+
+       '<div class="note">علّم كل صلاة صلّيتها، وشوف سجلّك وآخر الأيام.</div>'+
+       '<a class="btn ghost wide" href="#/track">افتح تتبع الصلاة</a></div>';
     h+='<div class="card"><div class="card-h"><span class="dot"></span>طريقة الحساب</div><select id="methodSel" style="width:100%;padding:11px;border-radius:12px;border:1px solid var(--line);background:var(--paper);color:var(--ink);font-family:inherit;font-size:15px">';
     var mk=Object.keys(PT.METHODS);
     for(i=0;i<mk.length;i++) h+='<option value="'+mk[i]+'"'+(mk[i]===methodKey()?' selected':'')+'>'+esc(PT.METHODS[mk[i]].name)+'</option>';
@@ -1775,6 +1782,105 @@ function viewCourseLesson(id){
   }).catch(function(){ fail(); });
 }
 
+
+/* ============================ آية اليوم وحديث اليوم ============================ */
+var DAYD=null;
+function dailyData(){
+  if(DAYD) return Promise.resolve(DAYD);
+  return Promise.all([data('hadith'),data('daily')]).then(function(r){ DAYD={h:r[0],a:r[1]}; return DAYD; });
+}
+function dayNo(){ var d=new Date(); return Math.floor(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/86400000); }
+function dailyPick(){
+  var n=dayNo();
+  return dailyData().then(function(D){
+    var hd=D.h[n%D.h.length], ay=D.a[n%D.a.length];
+    return qmeta().then(function(Q){
+      return surahText(ay[0]).then(function(arr){
+        return {had:hd, ay:{s:ay[0],a:ay[1],t:arr[ay[1]-1],name:Q.meta[ay[0]-1].name}};
+      });
+    });
+  });
+}
+function dailyCards(D){
+  var h='';
+  h+='<div class="card"><div class="card-h"><span class="dot"></span>آية اليوم</div>'+
+     '<div class="at">'+esc(D.ay.t)+' <span class="an">'+arNum(D.ay.a)+'</span></div>'+
+     '<div class="note">سورة '+esc(D.ay.name)+' — الآية '+arNum(D.ay.a)+'</div>'+
+     '<a class="btn ghost wide" href="#/quran/'+D.ay.s+'">اقرأ السورة كاملة</a></div>';
+  h+='<div class="card"><div class="card-h"><span class="dot"></span>حديث اليوم</div>'+
+     '<div class="at">'+esc(D.had.t)+'</div>'+
+     '<div class="note">'+esc(D.had.g)+' — '+esc(D.had.k||D.had.r)+'</div>'+
+     '<a class="btn ghost wide" href="'+esc(D.had.u)+'" target="_blank" rel="noopener">الحديث على الدرر السنية</a></div>';
+  return h;
+}
+function viewDaily(){
+  navBar('home');
+  appEl.innerHTML=topbar('آية اليوم وحديث اليوم','تتغيّر كل يوم',{back:true})+
+    '<div id="dl"><div class="loader"><div class="spin"></div><div>لحظة…</div></div></div>'+QUIET;
+  dailyPick().then(function(D){
+    var b=document.getElementById('dl'); if(b) b.innerHTML=dailyCards(D);
+  }).catch(function(){
+    var b=document.getElementById('dl'); if(b) b.innerHTML='<div class="empty">مش قادر أحمّل المحتوى دلوقتي.</div>';
+  });
+}
+
+/* ============================ تتبع الصلاة ============================ */
+var TRACK_KEYS=[['fajr','الفجر'],['dhuhr','الظهر'],['asr','العصر'],['maghrib','المغرب'],['isha','العشاء']];
+function trackAll(){ var v=store.get('deenna.track',{}); return (v&&typeof v==='object')?v:{}; }
+function trackSave(o){ store.set('deenna.track',o); }
+function trackDay(d){ return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate()); }
+function trackDone(rec){ if(!rec) return 0; var n=0; for(var i=0;i<TRACK_KEYS.length;i++){ if(rec[TRACK_KEYS[i][0]]) n++; } return n; }
+function trackStreak(T){
+  var n=0, d=new Date();
+  if(trackDone(T[trackDay(d)])<5) d.setDate(d.getDate()-1);
+  while(trackDone(T[trackDay(d)])===5){ n++; d.setDate(d.getDate()-1); if(n>400) break; }
+  return n;
+}
+function DOW(i){ return ['الأحد','الاتنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'][i]||''; }
+function trackToggle(k){
+  var T=trackAll(), tk=trackDay(new Date()), rec=T[tk]||{};
+  if(rec[k]) delete rec[k]; else rec[k]=1;
+  T[tk]=rec; trackSave(T);
+  haptic(rec[k]?14:8);
+  viewTrack();
+  if(trackDone(rec)===5) toast('تمّت الخمسة النهاردة ✓');
+}
+function viewTrack(){
+  navBar('prayer');
+  var T=trackAll(), now=new Date(), tk=trackDay(now), rec=T[tk]||{}, i, j;
+  var h=topbar('تتبع الصلاة','سجلّك الشخصي',{back:true});
+  h+='<div class="card"><div class="at" style="font-size:19px;line-height:1.9">العهدُ الذي بينَنا وبينَهم الصلاةُ، فمَن تركَها فقد كفر</div>'+
+     '<div class="note">صحيح — أخرجه أحمد (٢٢٩٨٧)، والترمذي (٢٦٢١)، والنسائي (٤٦٣)، وابن ماجه (١٠٧٩) · '+
+     '<a href="https://dorar.net/hadith/sharh/66006" target="_blank" rel="noopener">الدرر السنية</a></div>'+
+     '<div class="note" style="opacity:.85">ده سجل شخصي تتشجّع بيه، مش حكم على حد. لو فاتك يوم، كمّل من غير ما توقف.</div></div>';
+  var done=trackDone(rec), st=trackStreak(T);
+  h+='<div class="card"><div class="card-h"><span class="dot"></span>النهاردة</div>'+
+     '<div style="display:flex;gap:8px;justify-content:space-between;margin:6px 0 10px">';
+  for(i=0;i<TRACK_KEYS.length;i++){
+    var on=!!rec[TRACK_KEYS[i][0]];
+    h+='<button class="btn '+(on?'':'ghost')+'" data-act="trk" data-k="'+TRACK_KEYS[i][0]+'" style="flex:1;padding:10px 4px;font-size:13px">'+
+       (on?'✓ ':'')+TRACK_KEYS[i][1]+'</button>';
+  }
+  h+='</div><div class="note">'+arNum(done)+' من ٥'+(done===5?' — ربنا يتقبل ✓':'')+'</div></div>';
+  if(st>0) h+='<div class="card" style="text-align:center"><div class="card-h" style="justify-content:center"><span class="dot"></span>أيام كاملة متتابعة</div>'+
+     '<div style="font-size:34px;font-weight:700;color:#0f4635">'+arNum(st)+'</div><div class="note">اليوم الكامل = الخمس صلوات</div></div>';
+  h+='<div class="card"><div class="card-h"><span class="dot"></span>آخر ٧ أيام</div>';
+  for(i=6;i>=0;i--){
+    var d=new Date(now.getTime()); d.setDate(d.getDate()-i);
+    var k=trackDay(d), r2=T[k]||{}, n2=trackDone(r2);
+    var lbl=i===0?'النهاردة':(i===1?'امبارح':DOW(d.getDay()));
+    h+='<div style="display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid var(--line)">'+
+       '<span style="flex:1;font-size:14px">'+lbl+'</span>';
+    for(j=0;j<TRACK_KEYS.length;j++){
+      var on2=!!r2[TRACK_KEYS[j][0]];
+      h+='<span title="'+TRACK_KEYS[j][1]+'" style="width:18px;height:18px;border-radius:50%;display:inline-block;background:'+(on2?'#0f4635':'rgba(0,0,0,.10)')+'"></span>';
+    }
+    h+='<span class="tiny muted" style="width:44px;text-align:left">'+arNum(n2)+'/٥</span></div>';
+  }
+  h+='</div>'+QUIET;
+  appEl.innerHTML=h;
+}
+
 /* ============================ الراوتر ============================ */
 var timers=[];
 function stopTimers(){ for(var i=0;i<timers.length;i++) clearInterval(timers[i]); timers=[]; }
@@ -1787,6 +1893,8 @@ function route(){
   if(r!=='quran') qaStop();
   if(r==='' || r==='home') return viewHome();
   if(r==='more') return viewMore();
+  if(r==='daily') return viewDaily();
+  if(r==='track') return viewTrack();
   if(r==='quran') return a?viewSurah(a):viewQuran();
   if(r==='adhkar') return a?viewDoor(a):viewAdhkar();
   if(r==='tasbih') return viewTasbih();
@@ -1908,6 +2016,7 @@ document.addEventListener('click',function(e){
     }
     if(act==='adprev'){ adhanPlayKey(t.getAttribute('data-k')); return; }
     if(act==='adhanstop'){ adhanStopPreview(); return; }
+    if(act==='trk'){ trackToggle(t.getAttribute('data-k')); return; }
     if(act==='adpick'){ adhanStopPreview(); S.adhanPick=t.getAttribute('data-k'); saveS(); viewSettings(); toast('الأذان: '+adhanName(S.adhanPick)); return; }
     if(act==='adhtog'){ S.adhan=(S.adhan===false); saveS(); viewSettings(); toast(S.adhan!==false?'الأذان وقت الصلاة مفتوح':'الأذان وقت الصلاة مقفول'); return; }
     if(act==='qsnd'){
