@@ -1035,8 +1035,18 @@ function viewCourseLesson(id){
     h+='<div class="src"><b>المصدر:</b> '+esc(fatwa.src.org)+(fatwa.src.no?' — فتوى رقم '+arNum(fatwa.src.no):'')+
        (fatwa.src.date?' — '+esc(fatwa.src.date):'')+
        '<br><a href="'+esc(fatwa.src.url)+'" target="_blank" rel="noopener">اقرأ الفتوى كاملة</a></div></div>';
-    h+='<div class="section"><h3>فيديو الدرس</h3></div><div class="card"><div class="vslot">'+
-       '<div class="vi">▶</div><div class="vt">مكان الفيديو</div><div class="vs">شرح الدرس بالفيديو هيتضاف هنا — من غير تصوير أشخاص، بالرسم والنص والتلاوة المسجلة.</div></div></div>';
+    h+='<div class="section"><h3>فيديو الدرس</h3></div><div class="card">';
+    if(l.video && l.video.yt){
+      h+='<div class="vbox" id="vbox" data-yt="'+esc(l.video.yt)+'">'+
+         '<img class="vposter" loading="lazy" alt="" src="https://i.ytimg.com/vi/'+esc(l.video.yt)+'/hqdefault.jpg">'+
+         '<button class="vplay" data-act="vplay" aria-label="تشغيل الفيديو">▶</button>'+
+         '<div class="vmeta"><span class="vt">'+esc(l.video.title)+'</span>'+
+         '<span class="vs">'+esc(l.video.by)+(l.video.len?' · '+esc(l.video.len):'')+' — بيتحمّل من يوتيوب لما تدوس تشغيل</span></div></div>';
+    } else {
+      h+='<div class="vslot">'+
+         '<div class="vi">▶</div><div class="vt">مكان الفيديو</div><div class="vs">شرح الدرس بالفيديو هيتضاف هنا — من غير تصوير أشخاص، بالرسم والنص والتلاوة المسجلة.</div></div>';
+    }
+    h+='</div>';
     h+='<div class="section"><h3>أسئلة المراجعة</h3></div><div class="card">';
     if(!l.quiz || !l.quiz.length){
       h+='<div class="small muted">أسئلة الدرس ده لسه بتتجهز — كل سؤال هيبقى جوابه من نص الفتوى نفسها.</div>';
@@ -1112,6 +1122,14 @@ document.addEventListener('click',function(e){
     if(act==='dhikr'){ dhikrTap(+t.getAttribute('data-door'),+t.getAttribute('data-idx'),+t.getAttribute('data-c')); return; }
     if(act==='tbpreset'){ return; }
     if(act==='tbreset'){ store.set('deenna.tb',{p:store.get('deenna.tb',{p:0}).p,n:0}); viewTasbih(); return; }
+    if(act==='vplay'){
+      var box=document.getElementById('vbox'); if(!box) return;
+      var id=box.getAttribute('data-yt');
+      box.innerHTML='<div class="vframe"><iframe src="https://www.youtube-nocookie.com/embed/'+encodeURIComponent(id)+'?rel=0" '+
+        'title="فيديو الدرس" loading="lazy" allow="encrypted-media; picture-in-picture; fullscreen" '+
+        'allowfullscreen frameborder="0"></iframe></div>';
+      return;
+    }
     if(act==='coursedone'){
       var cid=t.getAttribute('data-id'); var d=courseDone(); d[cid]=true; saveP();
       toast('تم ✓ الدرس اللي بعده اتفتح'); location.hash='#/course'; return;
