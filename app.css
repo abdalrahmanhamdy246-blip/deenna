@@ -64,6 +64,9 @@
   --shell-max: 560px;
 }
 
+/* anything with the hidden attribute stays hidden — no component may override it */
+[hidden]{display:none !important}
+
 html[data-theme='dark'] {
   --bg: #0C1725;
   --surface: #16273A;
@@ -356,6 +359,7 @@ html[data-theme='dark'] .ayah .an{color:var(--gold)}
 .readerbar .b{display:flex;gap:6px}
 .readerbar button,.readerbar .b button{min-width:36px;height:34px;border-radius:var(--r-md);border:1px solid var(--line);
   background:var(--surface);font-size:var(--fs-13);color:var(--ink-2)}
+.sheet:empty{display:none}
 .sheet{position:fixed;inset:0;z-index:60;display:flex;align-items:flex-end;background:rgba(12,23,37,.5)}
 .sheet-in{background:var(--surface);width:100%;max-width:var(--shell-max);margin:0 auto;border-radius:22px 22px 0 0;
   padding:16px 16px calc(20px + var(--safe-bottom));max-height:82vh;overflow:auto}
