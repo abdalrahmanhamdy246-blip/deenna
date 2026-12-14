@@ -1879,7 +1879,7 @@ function viewTrack(){
       var on2=!!r2[TRACK_KEYS[j][0]];
       h+='<span title="'+TRACK_KEYS[j][1]+'" style="width:18px;height:18px;border-radius:50%;display:inline-block;background:'+(on2?'#0f4635':'rgba(0,0,0,.10)')+'"></span>';
     }
-    h+='<span class="tiny muted" style="width:44px;text-align:left">'+arNum(n2)+'/٥</span></div>';
+    h+='<span class="tiny muted" dir="ltr" style="width:46px;text-align:left">'+arNum(n2)+'/٥</span></div>';
   }
   h+='</div>'+QUIET;
   appEl.innerHTML=h;
