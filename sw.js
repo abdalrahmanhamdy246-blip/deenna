@@ -1,5 +1,5 @@
 /* ديننا — service worker */
-const V='deenna-v34';
+const V='deenna-v35';
 const SHELL=['./','index.html','app.css','app.js','fonts.js','manifest.webmanifest',
   'learn.json','fasting.json','sheikhs.json','course.json','stories.json','seerah.json','quiz.json','adhkar.json','qmeta.json','t1.json','places.json','prayer.js','deenna-push.js','seerah-series.js','learn-refs.js','audio/salli-ala-nabi.mp3','audio/salli-ala-nabi.ogg','audio/sounds.js','audio/ad/naqsh-1.js','audio/ad/naqsh-2.js','audio/ad/naqsh-3.js','audio/ad/naqsh-4.js','audio/ad/haram-1.js','audio/ad/haram-2.js','audio/ad/haram-3.js','audio/ad/haram-4.js','audio/ad/haram-5.js','audio/ad/madinah-1.js','audio/ad/madinah-2.js','audio/ad/madinah-3.js','audio/ad/qatami-1.js','audio/ad/qatami-2.js','audio/ad/qatami-3.js','audio/ad/qatami-4.js','audio/ad/refaat-1.js','audio/ad/refaat-2.js','audio/ad/refaat-3.js','audio/ad/refaat-4.js','audio/ad/refaat-5.js','audio/ad/jazi-1.js','audio/ad/jazi-2.js','audio/ad/jazi-3.js','audio/ad/jazi-4.js','audio/ad/jazi-5.js','audio/ad/jazi-6.js'];
 self.addEventListener('install',e=>{
@@ -43,14 +43,22 @@ var PUSH_API = 'https://deenna-push.deenna-push.workers.dev';
 self.addEventListener('push', function (e) {
   var d = { title: 'ديننا', body: '' };
   try { d = e.data ? e.data.json() : d; } catch (err) { try { d.body = e.data.text(); } catch (e2) {} }
-  e.waitUntil(self.registration.showNotification(d.title || 'ديننا', {
-    body: d.body || '',
-    tag: d.tag || undefined,
-    dir: 'rtl',
-    lang: 'ar',
-    vibrate: d.prayer ? [180, 90, 180] : [120],
-    data: { url: d.url || './' },
-  }));
+  e.waitUntil((async function () {
+    try {
+    await self.registration.showNotification(d.title || 'ديننا', {
+      body: d.body || '',
+      tag: d.tag || undefined,
+      renotify: d.tag ? true : undefined,
+      dir: 'rtl',
+      lang: 'ar',
+      data: { url: d.url || './' },
+    });
+    } catch (err) {}
+    if (d.prayer) {
+      var list = await clients.matchAll({ type: 'window', includeUncontrolled: true });
+      list.forEach(function (c) { try { c.postMessage({ deenna: 'adhan', prayer: d.prayer }); } catch (err) {} });
+    }
+  })());
 });
 
 self.addEventListener('notificationclick', function (e) {
