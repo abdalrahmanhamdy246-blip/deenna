@@ -82,6 +82,83 @@ function sndPlay(k){
 }
 function quizSnd(ok){ if(S.qsnd===false) return; sndPlay(ok?'correct':'wrong'); }
 
+/* ============================ الأذان ============================ */
+// خمس تسجيلات أذان حقيقية، مدمجة في audio/ad/ كأجزاء base64، بتشتغل أوفلاين.
+var ADHAN_LIST=[
+  {k:'haram',  n:'أذان الحرم المكي'},
+  {k:'madinah',n:'أذان المسجد النبوي (المدينة)'},
+  {k:'naqsh',  n:'الشيخ سيد النقشبندي'},
+  {k:'qatami', n:'القطامي'},
+  {k:'refaat', n:'الشيخ محمد رفعت'}
+];
+var ADHAN_CHUNKS={haram:7,madinah:3,naqsh:4,qatami:4,refaat:5};
+var ADHAN_URL={}, ADHAN_LOADING={}, ADHAN_AUDIO=null, ADHAN_BUSY=false;
+function adhanPickKey(){ var k=S.adhanPick,i; for(i=0;i<ADHAN_LIST.length;i++) if(ADHAN_LIST[i].k===k) return k; return 'haram'; }
+function adhanName(k){ var i; for(i=0;i<ADHAN_LIST.length;i++) if(ADHAN_LIST[i].k===k) return ADHAN_LIST[i].n; return ''; }
+function b64ToBlob(b64){
+  var bin=atob(b64), n=bin.length, u=new Uint8Array(n), i;
+  for(i=0;i<n;i++) u[i]=bin.charCodeAt(i);
+  return new Blob([u],{type:'audio/mpeg'});
+}
+function loadAdhan(k){
+  if(ADHAN_URL[k]) return Promise.resolve(ADHAN_URL[k]);
+  if(ADHAN_LOADING[k]) return ADHAN_LOADING[k];
+  var n=ADHAN_CHUNKS[k]||0, i=0;
+  ADHAN_LOADING[k]=new Promise(function(res,rej){
+    (function next(){
+      if(i>=n){
+        var data=(window.DEENNA_AD||{})[k];
+        if(!data) return rej(new Error('no-data'));
+        try{ ADHAN_URL[k]=URL.createObjectURL(b64ToBlob(data)); }catch(e){ return rej(e); }
+        return res(ADHAN_URL[k]);
+      }
+      i++;
+      var sc=document.createElement('script');
+      sc.src='audio/ad/'+k+'-'+i+'.js';
+      sc.onload=next; sc.onerror=function(){ rej(new Error('chunk')); };
+      document.head.appendChild(sc);
+    })();
+  });
+  return ADHAN_LOADING[k];
+}
+function adhanPlayKey(k){
+  if(!k) k=adhanPickKey();
+  if(ADHAN_BUSY) return;
+  ADHAN_BUSY=true;
+  loadAdhan(k).then(function(url){
+    if(SND_NOW){ try{ SND_NOW.pause(); SND_NOW.currentTime=0; }catch(e){} }
+    if(!ADHAN_AUDIO){ ADHAN_AUDIO=new Audio(); ADHAN_AUDIO.preload='auto'; }
+    ADHAN_AUDIO.src=url; ADHAN_AUDIO.volume=0.85;
+    var p=ADHAN_AUDIO.play();
+    if(p && p.catch) p.catch(function(){ toast('دوس «اسمع» تاني عشان يشتغل الصوت'); });
+    ADHAN_AUDIO.onended=function(){ ADHAN_BUSY=false; };
+    setTimeout(function(){ ADHAN_BUSY=false; }, 1500);
+  }).catch(function(){ ADHAN_BUSY=false; toast('الأذان مش محمّل'); });
+}
+function adhanDue(){
+  if(S.adhan===false) return;
+  if(document.visibilityState!=='visible') return;
+  if(!window.PT) return;
+  var t; try{ t=timesNow(); }catch(e){ return; }
+  if(!t) return;
+  var now=Date.now(), stamp=new Date().toDateString(), i, k, at;
+  for(i=0;i<PT.PRAYER_ORDER.length;i++){
+    k=PT.PRAYER_ORDER[i]; at=new Date(t[k]).getTime();
+    if(isFinite(at) && now>=at && now-at<120000){
+      var mark=stamp+'|'+k;
+      if(store.get('deenna.adhan.last','')===mark) return;
+      store.set('deenna.adhan.last',mark);
+      adhanPlayKey();
+      return;
+    }
+  }
+}
+function bindAdhan(){
+  adhanDue();
+  setInterval(adhanDue, 30000);
+  document.addEventListener('visibilitychange', function(){ if(document.visibilityState==='visible') adhanDue(); });
+}
+
 /* ============================ بيانات ============================ */
 var DCACHE = {};
 function data(name){
@@ -1296,6 +1373,14 @@ function viewSources(){
      '<div class="src">معادلات المواقيت معتمدة على حساب الشمس، والاختبارات اللي عملناها بتطابق مواقيت الهيئة المصرية للمدن المصرية.</div></div>';
   h+='<div class="card"><div class="card-h"><span class="dot"></span>القصص والسيرة</div>'+
      '<div class="small">القصص والمحطات معروضة بنصوص الآيات نفسها وتفسير «الميسر»، من غير أي سرد مكتوب من عندنا. التاريخ مكتوب بس لما يكون من مصدر مسمّى (تاريخ غزوة بدر من دار الإفتاء).</div></div>';
+  h+='<div class="card"><div class="card-h"><span class="dot"></span>الأصوات</div>'+
+     '<div class="small">كل صوت هنا تسجيل حقيقي لمؤذن، محفوظ جوه التطبيق فبيشتغل من غير إنترنت. الأذان المستخدم هو اللي مختاره في الإعدادات.</div>'+
+     '<div class="src">أذان الحرم المكي — تسجيل من archive.org برخصة CC0 (ملك عام).<br>'+
+     'أذان المسجد النبوي — من مجموعة «(mp3) Collection Adzan of world» على archive.org برخصة CC BY-NC-ND 4.0، مرفوعة باسم JpnMuslim.<br>'+
+     'الشيخ سيد النقشبندي — تسجيل منشور على myhuda.com، من غير رخصة مذكورة.<br>'+
+     'القطامي — «أذان بصوت الشيخ ناصر القطامي» من مكتبة صوتيات إسلام ويب (317311)، من غير رخصة مذكورة.<br>'+
+     'الشيخ محمد رفعت — «أذان القاهرة» من مكتبة صوتيات إسلام ويب (1027)، من غير رخصة مذكورة.<br>'+
+     'صوت الافتتاح — «يا عم صلي على النبي» للشيخ سمير مصطفى، مقصوص على الصلاة على النبي بس.</div></div>';
   h+='<div class="note">لو لقيت خطأ في نص آية أو ذكر أو فتوى، ده مش مقصود — كل النصوص منقولة من مصادرها، وأي تصحيح بيبدأ من المصدر الأصلي.</div>';
   appEl.innerHTML=h;
 }
@@ -1312,6 +1397,18 @@ function viewSettings(){
      '<button class="btn ghost" style="margin-inline-start:auto" data-act="qsnd">'+((S.qsnd===false)?'مقفول':'مفتوح')+'</button></div>'+
      '<div class="row"><span><span class="t">حجم خط القرآن</span><br><span class="s">'+arNum(S.qsize)+' بكسل</span></span>'+
      '<span style="margin-inline-start:auto;display:flex;gap:6px"><button class="iconbtn" data-act="qsize" data-d="1">+</button><button class="iconbtn" data-act="qsize" data-d="-1">−</button></span></div></div>';
+  h+='<div class="card"><div class="card-h"><span class="dot"></span>صوت الأذان</div>'+
+     '<div class="small">أذان كامل بصوت مؤذن حقيقي، محفوظ جوه التطبيق. بيتشغّل لما يدخل الوقت والتطبيق مفتوح.</div>'+
+     '<div class="row"><span><span class="t">الأذان وقت الصلاة</span><br><span class="s">'+((S.adhan===false)?'مقفول':'مفتوح')+'</span></span>'+
+     '<button class="btn ghost" style="margin-inline-start:auto" data-act="adhtog">'+((S.adhan===false)?'مقفول':'مفتوح')+'</button></div>';
+  for(var ai=0;ai<ADHAN_LIST.length;ai++){
+    var A=ADHAN_LIST[ai], sel=(adhanPickKey()===A.k);
+    h+='<div class="row"><span><span class="t">'+esc(A.n)+'</span></span>'+
+       '<span style="margin-inline-start:auto;display:flex;gap:6px">'+
+       '<button class="btn ghost" data-act="adprev" data-k="'+A.k+'">اسمع</button>'+
+       '<button class="btn'+((sel)?'':' ghost')+'" data-act="adpick" data-k="'+A.k+'">'+((sel)?'مختار ✓':'اختار')+'</button></span></div>';
+  }
+  h+='</div>';
   h+='<div class="card"><div class="card-h"><span class="dot"></span>المكان</div>'+
      '<div class="row"><span><span class="t">'+esc(placeName())+'</span><br><span class="s">'+esc(place().gov)+' — المواقيت والقبلة على إحداثيات المكان ده</span></span>'+
      '<a class="btn ghost" style="margin-inline-start:auto" href="#/prayer">تغيير</a></div></div>';
@@ -1759,6 +1856,9 @@ document.addEventListener('click',function(e){
       toast(S.intro?'صوت الافتتاح مفتوح':'صوت الافتتاح مقفول');
       viewSettings(); return;
     }
+    if(act==='adprev'){ adhanPlayKey(t.getAttribute('data-k')); return; }
+    if(act==='adpick'){ S.adhanPick=t.getAttribute('data-k'); saveS(); viewSettings(); toast('الأذان: '+adhanName(S.adhanPick)); return; }
+    if(act==='adhtog'){ S.adhan=(S.adhan===false); saveS(); viewSettings(); toast(S.adhan!==false?'الأذان وقت الصلاة مفتوح':'الأذان وقت الصلاة مقفول'); return; }
     if(act==='qsnd'){
       S.qsnd=(S.qsnd===false); saveS();                 // true = sound on
       toast(S.qsnd!==false?'صوت الإجابات مفتوح':'صوت الإجابات مقفول');
@@ -1776,6 +1876,7 @@ window.addEventListener('online',function(){ toast('رجع الاتصال ✓');
 window.addEventListener('offline',function(){ toast('مفيش إنترنت — التطبيق شغال من المحفوظ'); });
 applyTheme();
 bindIntro();
+bindAdhan();
 window.addEventListener('hashchange',route);
 if('serviceWorker' in navigator){
   /* أول ما نسخة جديدة من الـ service worker تاخد التحكم، نعمل reload مرة واحدة
