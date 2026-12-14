@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://abdalrahmanhamdy246-blip.github.io/deenna/sitemap.xml
