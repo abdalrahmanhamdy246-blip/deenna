@@ -1,5 +1,5 @@
 /* ديننا — service worker */
-const V='deenna-v18';
+const V='deenna-v19';
 const SHELL=['./','index.html','app.css','app.js','fonts.js','manifest.webmanifest',
   'learn.json','fasting.json','sheikhs.json','course.json','stories.json','seerah.json','quiz.json','adhkar.json','qmeta.json','t1.json','places.json','prayer.js','deenna-push.js','seerah-series.js','learn-refs.js','audio/salli-ala-nabi.mp3','audio/salli-ala-nabi.ogg'];
 self.addEventListener('install',e=>{
