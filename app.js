@@ -89,9 +89,10 @@ var ADHAN_LIST=[
   {k:'madinah',n:'أذان المسجد النبوي (المدينة)'},
   {k:'naqsh',  n:'الشيخ سيد النقشبندي'},
   {k:'qatami', n:'القطامي'},
-  {k:'refaat', n:'الشيخ محمد رفعت'}
+  {k:'refaat', n:'الشيخ محمد رفعت'},
+  {k:'jazi',   n:'أذان محمد جازي عبدالله'}
 ];
-var ADHAN_CHUNKS={haram:7,madinah:3,naqsh:4,qatami:4,refaat:5};
+var ADHAN_CHUNKS={haram:5,madinah:3,naqsh:4,qatami:4,refaat:5,jazi:6};
 var ADHAN_URL={}, ADHAN_LOADING={}, ADHAN_AUDIO=null, ADHAN_BUSY=false;
 function adhanPickKey(){ var k=S.adhanPick,i; for(i=0;i<ADHAN_LIST.length;i++) if(ADHAN_LIST[i].k===k) return k; return 'haram'; }
 function adhanName(k){ var i; for(i=0;i<ADHAN_LIST.length;i++) if(ADHAN_LIST[i].k===k) return ADHAN_LIST[i].n; return ''; }
@@ -1375,11 +1376,12 @@ function viewSources(){
      '<div class="small">القصص والمحطات معروضة بنصوص الآيات نفسها وتفسير «الميسر»، من غير أي سرد مكتوب من عندنا. التاريخ مكتوب بس لما يكون من مصدر مسمّى (تاريخ غزوة بدر من دار الإفتاء).</div></div>';
   h+='<div class="card"><div class="card-h"><span class="dot"></span>الأصوات</div>'+
      '<div class="small">كل صوت هنا تسجيل حقيقي لمؤذن، محفوظ جوه التطبيق فبيشتغل من غير إنترنت. الأذان المستخدم هو اللي مختاره في الإعدادات.</div>'+
-     '<div class="src">أذان الحرم المكي — تسجيل من archive.org برخصة CC0 (ملك عام).<br>'+
+     '<div class="src">أذان الحرم المكي — المؤذن علي أحمد ملا — الملف أرسله صاحب التطبيق.<br>'+
      'أذان المسجد النبوي — من مجموعة «(mp3) Collection Adzan of world» على archive.org برخصة CC BY-NC-ND 4.0، مرفوعة باسم JpnMuslim.<br>'+
      'الشيخ سيد النقشبندي — تسجيل منشور على myhuda.com، من غير رخصة مذكورة.<br>'+
      'القطامي — «أذان بصوت الشيخ ناصر القطامي» من مكتبة صوتيات إسلام ويب (317311)، من غير رخصة مذكورة.<br>'+
      'الشيخ محمد رفعت — «أذان القاهرة» من مكتبة صوتيات إسلام ويب (1027)، من غير رخصة مذكورة.<br>'+
+     'أذان محمد جازي عبدالله — الملف أرسله صاحب التطبيق.<br>'+
      'صوت الافتتاح — «يا عم صلي على النبي» للشيخ سمير مصطفى، مقصوص على الصلاة على النبي بس.</div></div>';
   h+='<div class="note">لو لقيت خطأ في نص آية أو ذكر أو فتوى، ده مش مقصود — كل النصوص منقولة من مصادرها، وأي تصحيح بيبدأ من المصدر الأصلي.</div>';
   appEl.innerHTML=h;
