@@ -122,6 +122,7 @@ function loadAdhan(k){
   });
   return ADHAN_LOADING[k];
 }
+var ADHAN_AUTO=false;
 function adhanBtn(k){
   var b=document.querySelector('[data-act="adprev"][data-k="'+k+'"]');
   if(!b) return null;
@@ -132,48 +133,77 @@ function adhanBtn(k){
 }
 function adhanStopPreview(){
   var k=ADHAN_PLAYING;
-  ADHAN_PLAYING=null;
+  ADHAN_PLAYING=null; ADHAN_AUTO=false;
   if(ADHAN_AUDIO){ try{ ADHAN_AUDIO.pause(); ADHAN_AUDIO.currentTime=0; }catch(e){} }
+  adhanNotice(false);
   if(k) adhanBtn(k);
 }
-function adhanPlayKey(k){
+function adhanNotice(show, extra){
+  var el=document.getElementById('adhanBar');
+  if(!show){ if(el&&el.parentNode) el.parentNode.removeChild(el); return; }
+  if(el) return;
+  el=document.createElement('div');
+  el.id='adhanBar';
+  el.style.cssText='position:fixed;left:10px;right:10px;bottom:78px;z-index:70;background:#0f4635;color:#f5f1e8;border-radius:14px;padding:12px 14px;display:flex;align-items:center;gap:10px;box-shadow:0 8px 26px rgba(0,0,0,.28)';
+  el.innerHTML='<span style="flex:1;font-size:14px;line-height:1.6"><b>الأذان شغال</b><br>'+
+    '<span style="opacity:.85;font-size:12px">'+esc(adhanName(ADHAN_PLAYING||adhanPickKey()))+(extra?' · '+esc(extra):'')+'</span></span>'+
+    '<button class="btn" style="padding:8px 16px;font-size:14px" data-act="adhanstop">إيقاف</button>';
+  document.body.appendChild(el);
+}
+function adhanPlayKey(k, auto, mark){
   if(!k) k=adhanPickKey();
-  if(ADHAN_PLAYING===k){ adhanStopPreview(); return; }   // نفس التسجيل: وقّف
-  adhanStopPreview();                                    // أي تسجيل تاني بيقف
+  if(auto) ADHAN_AUTO=true;
+  if(auto && ADHAN_PLAYING) return;
+  if(!auto && ADHAN_PLAYING===k){ adhanStopPreview(); return; }
+  adhanStopPreview();
+  var stopped='';
+  if(auto && typeof QA!=='undefined' && QA && QA.state==='playing'){ qaPause(); stopped='التلاوة اتوقفت'; }
   loadAdhan(k).then(function(url){
     if(SND_NOW){ try{ SND_NOW.pause(); SND_NOW.currentTime=0; }catch(e){} }
     if(!ADHAN_AUDIO){ ADHAN_AUDIO=new Audio(); ADHAN_AUDIO.preload='auto'; }
     ADHAN_AUDIO.src=url; ADHAN_AUDIO.volume=0.85;
-    ADHAN_AUDIO.onended=function(){ ADHAN_PLAYING=null; adhanBtn(k); };
+    ADHAN_AUDIO.onended=function(){ ADHAN_PLAYING=null; adhanBtn(k); adhanNotice(false); };
     var pr=ADHAN_AUDIO.play();
-    if(pr && pr.catch) pr.catch(function(){ toast('دوس «اسمع» تاني عشان يشتغل الصوت'); });
+    if(pr && pr.then) pr.then(function(){
+      if(mark) store.set('deenna.adhan.last',mark);
+    }).catch(function(){
+      if(auto){ ADHAN_PLAYING=null; adhanNotice(false); }
+      else toast('دوس «اسمع» تاني عشان يشتغل الصوت');
+    });
+    else if(mark) store.set('deenna.adhan.last',mark);
     ADHAN_PLAYING=k;
-    adhanBtn(k);
-  }).catch(function(){ toast('الأذان مش محمّل'); });
+    if(auto) adhanNotice(true, stopped); else adhanBtn(k);
+  }).catch(function(){ if(!auto) toast('الأذان مش محمّل'); });
 }
-function adhanDue(){
+var ADHAN_CHECKING=false;
+function adhanDue(force){
   if(S.adhan===false) return;
-  if(document.visibilityState!=='visible') return;
   if(!window.PT) return;
-  var t; try{ t=timesNow(); }catch(e){ return; }
-  if(!t) return;
-  var now=Date.now(), stamp=new Date().toDateString(), i, k, at;
-  for(i=0;i<PT.PRAYER_ORDER.length;i++){
-    k=PT.PRAYER_ORDER[i]; at=new Date(t[k]).getTime();
-    if(isFinite(at) && now>=at && now-at<120000){
-      var mark=stamp+'|'+k;
-      if(store.get('deenna.adhan.last','')===mark) return;
-      store.set('deenna.adhan.last',mark);
-      adhanPlayKey();
-      return;
+  if(ADHAN_CHECKING) return;
+  ADHAN_CHECKING=true;
+  Promise.resolve().then(timesNow).then(function(t){
+    ADHAN_CHECKING=false;
+    if(!t) return;
+    var now=Date.now(), stamp=new Date().toDateString(), i, k, at;
+    for(i=0;i<PT.PRAYER_ORDER.length;i++){
+      k=PT.PRAYER_ORDER[i]; at=new Date(t[k]).getTime();
+      if(isFinite(at) && now>=at && now-at<180000){
+        var mark=stamp+'|'+k;
+        if(store.get('deenna.adhan.last','')===mark) return;
+        adhanPlayKey(null, true, mark);
+        return;
+      }
     }
-  }
+  }).catch(function(){ ADHAN_CHECKING=false; });
 }
+window.DeennaAdhan=function(){ adhanDue(true); };
 function bindAdhan(){
   adhanDue();
   setInterval(adhanDue, 30000);
   document.addEventListener('visibilitychange', function(){
-    if(document.visibilityState==='visible') adhanDue(); else adhanStopPreview();
+    if(document.visibilityState==='visible'){ adhanDue(); return; }
+    if(!ADHAN_AUTO) adhanStopPreview();
+    adhanDue();
   });
 }
 
@@ -1877,6 +1907,7 @@ document.addEventListener('click',function(e){
       viewSettings(); return;
     }
     if(act==='adprev'){ adhanPlayKey(t.getAttribute('data-k')); return; }
+    if(act==='adhanstop'){ adhanStopPreview(); return; }
     if(act==='adpick'){ adhanStopPreview(); S.adhanPick=t.getAttribute('data-k'); saveS(); viewSettings(); toast('الأذان: '+adhanName(S.adhanPick)); return; }
     if(act==='adhtog'){ S.adhan=(S.adhan===false); saveS(); viewSettings(); toast(S.adhan!==false?'الأذان وقت الصلاة مفتوح':'الأذان وقت الصلاة مقفول'); return; }
     if(act==='qsnd'){
