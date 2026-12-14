@@ -8,9 +8,18 @@
       "role": "داعية — مصر",
       "text": "موقعه الرسمي للفتاوى والدروس والكتب، وفيه مجالس تفسير القرآن كاملة.",
       "links": [
-        { "label": "الموقع الرسمي", "url": "https://mostafaaladwy.com/" },
-        { "label": "يوتيوب", "url": "https://www.youtube.com/c/mostafaaladwy" },
-        { "label": "تليجرام", "url": "https://t.me/aladwey" }
+        {
+          "label": "الموقع الرسمي",
+          "url": "https://mostafaaladwy.com/"
+        },
+        {
+          "label": "يوتيوب",
+          "url": "https://www.youtube.com/c/mostafaaladwy"
+        },
+        {
+          "label": "تليجرام",
+          "url": "https://t.me/aladwey"
+        }
       ]
     },
     {
@@ -20,8 +29,14 @@
       "role": "داعية — الكويت",
       "text": "منصته العلمية الرسمية للدروس والفتاوى، وله قناة رسمية على يوتيوب.",
       "links": [
-        { "label": "المنصة الرسمية", "url": "https://othmanalkhamees.com/" },
-        { "label": "يوتيوب", "url": "https://www.youtube.com/@othmanalkamees" }
+        {
+          "label": "المنصة الرسمية",
+          "url": "https://othmanalkhamees.com/"
+        },
+        {
+          "label": "يوتيوب",
+          "url": "https://www.youtube.com/@othmanalkamees"
+        }
       ]
     },
     {
@@ -31,7 +46,10 @@
       "role": "داعية — مصر",
       "text": "موقعه الرسمي فيه دروسه ومحاضراته ومؤلفاته.",
       "links": [
-        { "label": "الموقع الرسمي", "url": "https://alheweny.org/" }
+        {
+          "label": "الموقع الرسمي",
+          "url": "https://alheweny.org/"
+        }
       ]
     },
     {
@@ -41,8 +59,14 @@
       "role": "داعية — حلوان، مصر",
       "text": "خطبه ومواعظه الصوتية على قناته الرسمية على SoundCloud، وله قناة على تليجرام.",
       "links": [
-        { "label": "خطبه على SoundCloud", "url": "https://soundcloud.com/shsamirmostafa" },
-        { "label": "تليجرام", "url": "https://t.me/sh_samirmostafa" }
+        {
+          "label": "خطبه على SoundCloud",
+          "url": "https://soundcloud.com/shsamirmostafa"
+        },
+        {
+          "label": "تليجرام",
+          "url": "https://t.me/sh_samirmostafa"
+        }
       ]
     },
     {
@@ -52,8 +76,14 @@
       "role": "داعية — مصر",
       "text": "موقعه الرسمي فيه سلاسله العلمية ودروسه التربوية، وله قناة رسمية على يوتيوب.",
       "links": [
-        { "label": "الموقع الرسمي", "url": "https://3laahamed.com/" },
-        { "label": "يوتيوب", "url": "https://www.youtube.com/@3laaHamed" }
+        {
+          "label": "الموقع الرسمي",
+          "url": "https://3laahamed.com/"
+        },
+        {
+          "label": "يوتيوب",
+          "url": "https://www.youtube.com/@3laaHamed"
+        }
       ]
     },
     {
@@ -63,8 +93,14 @@
       "role": "داعية — مصر",
       "text": "موقعه الرسمي مكتبة لمحاضراته وخطبه وسلاسله، وله قناة رسمية على يوتيوب.",
       "links": [
-        { "label": "الموقع الرسمي", "url": "https://www.amgadsamir.com/" },
-        { "label": "يوتيوب", "url": "https://www.youtube.com/@amgad_samir" }
+        {
+          "label": "الموقع الرسمي",
+          "url": "https://www.amgadsamir.com/"
+        },
+        {
+          "label": "يوتيوب",
+          "url": "https://www.youtube.com/@amgad_samir"
+        }
       ]
     },
     {
@@ -74,9 +110,18 @@
       "role": "داعية — مصر",
       "text": "موقع «الربانية» الرسمي، وله قناة على يوتيوب وقناة على تليجرام.",
       "links": [
-        { "label": "موقع الربانية", "url": "https://yaqob.com/" },
-        { "label": "يوتيوب", "url": "https://www.youtube.com/@RabaniaTube" },
-        { "label": "تليجرام", "url": "https://t.me/s/alrabania" }
+        {
+          "label": "موقع الربانية",
+          "url": "https://yaqob.com/"
+        },
+        {
+          "label": "يوتيوب",
+          "url": "https://www.youtube.com/@RabaniaTube"
+        },
+        {
+          "label": "تليجرام",
+          "url": "https://t.me/s/alrabania"
+        }
       ]
     },
     {
@@ -86,7 +131,10 @@
       "role": "رحمه الله",
       "text": "أرشيف «خواطر الشعراوي» في تفسير القرآن على موقعه الرسمي: حلقات صوتية ومرئية وكتب.",
       "links": [
-        { "label": "الموقع الرسمي", "url": "https://www.elsharawy.com/" }
+        {
+          "label": "الموقع الرسمي",
+          "url": "https://www.elsharawy.com/"
+        }
       ]
     },
     {
@@ -96,7 +144,10 @@
       "role": "رحمه الله",
       "text": "موقعه الرسمي: فتاوى ومقالات ودروس مكتوبة وصوتية.",
       "links": [
-        { "label": "الموقع الرسمي", "url": "https://binbaz.org.sa/" }
+        {
+          "label": "الموقع الرسمي",
+          "url": "https://binbaz.org.sa/"
+        }
       ]
     },
     {
@@ -106,17 +157,10 @@
       "role": "رحمه الله",
       "text": "موقعه الرسمي: فتاوى ودروس وكتب، وفيه شرحه لكتب العلم.",
       "links": [
-        { "label": "الموقع الرسمي", "url": "https://binothaimeen.net/" }
-      ]
-    },
-    {
-      "id": "ali-gomaa",
-      "group": "مراجع وعلماء",
-      "name": "أ. د. علي جمعة",
-      "role": "عالم أزهري",
-      "text": "موقعه الرسمي فيه فتاواه ودروسه ومحاضراته ومكتبته.",
-      "links": [
-        { "label": "الموقع الرسمي", "url": "https://www.draligomaa.com/" }
+        {
+          "label": "الموقع الرسمي",
+          "url": "https://binothaimeen.net/"
+        }
       ]
     }
   ]
