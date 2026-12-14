@@ -1861,9 +1861,13 @@ function viewTrack(){
     h+='<button class="btn '+(on?'':'ghost')+'" data-act="trk" data-k="'+TRACK_KEYS[i][0]+'" style="flex:1;padding:10px 4px;font-size:13px">'+
        (on?'✓ ':'')+TRACK_KEYS[i][1]+'</button>';
   }
-  h+='</div><div class="note">'+arNum(done)+' من ٥'+(done===5?' — ربنا يتقبل ✓':'')+'</div></div>';
-  if(st>0) h+='<div class="card" style="text-align:center"><div class="card-h" style="justify-content:center"><span class="dot"></span>أيام كاملة متتابعة</div>'+
-     '<div style="font-size:34px;font-weight:700;color:#0f4635">'+arNum(st)+'</div><div class="note">اليوم الكامل = الخمس صلوات</div></div>';
+  var msg = done===0 ? 'ابدأ من الفجر — علّم كل صلاة صلّيتها' : (done===5 ? '٥ من ٥ — ربنا يتقبل ✓' : arNum(done)+' من ٥');
+  h+='</div><div class="note">'+msg+'</div></div>';
+  var stTxt = st===0 ? 'لسه ما بدأتش — علّم أول صلاة النهاردة'
+    : (st===1 ? 'يوم واحد متتابع' : (st===2 ? 'يومين متتابعين' : (st<=10 ? arNum(st)+' أيام متتابعة' : arNum(st)+' يوم متتابع')));
+  h+='<div class="card" style="text-align:center"><div class="card-h" style="justify-content:center"><span class="dot"></span>أيام كاملة متتابعة</div>'+
+     '<div style="font-size:17px;font-weight:600;color:#0f4635;padding:2px 0 6px">'+stTxt+'</div>'+
+     '<div class="note">اليوم الكامل = الخمس صلوات</div></div>';
   h+='<div class="card"><div class="card-h"><span class="dot"></span>آخر ٧ أيام</div>';
   for(i=6;i>=0;i--){
     var d=new Date(now.getTime()); d.setDate(d.getDate()-i);
