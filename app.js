@@ -1399,7 +1399,7 @@ function viewSettings(){
      '<span style="margin-inline-start:auto;display:flex;gap:6px"><button class="iconbtn" data-act="qsize" data-d="1">+</button><button class="iconbtn" data-act="qsize" data-d="-1">−</button></span></div></div>';
   h+='<div class="card"><div class="card-h"><span class="dot"></span>صوت الأذان</div>'+
      '<div class="small">أذان كامل بصوت مؤذن حقيقي، محفوظ جوه التطبيق. بيتشغّل لما يدخل الوقت والتطبيق مفتوح.</div>'+
-     '<div class="row"><span><span class="t">الأذان وقت الصلاة</span><br><span class="s">'+((S.adhan===false)?'مقفول':'مفتوح')+'</span></span>'+
+     '<div class="row"><span><span class="t">الأذان وقت الصلاة</span><br><span class="s">بيتشغّل أول ما يدخل الوقت</span></span>'+
      '<button class="btn ghost" style="margin-inline-start:auto" data-act="adhtog">'+((S.adhan===false)?'مقفول':'مفتوح')+'</button></div>';
   for(var ai=0;ai<ADHAN_LIST.length;ai++){
     var A=ADHAN_LIST[ai], sel=(adhanPickKey()===A.k);
