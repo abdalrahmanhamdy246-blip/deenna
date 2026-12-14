@@ -1042,7 +1042,7 @@ function drawLessons(L){
   for(var i=0;i<L.length;i++){
     var l=L[i];
     if(learnCat!=='الكل' && l.cat!==learnCat) continue;
-    rows+='<a class="row" href="#/learn/'+l.id+'"><span class="ic" style="font-size:11px">'+esc(l.cat.slice(0,4))+'</span>'+
+    rows+='<a class="row" href="#/learn/'+l.id+'"><span class="ic" style="width:auto;min-width:36px;padding:0 7px;font-size:10px;font-weight:600;border-radius:9px;white-space:nowrap">'+esc(l.cat)+'</span>'+
       '<span><span class="t">'+esc(l.title)+'</span><br><span class="s">'+esc(l.cat)+' · دار الإفتاء المصرية'+(l.src.no?' · فتوى '+arNum(l.src.no):'')+'</span></span>'+
       '<span class="chev">‹</span></a>';
   }
@@ -1449,11 +1449,15 @@ function viewSheikhs(){
       if(s.group && s.group!==g){ g=s.group; h+='<div class="section"><h3>'+esc(g)+'</h3></div><div class="card">'; }
       h+='<div class="sh"><div class="shn">'+esc(s.name)+'</div>'+
          '<div class="shr">'+esc(s.role)+'</div>'+
-         '<div class="sht">'+esc(s.text)+'</div><div class="shl">';
-      for(var j=0;j<s.links.length;j++){
-        h+='<a class="shlink" href="'+esc(s.links[j].url)+'" target="_blank" rel="noopener">'+esc(s.links[j].label)+' ↗</a>';
+         '<div class="sht">'+esc(s.text)+'</div>';
+      if(s.links && s.links.length){
+        h+='<div class="shl">';
+        for(var j=0;j<s.links.length;j++){
+          h+='<a class="shlink" href="'+esc(s.links[j].url)+'" target="_blank" rel="noopener">'+esc(s.links[j].label)+' ↗</a>';
+        }
+        h+='</div>';
       }
-      h+='</div></div>';
+      h+='</div>';
       var nx=SH.sheikhs[i+1];
       if(!nx || (nx.group && nx.group!==s.group)) h+='</div>';
     }
