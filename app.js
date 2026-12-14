@@ -349,7 +349,7 @@ function viewHome(){
   appEl.innerHTML = topbar('ديننا','قرآن وأذكار ومواقيت') +
     '<div id="hero"></div>' +
     '<div class="quick">'+q.join('')+'</div>' +
-    '<div class="section"><h3>دروس مسجّلة</h3><a class="more" href="#/silsila">الكل</a></div>' +
+    '<div class="section"><h3>دروس مسجّلة</h3><a class="more" href="#/silsila" id="silmore">كل الدروس</a></div>' +
     '<div class="quick" id="silhome"></div>' +
     '<div class="section"><h3>الأقسام</h3></div><div class="tiles">'+th+'</div>' +
     QUIET;
@@ -1794,8 +1794,11 @@ function silTrack(id){ var D=SIL,i; if(!D) return null; for(i=0;i<D.tracks.lengt
 function silAll(T){ var out=[],s,i; for(s=0;s<T.sections.length;s++) for(i=0;i<T.sections[s].lessons.length;i++) out.push(T.sections[s].lessons[i]); return out; }
 function silDone(){ var v=store.get('deenna.silsila',{}); return (v&&typeof v==='object')?v:{}; }
 function silCount(T){ var d=silDone()[T.id]||{}, L=silAll(T), n=0, i; for(i=0;i<L.length;i++) if(d[L[i].v]) n++; return n; }
-function silStat(n,total){ return n>=total ? ('خلصت '+arNum(total)+' من '+arNum(total)+' — المسار كامل ✓')
-                                            : ('خلصت '+arNum(n)+' من '+arNum(total)+' دروس'); }
+function silWord(T,n){ var u=(T&&T.unit)||'درس';
+  if(u==='حلقة') return (n>=3&&n<=10)?'حلقات':'حلقة';
+  return (n>=3&&n<=10)?'دروس':'درس'; }
+function silStat(T,n,total){ return n>=total ? ('خلصت '+arNum(total)+' من '+arNum(total)+' — المسار كامل ✓')
+                                            : ('خلصت '+arNum(n)+' من '+arNum(total)+' '+silWord(T,total)); }
 function silSet(tid,vid,on){
   var D=silDone(); if(!D[tid]) D[tid]={};
   if(on) D[tid][vid]=1; else delete D[tid][vid];
@@ -1815,7 +1818,7 @@ function silToggle(tid,vid){
   if(T && T.id===tid){
     var L=silAll(T), n=silCount(T), pct=L.length?Math.round(n*100/L.length):0;
     var bar=document.getElementById('silbar'); if(bar) bar.style.width=pct+'%';
-    var st=document.getElementById('silstat'); if(st) st.textContent=silStat(n,L.length);
+    var st=document.getElementById('silstat'); if(st) st.textContent=silStat(T,n,L.length);
     var nb=document.getElementById('silnext'); if(nb) nb.hidden=(n>=L.length);
   }
   toast(on?'تم ✓ اتسجل على جهازك':'شيلنا علامة التم');
@@ -1827,7 +1830,7 @@ function silOpenNext(tid){
   toast('خلصت المسار كله ✓');
 }
 function silRows(T, done){
-  var h='', n=0, s, i, l, dn;
+  var h='', n=0, s, i, l, dn, num=(T.numbered!==false);
   for(s=0;s<T.sections.length;s++){
     var SEC=T.sections[s];
     if(SEC.title && SEC.title!=='الدروس') h+='<div class="section"><h3>'+esc(SEC.title)+'</h3></div>';
@@ -1836,8 +1839,8 @@ function silRows(T, done){
       l=SEC.lessons[i]; n++; dn=!!done[l.v];
       h+='<div class="lrow'+(dn?' done':'')+'" data-row="'+esc(l.v)+'">'+
          '<a class="lmain" href="https://www.youtube.com/watch?v='+esc(l.v)+'" target="_blank" rel="noopener">'+
-           '<span class="lcn">'+arNum(n)+'</span>'+
-           '<span class="ltt"><span class="lt">'+esc(l.title)+'</span><span class="ld">'+esc(l.desc)+'</span></span>'+
+           (num?'<span class="lcn">'+arNum(n)+'</span>':'')+
+           '<span class="ltt"><span class="lt">'+esc(l.title)+'</span>'+(l.desc?'<span class="ld">'+esc(l.desc)+'</span>':'')+'</span>'+
            '<span class="llen">'+esc(fmtSec(l.len))+'</span>'+
          '</a>'+
          '<button class="lchk" data-act="sildone" data-t="'+esc(T.id)+'" data-v="'+esc(l.v)+'" aria-pressed="'+(dn?'true':'false')+'" aria-label="'+(dn?'شيل علامة التم':'علّم الدرس كـ تم')+'">'+(dn?'✓':'')+'</button>'+
@@ -1850,15 +1853,15 @@ function silRows(T, done){
 function silCard(T){
   var L=silAll(T), n=silCount(T), pct=L.length?Math.round(n*100/L.length):0;
   return '<div class="card"><div class="cbar"><i id="silbar" style="width:'+pct+'%"></i></div>'+
-    '<div class="cstat" id="silstat">'+silStat(n,L.length)+'</div>'+
+    '<div class="cstat" id="silstat">'+silStat(T,n,L.length)+'</div>'+
     '<div class="src">'+esc(T.intro)+'</div>'+
-    '<button class="btn wide" id="silnext" data-act="silnext" data-t="'+esc(T.id)+'"'+(n>=L.length?' hidden':'')+'>كمّل من أول درس متبقّي</button>'+
+    '<button class="btn wide" id="silnext" data-act="silnext" data-t="'+esc(T.id)+'"'+(n>=L.length?' hidden':'')+'>'+esc('كمّل من أول '+silWord(T,2)+' متبقّي')+'</button>'+
     '</div>';
 }
 function silSeriesCard(T){
   return '<div class="card"><div class="stitle">'+esc(T.series)+'</div>'+
     '<div class="sby">'+esc(T.by)+'</div>'+
-    '<a class="slink" href="'+esc(T.playlist)+'" target="_blank" rel="noopener">قائمة التشغيل على يوتيوب ↗</a></div>';
+    '<a class="slink" href="'+esc(T.playlist)+'" target="_blank" rel="noopener">'+esc(T.linkLabel||'قائمة التشغيل على يوتيوب')+' ↗</a></div>';
 }
 function viewSilsila(id){
   navBar('more');
@@ -1884,7 +1887,7 @@ function viewSilsilaIndex(){
     for(i=0;i<D.tracks.length;i++){
       T=D.tracks[i]; L=silAll(T); n=silCount(T);
       h+='<a class="row" href="#/silsila/'+esc(T.id)+'"><span class="ic">'+(IC[T.icon]||IC.learn)+'</span>'+
-         '<span><span class="t">'+esc(T.title)+'</span><span class="s">'+esc(T.speaker)+' · خلصت '+arNum(n)+' من '+arNum(L.length)+'</span></span><span class="chev">‹</span></a>';
+         '<span><span class="t">'+esc(T.title)+'</span><span class="s">'+esc(T.speaker)+' · خلصت '+arNum(n)+' من '+arNum(L.length)+' '+silWord(T,L.length)+'</span></span><span class="chev">‹</span></a>';
     }
     h+='</div>';
     h+='<div class="note">السلاسل دي لدعاة على قنواتهم الرسمية على يوتيوب، والتطبيق بيفتحلك الفيديو عندهم — مفيش صوت ولا فيديو مستضاف هنا.</div>';
@@ -1895,11 +1898,15 @@ function viewSilsilaIndex(){
 function fillHomeTracks(){
   silsila().then(function(D){
     var box=document.getElementById('silhome'); if(!box) return;
-    var h='', i, T, L, n;
-    for(i=0;i<D.tracks.length;i++){
-      T=D.tracks[i]; L=silAll(T); n=silCount(T);
+    var h='', i, T, L, n, order=[], started=[], list;
+    for(i=0;i<D.tracks.length;i++){ if(silCount(D.tracks[i])) started.push(D.tracks[i]); else order.push(D.tracks[i]); }
+    list=started.concat(order).slice(0,4);
+    var more=document.getElementById('silmore');
+    if(more) more.textContent='كل الدروس ('+arNum(D.tracks.length)+')';
+    for(i=0;i<list.length;i++){
+      T=list[i]; L=silAll(T); n=silCount(T);
       h+='<a class="qrow" href="#/silsila/'+esc(T.id)+'"><span class="ic">'+(IC[T.icon]||IC.learn)+'</span>'+
-         '<span><span class="qt">'+esc(T.title)+'</span><span class="qs">'+esc(T.speaker)+' · خلصت '+arNum(n)+' من '+arNum(L.length)+'</span></span><span class="chev">‹</span></a>';
+         '<span><span class="qt">'+esc(T.title)+'</span><span class="qs">'+esc(T.speaker)+' · خلصت '+arNum(n)+' من '+arNum(L.length)+' '+silWord(T,L.length)+'</span></span><span class="chev">‹</span></a>';
     }
     box.innerHTML=h;
   }).catch(function(){});
