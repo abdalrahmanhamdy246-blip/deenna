@@ -8,6 +8,8 @@
 
   var ID_KEY = 'deenna.push.id';
   var ON_KEY = 'deenna.push.on';
+  var MORNING_KEY = 'deenna.push.morning';
+  var EVENING_KEY = 'deenna.push.evening';
   var DEFAULT_PLACE = { city: 'أسيوط', lat: 27.1809, lon: 31.1837 };
 
   function settings() {
@@ -31,6 +33,8 @@
     } catch (e) { return ''; }
   }
   function isOn() { try { return localStorage.getItem(ON_KEY) === '1'; } catch (e) { return false; } }
+  function flagOn(k) { try { return localStorage.getItem(k) !== '0'; } catch (e) { return true; } }
+  function setFlag(k, v) { try { localStorage.setItem(k, v ? '1' : '0'); } catch (e) {} }
   function setOn(v) { try { localStorage.setItem(ON_KEY, v ? '1' : '0'); } catch (e) {} }
   function isIOS() {
     return /iPad|iPhone|iPod/.test(navigator.userAgent) ||
@@ -93,6 +97,7 @@
       id: deviceId(), sub: sub, tz: tz,
       lat: s.lat, lon: s.lon, method: s.method, city: s.city,
       fasting: fastingList(60),
+      adhkar: { morning: flagOn(MORNING_KEY), evening: flagOn(EVENING_KEY), offsetMin: 30 },
     };
   }
   function post(path, body) {
@@ -157,6 +162,26 @@
   }
   var NOTE = 'هيوصلك تنبيه بوقت كل صلاة، وتنبيه بالصيام قبلها بيوم.';
   var flash = '';
+  function adhkarRow(label, key, on) {
+    return '<div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:10px">' +
+      '<span>' + label + '</span>' +
+      '<button class="btn ' + (on ? '' : 'ghost') + '" style="padding:7px 14px;font-size:14px" ' +
+      'data-act="pushadhkar" data-which="' + key + '">' + (on ? 'شغالة ✓' : 'مقفولة') + '</button></div>';
+  }
+  function adhkarRows() {
+    return '<div style="margin-top:12px;border-top:1px solid var(--line);padding-top:10px">' +
+      adhkarRow('أذكار الصباح — بعد الفجر بنص ساعة', 'morning', flagOn(MORNING_KEY)) +
+      adhkarRow('أذكار المساء — بعد العصر بنص ساعة', 'evening', flagOn(EVENING_KEY)) +
+      '</div>';
+  }
+  function toggleAdhkar(which) {
+    if (which === 'morning') setFlag(MORNING_KEY, !flagOn(MORNING_KEY));
+    else if (which === 'evening') setFlag(EVENING_KEY, !flagOn(EVENING_KEY));
+    else return;
+    render();
+    sync();
+  }
+
   function card() {
     var st = state(), body;
     if (st === 'unsupported') {
@@ -167,7 +192,7 @@
       body = '<div class="note">التنبيهات مقفولة من إعدادات المتصفح. افتح إعدادات الموقع (علامة القفل جنب العنوان) واسمح بالإشعارات، وبعدها ارجع هنا.</div>';
     } else if (st === 'on') {
       body = '<button class="btn ghost wide" data-act="pushtoggle" id="pushBtn">اقفل التنبيهات</button>' +
-        '<div class="note">التنبيهات شغالة ✓ ' + NOTE + '</div>';
+        '<div class="note">التنبيهات شغالة ✓ ' + NOTE + '</div>' + adhkarRows();
     } else {
       body = '<button class="btn wide" data-act="pushtoggle" id="pushBtn">شغّل التنبيهات</button>' +
         '<div class="note">' + NOTE + '</div>';
@@ -233,6 +258,7 @@
     if (!t) return;
     var a = t.getAttribute('data-act');
     if (a === 'pushtoggle') { e.stopPropagation(); toggle(); return; }
+    if (a === 'pushadhkar') { e.stopPropagation(); toggleAdhkar(t.getAttribute('data-which')); return; }
     if (a === 'geoloc') setTimeout(sync, 2500);
   }, true);
   document.addEventListener('change', function (e) {
