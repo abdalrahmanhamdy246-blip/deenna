@@ -312,6 +312,14 @@ html[data-theme='dark'] .row .ic{background:rgba(212,175,112,.12);color:var(--go
 .row .t{font-size:var(--fs-13);font-weight:600;display:block}
 .row .s{font-size:var(--fs-11);color:var(--ink-3);display:block;margin-top:1px}
 .row .chev{color:var(--ink-3);font-size:15px;margin-inline-start:auto}
+/* تطبيقاتي — كارت لينك لتطبيق تاني (خارج ديننا) */
+.apps .approw{border:1px solid var(--line-2);border-radius:var(--r-md);padding:10px 12px;margin-top:2px;
+  transition:transform .12s ease}
+.apps .approw:active{transform:scale(.99)}
+.apps .appico{background:transparent;padding:0;border-radius:9px;object-fit:contain}
+.apps .chev.out{color:var(--emerald-ink);font-size:15px;opacity:.9}
+html[data-theme='dark'] .apps .chev.out{color:var(--gold)}
+html[data-theme='dark'] .apps .appico{box-shadow:0 0 0 1px rgba(245,241,232,.10)}
 .pill{font-size:var(--fs-10)}
 
 /* home */
