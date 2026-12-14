@@ -127,6 +127,7 @@ var IC = {
   quiz:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M8 4h8v3H8z" stroke-linejoin="round"/><path d="M8 5.5H6.5A1.5 1.5 0 0 0 5 7v12a1.5 1.5 0 0 0 1.5 1.5h11A1.5 1.5 0 0 0 19 19V7a1.5 1.5 0 0 0-1.5-1.5H16" stroke-linejoin="round"/><path d="M9 12.5h6M9 16h4" stroke-linecap="round"/></svg>',
   gear:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="3"/><path d="M19.4 14.5a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-2.9 1.2v.2a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-2.9-1.2l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0-1.2-2.9H3a2 2 0 1 1 0-4h.2a1.7 1.7 0 0 0 1.2-2.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 2.9-1.2V3a2 2 0 1 1 4 0v.2a1.7 1.7 0 0 0 2.9 1.2l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0 1.2 2.9H21a2 2 0 1 1 0 4h-.2a1.7 1.7 0 0 0-1.4 1.4z" stroke-linejoin="round"/></svg>',
   play:'<svg viewBox="0 0 24 24" fill="currentColor" stroke="none"><path d="M8.4 4.9c0-.8.9-1.3 1.6-.8l8.9 6.3c.6.4.6 1.3 0 1.7l-8.9 6.3c-.7.5-1.6 0-1.6-.8z"/></svg>',
+  down:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M12 4v10m0 0l-4.2-4.2M12 14l4.2-4.2M5 19.5h14" stroke-linecap="round" stroke-linejoin="round"/></svg>',
   pause:'<svg viewBox="0 0 24 24" fill="currentColor" stroke="none"><rect x="7" y="5" width="3.6" height="14" rx="1.3"/><rect x="13.4" y="5" width="3.6" height="14" rx="1.3"/></svg>',
   back:'›', chev:'‹', close:'✕'
 };
@@ -367,12 +368,23 @@ function qaPlay(sid,resume){
   var el=qaEl(), r=reciter();
   clearTimeout(QA.tmo);
   var same=(QA.sid===sid && QA.rid===r.id);
+  QA.state='loading'; QA.msg='';
   if(!resume || !same){
     QA.sid=sid; QA.rid=r.id;
-    try{ el.src=qaUrl(r,sid); el.currentTime=0; }catch(e){}
+    qaSync();
+    dlSource(sid,r.id).then(function(src){
+      if(QA.sid!==sid || QA.rid!==r.id) return;
+      try{ el.src=src; el.currentTime=0; }catch(e){}
+      qaStart();
+    });
+    return;
   }
-  QA.state='loading'; QA.msg='';
   qaSync();
+  qaStart();
+}
+function qaStart(){
+  var el=QA.el;
+  if(!el) return;
   var p;
   try{ p=el.play(); }catch(err){ qaFail(); return; }
   if(p&&p.catch) p.catch(function(err){
@@ -380,6 +392,7 @@ function qaPlay(sid,resume){
     if(err&&err.name==='NotAllowedError'){ QA.state='paused'; QA.msg='دوس تشغيل تاني عشان الصوت يشتغل'; qaSync(); return; }
     qaFail();
   });
+  clearTimeout(QA.tmo);
   QA.tmo=setTimeout(function(){ if(QA.state==='loading') qaFail(); },20000);
 }
 function qaPause(){
@@ -431,6 +444,7 @@ function qaTick(){
   if(cur) cur.textContent=fmtSec(el.currentTime)+(d?' / '+fmtSec(d):'');
   var fill=document.getElementById('qpfill');
   if(fill) fill.style.width=(d?Math.min(100,(el.currentTime/d)*100):0)+'%';
+  qaPos();
 }
 function qaSync(){
   var onQ=(location.hash||'').indexOf('#/quran')===0;
@@ -463,16 +477,7 @@ function qaSync(){
     if(lbl) lbl.textContent=(mine&&st==='loading')?'بجيب التلاوة…':((mine&&busy)?'إيقاف مؤقت':'استمع للسورة');
     b.classList.toggle('on',mine&&busy);
   }
-  try{
-    if(QA.sid && 'mediaSession' in navigator){
-      if(!QA.msInit){
-        navigator.mediaSession.setActionHandler('play',function(){ if(QA.sid) qaPlay(QA.sid,true); });
-        navigator.mediaSession.setActionHandler('pause',function(){ qaPause(); });
-        QA.msInit=true;
-      }
-      if(window.MediaMetadata) navigator.mediaSession.metadata=new MediaMetadata({title:'سورة '+(surahName(QA.sid)||''),artist:reciterById(QA.rid).name,album:'ديننا'});
-    }
-  }catch(e){}
+  qaMedia();
 }
 function setReciter(id){
   var r=reciterById(id);
@@ -537,7 +542,213 @@ function listenCard(n){
   var h='<div class="qlisten">'+playBtn(n,'',true)+
     '<div class="qrecnote">بصوت <b data-qrecname>'+esc(r.name)+'</b></div>';
   if(!ok) h+='<div class="qrecwarn">التلاوة دي مش متاحة بصوت '+esc(r.name)+' — <span data-act="qsheet">اختار قارئ تاني</span></div>';
+  h+='<button class="btn ghost wide qdlbig" data-act="qdl" data-big="1" data-sid="'+n+'">'+(dlGet(r.id,n)?('محمّلة · '+fmtSize(dlGet(r.id,n).bytes)+' — اضغط للحذف'):'تنزيل السورة')+'</button>';
   return h+'</div>';
+}
+function dlBtn(sid){
+  var rid=reciterId(), d=dlGet(rid,sid), st=(DL[rid+':'+sid]||{}).state;
+  var inner=(st==='run')?'<span class="qdlp">…</span>':(d?'✓':(st==='err'?'!':IC.down));
+  return '<button class="qdl'+(d?' on':'')+(st==='run'?' run':'')+(st==='err'?' err':'')+'" data-act="qdl" data-sid="'+sid+'" aria-label="تنزيل السورة">'+inner+'</button>';
+}
+
+/* ============================ تنزيل التلاوات + أوفلاين ============================ */
+var ACACHE='deenna-audio-v1';
+var DL={}, DLMAP={};
+function dlKey(rid,sid){ return '/__deenna-audio/'+rid+'/'+sid+'.mp3'; }
+function dlMeta(){ return store.get('deenna.dl',{}); }
+function dlSave(m){ store.set('deenna.dl',m); }
+function dlGet(rid,sid){ var m=dlMeta(); return m[rid+':'+sid]||null; }
+function dlTotal(){
+  var m=dlMeta(), b=0, n=0;
+  for(var k in m){ if(!m.hasOwnProperty(k)) continue; b+=(m[k].bytes||0); n++; }
+  return {bytes:b,count:n};
+}
+function fmtSize(b){
+  b=+b||0;
+  if(b>=1048576) return arNum((b/1048576).toFixed(1))+' م.ب';
+  if(b>=1024) return arNum(Math.round(b/1024))+' ك.ب';
+  return arNum(b)+' بايت';
+}
+function dlHeadSize(rid,sid){
+  return fetch(qaUrl(reciterById(rid),sid),{method:'HEAD',cache:'no-store'}).then(function(r){
+    return r.ok?(+r.headers.get('content-length')||0):0;
+  }).catch(function(){ return 0; });
+}
+function dlSource(sid,rid){
+  var key=rid+':'+sid;
+  if(DLMAP[key]) return Promise.resolve(DLMAP[key]);
+  if(!('caches' in window)) return Promise.resolve(qaUrl(reciterById(rid),sid));
+  return caches.open(ACACHE).then(function(c){ return c.match(dlKey(rid,sid)); }).then(function(res){
+    if(!res) return qaUrl(reciterById(rid),sid);
+    return res.blob().then(function(b){ DLMAP[key]=URL.createObjectURL(b); return DLMAP[key]; });
+  }).catch(function(){ return qaUrl(reciterById(rid),sid); });
+}
+function dlRender(b){
+  var sid=+b.getAttribute('data-sid'), rid=reciterId();
+  var d=dlGet(rid,sid), st=(DL[rid+':'+sid]||{}).state, big=b.getAttribute('data-big')==='1';
+  b.className=(big?'btn ghost wide qdlbig':'qdl')+(d?' on':'')+(st==='run'?' run':'')+(st==='err'?' err':'');
+  if(st==='run'){
+    var p=DL[rid+':'+sid], pct=(p&&p.total)?Math.min(99,Math.round(p.got/p.total*100)):0;
+    b.innerHTML=big?('بنزّل… '+arNum(pct)+'٪'):('<span class="qdlp">'+arNum(pct)+'٪</span>');
+    return;
+  }
+  if(st==='err'){ b.innerHTML=big?'التنزيل وقف — جرّب تاني':'!'; return; }
+  if(d){ b.innerHTML=big?('محمّلة · '+fmtSize(d.bytes)+' — اضغط للحذف'):'✓'; return; }
+  b.innerHTML=big?'تنزيل السورة':IC.down;
+}
+function dlPaint(sid){
+  var bs=document.querySelectorAll('[data-act="qdl"][data-sid="'+sid+'"]');
+  for(var i=0;i<bs.length;i++) dlRender(bs[i]);
+  var mk=document.querySelectorAll('[data-dlm="'+sid+'"]');
+  var have=!!dlGet(reciterId(),sid);
+  for(var j=0;j<mk.length;j++) mk[j].hidden=!have;
+  dlSummary();
+}
+function dlSummary(){
+  var el=document.getElementById('qdlsum'); if(!el) return;
+  var t=dlTotal();
+  if(!t.count){ el.hidden=true; el.innerHTML=''; return; }
+  el.hidden=false;
+  el.innerHTML='<span>التحميلات: '+arNum(t.count)+' سورة · '+fmtSize(t.bytes)+'</span>';
+}
+function dlSheet(sid){
+  var r=reciter(), d=dlGet(r.id,sid);
+  if(!recHas(r,sid)){ toast('السورة دي مش متاحة بصوت '+r.name); return; }
+  sheetEl.hidden=false;
+  if(d){
+    sheetEl.innerHTML='<div class="sheet-in"><button class="sheet-x" data-act="closesheet">'+IC.close+'</button>'+
+      '<h4>سورة '+esc(surahName(sid))+'</h4>'+
+      '<div class="small">محمّلة بصوت '+esc(r.name)+' — '+fmtSize(d.bytes)+'</div>'+
+      '<button class="btn wide" data-act="qdldel" data-sid="'+sid+'" style="margin-top:12px">حذف التنزيل</button>'+
+      '<div class="src">لو حذفتها هتشتغل من الإنترنت تاني.</div></div>';
+    return;
+  }
+  sheetEl.innerHTML='<div class="sheet-in"><button class="sheet-x" data-act="closesheet">'+IC.close+'</button>'+
+    '<h4>تنزيل سورة '+esc(surahName(sid))+'</h4>'+
+    '<div class="small" id="qdlsz">بجيب الحجم…</div>'+
+    '<button class="btn wide" id="qdlgo" data-act="qdlgo" data-sid="'+sid+'" disabled style="margin-top:12px">تنزيل</button>'+
+    '<div class="src">بتتحفظ على الجهاز وتشتغل من غير إنترنت.</div></div>';
+  dlHeadSize(r.id,sid).then(function(n){
+    var e=document.getElementById('qdlsz'), b=document.getElementById('qdlgo');
+    if(!e||!b) return;
+    if(!n){ e.textContent='مش قادر أعرف الحجم دلوقتي — جرّب تاني'; return; }
+    e.innerHTML='الحجم: <b>'+fmtSize(n)+'</b> · بصوت '+esc(r.name);
+    b.disabled=false;
+    b.setAttribute('data-bytes',n);
+  });
+}
+function dlGo(sid,bytes){
+  var r=reciter(), rid=r.id, key=rid+':'+sid;
+  closeSheet();
+  if(!('caches' in window)){ toast('الجهاز ده مش بيدعم حفظ التلاوات'); return; }
+  var start=function(){
+    DL[key]={state:'run',got:0,total:+bytes||0};
+    dlPaint(sid);
+    dlFetch(rid,sid);
+  };
+  if(navigator.storage&&navigator.storage.estimate&&bytes){
+    navigator.storage.estimate().then(function(e){
+      if(e&&e.quota&&(e.quota-e.usage)<bytes*1.2){ toast('المساحة على الجهاز مش كافية للسورة دي'); return; }
+      start();
+    }).catch(start);
+  } else start();
+}
+function dlFetch(rid,sid){
+  var key=rid+':'+sid, url=qaUrl(reciterById(rid),sid);
+  fetch(url,{cache:'no-store'}).then(function(res){
+    if(!res.ok) throw new Error('http '+res.status);
+    var total=+res.headers.get('content-length')||0;
+    if(!res.body||!res.body.getReader) return res.blob().then(function(b){ return {blob:b}; });
+    var reader=res.body.getReader(), chunks=[], got=0;
+    function pump(){
+      return reader.read().then(function(x){
+        if(x.done) return;
+        chunks.push(x.value); got+=x.value.length;
+        DL[key].got=got; DL[key].total=total||got;
+        dlPaint(sid);
+        return pump();
+      });
+    }
+    return pump().then(function(){ return {blob:new Blob(chunks,{type:'audio/mpeg'})}; });
+  }).then(function(out){
+    var blob=out.blob;
+    return caches.open(ACACHE).then(function(c){
+      return c.put(dlKey(rid,sid),new Response(blob,{headers:{'Content-Type':'audio/mpeg'}}));
+    }).then(function(){
+      var m=dlMeta(); m[key]={bytes:blob.size,ts:Date.now()}; dlSave(m);
+      if(DLMAP[key]){ try{ URL.revokeObjectURL(DLMAP[key]); }catch(e){} delete DLMAP[key]; }
+      DL[key]={state:'done'};
+    });
+  }).catch(function(err){
+    DL[key]={state:'err'};
+    var msg=/quota/i.test(String((err&&err.name)||(err&&err.message)))?'المساحة على الجهاز خلصت — امسح تحميلات قديمة':'التنزيل وقف — اتأكد من الإنترنت وجرّب تاني';
+    toast(msg);
+  }).then(function(){ dlPaint(sid); });
+}
+function dlDel(sid){
+  var rid=reciterId(), key=rid+':'+sid;
+  if('caches' in window){ caches.open(ACACHE).then(function(c){ return c.delete(dlKey(rid,sid)); }).catch(function(){}); }
+  if(DLMAP[key]){ try{ URL.revokeObjectURL(DLMAP[key]); }catch(e){} delete DLMAP[key]; }
+  var m=dlMeta(); delete m[key]; dlSave(m);
+  DL[key]={state:'idle'};
+  closeSheet(); dlPaint(sid); toast('اتحذفت من التحميلات');
+}
+
+/* ============================ شاشة القفل (Media Session) ============================ */
+var ART=null;
+function qaArtwork(){
+  if(ART) return ART;
+  ART=[];
+  fetch('manifest.webmanifest').then(function(r){ return r.json(); }).then(function(m){
+    var icons=(m&&m.icons)||[], out=[];
+    for(var i=0;i<icons.length;i++){
+      if(icons[i]&&icons[i].src&&/png/i.test(icons[i].type||'')) out.push({src:icons[i].src,sizes:icons[i].sizes||'',type:'image/png'});
+    }
+    if(out.length){ ART=out; qaMedia(); }
+  }).catch(function(){});
+  return ART;
+}
+function qaPos(){
+  try{
+    if(!('mediaSession' in navigator)||!navigator.mediaSession.setPositionState) return;
+    var el=QA.el;
+    if(!el||!isFinite(el.duration)||!el.duration) return;
+    navigator.mediaSession.setPositionState({duration:el.duration,playbackRate:el.playbackRate||1,position:Math.min(el.currentTime,el.duration)});
+  }catch(e){}
+}
+function qaSeekTo(t){
+  var el=QA.el; if(!el) return;
+  try{ el.currentTime=Math.max(0,Math.min(t,el.duration||t)); }catch(e){}
+  qaTick(); qaPos();
+}
+function qaSeekBy(d){
+  var el=QA.el; if(!el) return;
+  qaSeekTo((el.currentTime||0)+d);
+}
+function qaMedia(){
+  try{
+    if(!('mediaSession' in navigator)) return;
+    var ms=navigator.mediaSession;
+    if(!QA.msInit){
+      try{ ms.setActionHandler('play',function(){ if(QA.sid) qaPlay(QA.sid,true); }); }catch(e){}
+      try{ ms.setActionHandler('pause',function(){ qaPause(); }); }catch(e){}
+      try{ ms.setActionHandler('stop',function(){ qaStop(); }); }catch(e){}
+      try{ ms.setActionHandler('seekbackward',function(d){ qaSeekBy(-((d&&d.seekOffset)||15)); }); }catch(e){}
+      try{ ms.setActionHandler('seekforward',function(d){ qaSeekBy((d&&d.seekOffset)||15); }); }catch(e){}
+      try{ ms.setActionHandler('seekto',function(d){ if(d&&d.seekTime!=null) qaSeekTo(d.seekTime); }); }catch(e){}
+      QA.msInit=true;
+    }
+    if(!QA.sid){ return; }
+    if(window.MediaMetadata){
+      ms.metadata=new MediaMetadata({
+        title:'سورة '+(surahName(QA.sid)||''),
+        artist:reciterById(QA.rid).name,
+        album:'ديننا — القرآن الكريم',
+        artwork:qaArtwork()
+      });
+    }
+    ms.playbackState=(QA.state==='playing'||QA.state==='buffering'||QA.state==='loading')?'playing':'paused';
+  }catch(e){}
 }
 
 /* ============================ القرآن ============================ */
@@ -549,9 +760,11 @@ function viewQuran(){
     var h=topbar('ديننا','القرآن الكريم',{noGear:false});
     h+='<div class="search"><span>🔍</span><input id="qs" placeholder="دوّر على سورة بالاسم أو الرقم" value="'+esc(qSearch)+'" inputmode="text"></div>';
     h+=reciterBar();
+    h+='<div class="qdlsum" id="qdlsum" hidden></div>';
     h+='<div id="qlist"></div>';
     appEl.innerHTML=h;
     drawSurahList(Q);
+    dlSummary();
     qaSync();
     var inp=document.getElementById('qs');
     inp.addEventListener('input',function(){ qSearch=inp.value; drawSurahList(Q); });
@@ -565,8 +778,8 @@ function drawSurahList(Q){
     var m=Q.meta[i];
     if(term && m.name.indexOf(term)===-1 && String(m.n)!==term && arNum(m.n)!==term) continue;
     rows+='<div class="qrowline"><a class="row" href="#/quran/'+m.n+'"><span class="ic" style="font-size:13px;font-weight:700">'+arNum(m.n)+'</span>'+
-      '<span><span class="t">سورة '+esc(m.name)+'</span><br><span class="s">'+m.type+' · '+arNum(m.count)+' آية</span></span>'+
-      '<span class="chev">‹</span></a>'+playBtn(m.n,m.name)+'</div>';
+      '<span><span class="t">سورة '+esc(m.name)+' <span class="dlmark" data-dlm="'+m.n+'" hidden>محمّل</span></span><br><span class="s">'+m.type+' · '+arNum(m.count)+' آية</span></span>'+
+      '<span class="chev">‹</span></a>'+playBtn(m.n,m.name)+dlBtn(m.n)+'</div>';
   }
   list.innerHTML = rows || '<div class="empty">مفيش سورة بالاسم ده</div>';
 }
@@ -1434,6 +1647,9 @@ document.addEventListener('click',function(e){
     if(act==='back'){ if(history.length>1) history.back(); else location.hash='#/home'; return; }
     if(act==='go'){ location.hash=t.getAttribute('data-href'); return; }
     if(act==='closesheet'){ closeSheet(); return; }
+    if(act==='qdl'){ dlSheet(+t.getAttribute('data-sid')); return; }
+    if(act==='qdlgo'){ dlGo(+t.getAttribute('data-sid'),+t.getAttribute('data-bytes')); return; }
+    if(act==='qdldel'){ dlDel(+t.getAttribute('data-sid')); return; }
     if(act==='qp'){ qaToggle(+t.getAttribute('data-sid')); return; }
     if(act==='qsheet'){ openReciterSheet(); return; }
     if(act==='qprec'){ setReciter(t.getAttribute('data-rid')); closeSheet(); return; }
