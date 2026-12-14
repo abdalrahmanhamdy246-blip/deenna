@@ -25,12 +25,37 @@ function toast(msg){
 function haptic(ms){ try{ if(navigator.vibrate) navigator.vibrate(ms||12); }catch(e){} }
 
 /* ============================ حالة ============================ */
-var S = store.get('deenna.settings', { theme:'light', qsize:26, city:'assiut' });
+var S = store.get('deenna.settings', { theme:'light', qsize:26, city:'assiut', intro:true });
 var P = store.get('deenna.progress', { lastRead:null, tasbih:{}, dhikr:{}, quiz:{} });
 function saveS(){ store.set('deenna.settings', S); }
 function saveP(){ store.set('deenna.progress', P); }
 function applyTheme(){ document.documentElement.setAttribute('data-theme', S.theme==='dark'?'dark':'light');
   var m=document.querySelector('meta[name="theme-color"]'); if(m) m.setAttribute('content', S.theme==='dark'?'#0a1310':'#0f4635'); }
+
+
+/* ============================ صوت الافتتاح ============================ */
+// يُشغَّل مرة واحدة عند أول لمسة، بعد إيماءة المستخدم فقط، ولا يعطّل أي شيء.
+var INTRO_TRIED=false;
+function introEl(){ return document.getElementById('intro'); }
+function introSessionDone(){ try{ return sessionStorage.getItem('deenna.introPlayed')==='1'; }catch(e){ return INTRO_TRIED; } }
+function introMarkDone(){ INTRO_TRIED=true; try{ sessionStorage.setItem('deenna.introPlayed','1'); }catch(e){} }
+function introPlay(){
+  if(INTRO_TRIED || introSessionDone()) return;
+  introMarkDone();
+  if(S.intro===false) return;
+  var el=introEl(); if(!el) return;
+  try{
+    el.volume=0.9;
+    var p=el.play();
+    if(p && p.catch) p.catch(function(){ /* blocked or unsupported — stay quiet */ });
+  }catch(e){ /* never surface an error for a nicety */ }
+}
+function bindIntro(){
+  var once=function(){ introPlay(); };
+  document.addEventListener('pointerdown', once, { once:true, capture:true, passive:true });
+  document.addEventListener('touchstart', once, { once:true, capture:true, passive:true });
+  document.addEventListener('keydown', once, { once:true, capture:true });
+}
 
 /* ============================ بيانات ============================ */
 var DCACHE = {};
@@ -753,6 +778,8 @@ function viewSettings(){
   h+='<div class="card"><div class="card-h"><span class="dot"></span>الشكل</div>'+
      '<div class="row"><span><span class="t">الوضع الليلي</span><br><span class="s">ألوان أهدأ للقراءة بالليل</span></span>'+
      '<button class="btn ghost" style="margin-inline-start:auto" data-act="theme">'+(S.theme==='dark'?'مفتوح':'مقفول')+'</button></div>'+
+     '<div class="row"><span><span class="t">صوت الافتتاح</span><br><span class="s">«يا عم صلي على النبي» — بيشتغل مرة واحدة مع أول لمسة</span></span>'+
+     '<button class="btn ghost" style="margin-inline-start:auto" data-act="intro">'+((S.intro===false)?'مقفول':'مفتوح')+'</button></div>'+
      '<div class="row"><span><span class="t">حجم خط القرآن</span><br><span class="s">'+arNum(S.qsize)+' بكسل</span></span>'+
      '<span style="margin-inline-start:auto;display:flex;gap:6px"><button class="iconbtn" data-act="qsize" data-d="1">+</button><button class="iconbtn" data-act="qsize" data-d="-1">−</button></span></div></div>';
   h+='<div class="card"><div class="card-h"><span class="dot"></span>المكان</div>'+
@@ -1181,6 +1208,12 @@ document.addEventListener('click',function(e){
     if(act==='ans'){ answer(+t.getAttribute('data-i')); return; }
     if(act==='nextq'){ QZ.i++; renderQuiz(); return; }
     if(act==='theme'){ S.theme=S.theme==='dark'?'light':'dark'; saveS(); applyTheme(); viewSettings(); return; }
+    if(act==='intro'){
+      S.intro=(S.intro===false); saveS();               // true = sound on
+      if(S.intro){ introMarkDone(); }
+      toast(S.intro?'صوت الافتتاح مفتوح':'صوت الافتتاح مقفول');
+      viewSettings(); return;
+    }
     if(act==='install'){ if(deferredPrompt){ deferredPrompt.prompt(); deferredPrompt=null; } return; }
     if(act==='clear'){ if(confirm('متأكد إنك عايز تمسح المحفوظات؟')){ P={lastRead:null,tasbih:{},dhikr:{},quiz:{}}; saveP(); store.set('deenna.tb',{p:0,n:0}); toast('اتمسحت'); } return; }
     return;
@@ -1192,6 +1225,7 @@ window.addEventListener('beforeinstallprompt',function(e){ e.preventDefault(); d
 window.addEventListener('online',function(){ toast('رجع الاتصال ✓'); });
 window.addEventListener('offline',function(){ toast('مفيش إنترنت — التطبيق شغال من المحفوظ'); });
 applyTheme();
+bindIntro();
 window.addEventListener('hashchange',route);
 if('serviceWorker' in navigator){
   window.addEventListener('load',function(){ navigator.serviceWorker.register('sw.js').catch(function(){}); });
