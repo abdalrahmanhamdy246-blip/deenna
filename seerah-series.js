@@ -5,27 +5,22 @@
   var SERIES = [
     { name: 'الشيخ علاء حامد', meta: 'قائمة السيرة · ٥١ حلقة',
       url: 'https://www.youtube.com/playlist?list=PL1i_D1Vw3d5MJuAkduJ6TaiGEVac6GePK' },
-    { name: 'الشيخ أحمد عامر', meta: 'سلسلته على قناته',
+    { name: 'الشيخ أحمد عامر', meta: 'قناته الرسمية',
       url: 'https://www.youtube.com/channel/UCAPzspa_3QnQwk56Sv-qm-Q' },
-    { name: 'د. راغب السرجاني', meta: 'قناته · التاريخ والسيرة',
+    { name: 'د. راغب السرجاني', meta: 'قناته الرسمية',
       url: 'https://www.youtube.com/@RaghebElserganyst' }
   ];
 
   function card(s) {
-    return '<a href="' + s.url + '" target="_blank" rel="noopener" ' +
-      'style="flex:1 1 0;min-width:0;border:1px solid var(--line,#e5e7eb);border-radius:14px;' +
-      'padding:9px 9px;text-decoration:none;background:var(--paper,#fff);color:var(--ink,#111);display:block;' +
-      'word-break:normal;overflow-wrap:normal">' +
-      '<div style="font-weight:700;font-size:13px;line-height:1.5">' + s.name + '</div>' +
-      '<div style="font-size:11px;line-height:1.55;color:var(--muted,#6b7280);margin-top:2px">' + s.meta + '</div>' +
-      '<div style="font-size:11px;margin-top:6px;font-weight:700">افتح ↗</div></a>';
+    return '<a class="row" href="' + s.url + '" target="_blank" rel="noopener">' +
+      '<span><span class="t">' + s.name + '</span><br><span class="s">' + s.meta + '</span></span>' +
+      '<span class="chev">\u2197</span></a>';
   }
 
   function block() {
-    var h = '<div class="card" id="seerahSeries"><div class="card-h"><span class="dot"></span>شرح السيرة</div>' +
-      '<div style="display:flex;gap:6px">';
+    var h = '<div class="card" id="seerahSeries"><div class="card-h"><span class="dot"></span>شرح السيرة</div>';
     for (var i = 0; i < SERIES.length; i++) h += card(SERIES[i]);
-    h += '</div><div class="note">الشرح على قنواتهم الرسمية، والتطبيق بيفتحلك المصدر نفسه — مفيش صوت ولا فيديو مستضاف هنا.</div></div>';
+    h += '<div class="note">الشرح على قنواتهم الرسمية، والتطبيق بيفتحلك المصدر نفسه — مفيش صوت ولا فيديو مستضاف هنا.</div></div>';
     return h;
   }
 
