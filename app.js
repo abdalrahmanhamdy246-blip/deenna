@@ -255,6 +255,14 @@ function viewMore(){
        '<span><span class="t">'+rows[i][2]+'</span><span class="s">'+rows[i][3]+'</span></span><span class="chev">‹</span></a>';
   }
   h+='</div>';
+  h+='<div class="card apps">'+
+     '<div class="card-h"><span class="dot"></span>تطبيقاتي</div>'+
+     '<a class="row approw" href="https://abdalrahmanhamdy246-blip.github.io/english-spark/" target="_blank" rel="noopener">'+
+       '<img class="ic appico" src="qulha-icon.svg" alt="" width="36" height="36">'+
+       '<span><span class="t">قولها</span><span class="s">تطبيق أسئلة على كل درس إنجليزي</span></span>'+
+       '<span class="chev out">↗</span>'+
+     '</a>'+
+     '</div>';
   h+=QUIET;
   h+='<div class="foot">ديننا · نسخة ١</div>';
   appEl.innerHTML=h;
