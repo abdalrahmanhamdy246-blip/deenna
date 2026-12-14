@@ -1166,7 +1166,7 @@ function viewQuiz(){
     for(i=0;i<TRACKS.length;i++){
       var t=TRACKS[i], b=best[t];
       h+='<a class="row" href="#/quiz/t'+i+'"><span class="ic" style="font-size:11px">'+arNum(i+1)+'</span>'+
-        '<span><span class="t">'+t+'</span><br><span class="s">'+(b?('أفضل نتيجة: '+arNum(b.best)+' / '+arNum(b.total)):'لسه ما لعبتش')+'</span></span><span class="chev">‹</span></a>';
+        '<span><span class="t">'+t+'</span><br><span class="s">'+(b?('أفضل نتيجة: '+arNum(b.best)+' / '+arNum(b.total)):'لسه ما اختبرتش')+'</span></span><span class="chev">‹</span></a>';
     }
     h+='<div class="card" style="margin-top:12px">'+'</div>';
     h+='<div class="note">كل إجابة معاها مرجعها جوه التطبيق: آية، أو ذكر من حصن المسلم، أو فتوى برقمها. مفيش سؤال إجابته رأي.</div>';
