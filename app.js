@@ -1861,10 +1861,14 @@ function viewTrack(){
     h+='<button class="btn '+(on?'':'ghost')+'" data-act="trk" data-k="'+TRACK_KEYS[i][0]+'" style="flex:1;padding:10px 4px;font-size:13px">'+
        (on?'✓ ':'')+TRACK_KEYS[i][1]+'</button>';
   }
-  var msg = done===0 ? 'ابدأ من الفجر — علّم كل صلاة صلّيتها' : (done===5 ? '٥ من ٥ — ربنا يتقبل ✓' : arNum(done)+' من ٥');
+  var DONE_W=['','صلاة واحدة','صلاتين','ثلاث صلوات','أربع صلوات','الخمس صلوات'];
+  var msg = done===0 ? 'ابدأ من الفجر — علّم كل صلاة صلّيتها'
+    : (done===5 ? 'علّمت الخمس صلوات — ربنا يتقبل ✓' : 'علّمت '+DONE_W[done]+' من الخمس');
   h+='</div><div class="note">'+msg+'</div></div>';
+  var ST_W=['','يوم واحد','يومين','ثلاثة أيام','أربعة أيام','خمسة أيام','ستة أيام','سبعة أيام','ثمانية أيام','تسعة أيام','عشرة أيام'];
   var stTxt = st===0 ? 'لسه ما بدأتش — علّم أول صلاة النهاردة'
-    : (st===1 ? 'يوم واحد متتابع' : (st===2 ? 'يومين متتابعين' : (st<=10 ? arNum(st)+' أيام متتابعة' : arNum(st)+' يوم متتابع')));
+    : (st<=10 ? ST_W[st]+' متتابعة' : 'ماشي على الصلاة من '+arNum(st)+' يوم');
+  if(st===1) stTxt='يوم واحد متتابع';
   h+='<div class="card" style="text-align:center"><div class="card-h" style="justify-content:center"><span class="dot"></span>أيام كاملة متتابعة</div>'+
      '<div style="font-size:17px;font-weight:600;color:#0f4635;padding:2px 0 6px">'+stTxt+'</div>'+
      '<div class="note">اليوم الكامل = الخمس صلوات</div></div>';
@@ -1879,7 +1883,7 @@ function viewTrack(){
       var on2=!!r2[TRACK_KEYS[j][0]];
       h+='<span title="'+TRACK_KEYS[j][1]+'" style="width:18px;height:18px;border-radius:50%;display:inline-block;background:'+(on2?'#0f4635':'rgba(0,0,0,.10)')+'"></span>';
     }
-    h+='<span class="tiny muted" dir="ltr" style="width:46px;text-align:left">'+arNum(n2)+'/٥</span></div>';
+    h+='<span class="tiny" style="width:52px;text-align:left;'+(n2===5?'color:#0f4635;font-weight:700':'color:transparent')+'">كامل ✓</span></div>';
   }
   h+='</div>'+QUIET;
   appEl.innerHTML=h;
