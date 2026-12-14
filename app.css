@@ -648,3 +648,29 @@ html[data-theme='dark'] .qdlsum{background:rgba(212,175,112,.08);color:var(--gol
 .qdlbig{margin-top:8px;font-size:var(--fs-12);gap:6px}
 .qdlbig.on{color:var(--emerald-ink);border-color:rgba(23,86,74,.25)}
 html[data-theme='dark'] .qdlbig.on{color:var(--gold);border-color:var(--gold-line)}
+
+/* ===== الدروس المسجّلة (سلاسل يوتيوب) ===== */
+.stitle{font-size:var(--fs-15);font-weight:700;line-height:1.65}
+.sby{font-size:var(--fs-12);color:var(--ink-2);margin-top:4px;line-height:1.75}
+.slink{display:inline-block;margin-top:var(--sp-3);font-size:var(--fs-12);font-weight:700;color:var(--emerald-ink);text-decoration:none}
+html[data-theme='dark'] .slink{color:var(--gold)}
+.lrow{display:flex;align-items:center;gap:9px;border-bottom:1px solid var(--line)}
+.lrow:last-child{border-bottom:0}
+.lmain{flex:1;display:flex;align-items:center;gap:10px;padding:12px 0;text-decoration:none;color:inherit;min-width:0}
+.lcn{width:26px;height:26px;border-radius:50%;background:rgba(18,63,53,.08);color:var(--emerald-ink);
+  display:grid;place-items:center;font-size:var(--fs-11);font-weight:700;flex:0 0 auto}
+html[data-theme='dark'] .lcn{background:rgba(212,175,112,.14);color:var(--gold)}
+.ltt{display:block;min-width:0;flex:1}
+.lt{display:block;font-size:var(--fs-13);font-weight:700;line-height:1.6}
+.ld{display:block;font-size:var(--fs-11);color:var(--ink-3);margin-top:2px;line-height:1.6}
+.llen{font-size:var(--fs-10);color:var(--ink-3);font-weight:600;flex:0 0 auto;font-variant-numeric:tabular-nums}
+.lchk{width:30px;height:30px;border-radius:50%;border:1.5px solid var(--line-2);background:transparent;
+  color:transparent;font-size:14px;font-weight:700;flex:0 0 auto;display:grid;place-items:center;
+  cursor:pointer;padding:0;font-family:inherit;line-height:1;transition:background .15s,color .15s,border-color .15s}
+.lchk:active{transform:scale(.94)}
+.lrow.done .lcn{background:var(--emerald);color:var(--ivory)}
+.lrow.done .lchk{background:var(--emerald);border-color:var(--emerald);color:var(--ivory)}
+.lrow.done .lt{color:var(--ink-2)}
+html[data-theme='dark'] .lrow.done .lcn{background:var(--gold);color:#22190A}
+html[data-theme='dark'] .lrow.done .lchk{background:var(--gold);border-color:var(--gold);color:#22190A}
+.card .btn.wide{margin-top:var(--sp-3)}
