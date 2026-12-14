@@ -1,7 +1,7 @@
 /* ديننا — service worker */
-const V='deenna-v29';
+const V='deenna-v30';
 const SHELL=['./','index.html','app.css','app.js','fonts.js','manifest.webmanifest',
-  'learn.json','fasting.json','sheikhs.json','course.json','stories.json','seerah.json','quiz.json','adhkar.json','qmeta.json','t1.json','places.json','prayer.js','deenna-push.js','seerah-series.js','learn-refs.js','audio/salli-ala-nabi.mp3','audio/salli-ala-nabi.ogg','audio/sounds.js'];
+  'learn.json','fasting.json','sheikhs.json','course.json','stories.json','seerah.json','quiz.json','adhkar.json','qmeta.json','t1.json','places.json','prayer.js','deenna-push.js','seerah-series.js','learn-refs.js','audio/salli-ala-nabi.mp3','audio/salli-ala-nabi.ogg','audio/sounds.js','audio/ad/naqsh-1.js','audio/ad/naqsh-2.js','audio/ad/naqsh-3.js','audio/ad/naqsh-4.js','audio/ad/haram-1.js','audio/ad/haram-2.js','audio/ad/haram-3.js','audio/ad/haram-4.js','audio/ad/haram-5.js','audio/ad/haram-6.js','audio/ad/haram-7.js','audio/ad/madinah-1.js','audio/ad/madinah-2.js','audio/ad/madinah-3.js','audio/ad/qatami-1.js','audio/ad/qatami-2.js','audio/ad/qatami-3.js','audio/ad/qatami-4.js','audio/ad/refaat-1.js','audio/ad/refaat-2.js','audio/ad/refaat-3.js','audio/ad/refaat-4.js','audio/ad/refaat-5.js'];
 self.addEventListener('install',e=>{
   self.skipWaiting();
   e.waitUntil(caches.open(V).then(c=>c.addAll(SHELL).catch(()=>{})));
