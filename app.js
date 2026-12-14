@@ -1741,6 +1741,15 @@ applyTheme();
 bindIntro();
 window.addEventListener('hashchange',route);
 if('serviceWorker' in navigator){
+  /* أول ما نسخة جديدة من الـ service worker تاخد التحكم، نعمل reload مرة واحدة
+     عشان الصفحة تشتغل بأحدث app.js بدل ما تفضل على النسخة القديمة المحفوظة. */
+  var swReloaded=false, swHadCtrl=!!navigator.serviceWorker.controller;
+  navigator.serviceWorker.addEventListener('controllerchange',function(){
+    if(!swHadCtrl){ swHadCtrl=true; return; }
+    if(swReloaded) return;
+    swReloaded=true;
+    try{ location.reload(); }catch(e){}
+  });
   window.addEventListener('load',function(){ navigator.serviceWorker.register('sw.js').catch(function(){}); });
 }
 route();
