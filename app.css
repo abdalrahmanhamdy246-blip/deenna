@@ -614,3 +614,10 @@ html[data-theme='dark'] .qlbtn .qspin{border-color:rgba(34,25,10,.3);border-top-
 @keyframes qspin{to{transform:rotate(360deg)}}
 
 .qlbtn.off{opacity:.55}
+
+/* reciter sheet search */
+.qsheet .qsearch{display:flex;align-items:center;gap:8px;background:var(--surface-2);border:1px solid var(--line-2);
+  border-radius:var(--r-md);padding:8px 11px;margin:var(--sp-2) 0 var(--sp-1)}
+.qsheet .qsearch input{flex:1;border:0;background:none;font-family:inherit;font-size:var(--fs-13);color:var(--ink);outline:none}
+.qsheet .qsearch span{font-size:12px;opacity:.55}
+.qrnone{padding:16px 4px;text-align:center;font-size:var(--fs-12);color:var(--ink-3)}
