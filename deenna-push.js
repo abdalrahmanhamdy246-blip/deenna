@@ -230,6 +230,9 @@
     navigator.serviceWorker.addEventListener('message', function (e) {
       var d = e.data || {};
       if (d.deenna === 'resubscribe') sync();
+      if (d.deenna === 'adhan' && typeof window.DeennaAdhan === 'function') {
+        try { window.DeennaAdhan(); } catch (e) {}
+      }
       if (d.deenna === 'open' && d.url) location.hash = d.url.replace(/^\.?\//, '');
     });
     window.addEventListener('load', function () { setTimeout(sync, 3000); });
