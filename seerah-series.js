@@ -6,7 +6,7 @@
     { name: 'الشيخ علاء حامد', meta: 'قائمة السيرة · ٥١ حلقة',
       url: 'https://www.youtube.com/playlist?list=PL1i_D1Vw3d5MJuAkduJ6TaiGEVac6GePK' },
     { name: 'الشيخ أحمد عامر', meta: 'قناته الرسمية',
-      url: 'https://www.youtube.com/channel/UCAPzspa_3QnQwk56Sv-qm-Q' },
+      url: 'https://youtube.com/@ahmedamercaller' },
     { name: 'د. راغب السرجاني', meta: 'قناته الرسمية',
       url: 'https://www.youtube.com/@RaghebElserganyst' }
   ];
