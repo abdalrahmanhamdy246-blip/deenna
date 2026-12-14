@@ -286,7 +286,11 @@ var RECITERS=[
   {id:'saqir', name:'يوسف الصقير', srv:'https://media.way2quran.com/yousef-bin-muhammad-al-saqir/hafs-an-asim/', pad:false,
     only:[1,2,3,4,5,6,7,11,12,13,14,15,16,17,18,19,20,21,22,23,24,26,27,31,32,36,37,38,40,41,42,44,45,46,47,49,50,51,52,53,54,55,56,61,62,63,67,68,69,71,72,73,74,75,76,77,78,79,80,81,82,83,84,85,86,87,88,89,90,91,92,93,94,95,96,98,99,100,101,102,103,104,105,106,107,108,109,110,111,112,113,114]},
   {id:'sufi', name:'عبدالرشيد الصوفي', srv:'https://cdn.mp3quran.net/audio/abdulrasheed-sufi/r3/'},
-  {id:'sobhi', name:'إسلام صبحي', srv:'https://cdn.mp3quran.net/audio/islam-sobhi/r1/', miss:[37,39,40,45,65]}
+  {id:'sobhi', name:'إسلام صبحي', srv:'https://cdn.mp3quran.net/audio/islam-sobhi/r1/', miss:[37,39,40,45,65]},
+  {id:'ayyub', name:'محمد أيوب', srv:'https://cdn.mp3quran.net/audio/muhammad-ayyub/r1/'},
+  {id:'talib', name:'أحمد بن طالب حميد', srv:'https://cdn.mp3quran.net/audio/ahmad-humaid/r1/', miss:[9,14,16,17,23,24,33]},
+  {id:'hudhaifi', name:'علي الحذيفي', srv:'https://cdn.mp3quran.net/audio/ali-hudhaifi/r1/'},
+  {id:'baleela', name:'بندر بليلة', srv:'https://cdn.mp3quran.net/audio/bandar-baleela/r1/'}
 ];
 function reciterById(id){
   for(var i=0;i<RECITERS.length;i++) if(RECITERS[i].id===id) return RECITERS[i];
