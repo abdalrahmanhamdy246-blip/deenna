@@ -43,6 +43,7 @@ function introPlay(){
   if(INTRO_TRIED || introSessionDone()) return;
   introMarkDone();
   if(S.intro===false) return;
+  if((window.DEENNA_SOUNDS||{}).intro){ sndPlay('intro'); return; }
   var el=introEl(); if(!el) return;
   try{
     el.volume=0.9;
@@ -56,6 +57,30 @@ function bindIntro(){
   document.addEventListener('touchstart', once, { once:true, capture:true, passive:true });
   document.addEventListener('keydown', once, { once:true, capture:true });
 }
+
+/* ============================ أصوات مدمجة ============================ */
+// الأصوات جوه audio/sounds.js كـ data URI، فبتشتغل أوفلاين من غير تحميل.
+// صوت واحد بس بيشتغل في نفس اللحظة: اللي بيبدأ بيوقف اللي قبله.
+var SND={}, SND_NOW=null;
+var SND_VOL={ intro:0.75, correct:0.6, wrong:0.6 };
+function sndGet(k){
+  if(Object.prototype.hasOwnProperty.call(SND,k)) return SND[k];
+  var d=(window.DEENNA_SOUNDS||{})[k];
+  if(!d){ SND[k]=null; return null; }
+  try{ var a=new Audio(d); a.preload='auto'; a.volume=(SND_VOL[k]||0.6); SND[k]=a; }
+  catch(e){ SND[k]=null; }
+  return SND[k];
+}
+function sndPlay(k){
+  var a=sndGet(k); if(!a) return;
+  try{
+    if(SND_NOW && SND_NOW!==a){ try{ SND_NOW.pause(); SND_NOW.currentTime=0; }catch(e){} }
+    try{ a.pause(); a.currentTime=0; }catch(e){}
+    SND_NOW=a;
+    var p=a.play(); if(p && p.catch) p.catch(function(){ /* blocked — stay quiet */ });
+  }catch(e){}
+}
+function quizSnd(ok){ if(S.qsnd===false) return; sndPlay(ok?'correct':'wrong'); }
 
 /* ============================ بيانات ============================ */
 var DCACHE = {};
@@ -255,14 +280,6 @@ function viewMore(){
        '<span><span class="t">'+rows[i][2]+'</span><span class="s">'+rows[i][3]+'</span></span><span class="chev">‹</span></a>';
   }
   h+='</div>';
-  h+='<div class="card apps">'+
-     '<div class="card-h"><span class="dot"></span>تطبيقاتي</div>'+
-     '<a class="row approw" href="https://abdalrahmanhamdy246-blip.github.io/english-spark/" target="_blank" rel="noopener">'+
-       '<img class="ic appico" src="qulha-icon.svg" alt="" width="36" height="36">'+
-       '<span><span class="t">قولها</span><span class="s">تطبيق أسئلة على كل درس إنجليزي</span></span>'+
-       '<span class="chev out">↗</span>'+
-     '</a>'+
-     '</div>';
   h+=QUIET;
   h+='<div class="foot">ديننا · نسخة ١</div>';
   appEl.innerHTML=h;
@@ -1223,8 +1240,9 @@ function renderQuiz(){
 function answer(i){
   var s=QZ; if(!s||s.answered) return;
   var q=s.list[s.i]; s.answered=true;
+  var ok=!!(q.opts[i] && q.opts[i].ok);
+  quizSnd(ok);                       // الصوت الأول، وبعدين تلوين الإجابات
   var opts=document.querySelectorAll('.opt');
-  var ok=false;
   for(var k=0;k<q.opts.length;k++){
     if(k===i){ opts[k].classList.add(q.opts[k].ok?'ok':'bad'); }
     else if(q.opts[k].ok){ opts[k].classList.add('ok'); }
@@ -1290,6 +1308,8 @@ function viewSettings(){
      '<button class="btn ghost" style="margin-inline-start:auto" data-act="theme">'+(S.theme==='dark'?'مفتوح':'مقفول')+'</button></div>'+
      '<div class="row"><span><span class="t">صوت الافتتاح</span><br><span class="s">«يا عم صلي على النبي» — بيشتغل مرة واحدة مع أول لمسة</span></span>'+
      '<button class="btn ghost" style="margin-inline-start:auto" data-act="intro">'+((S.intro===false)?'مقفول':'مفتوح')+'</button></div>'+
+     '<div class="row"><span><span class="t">صوت الإجابات</span><br><span class="s">«جزاكم الله خيرًا» و«الله يعلمك» — في المسابقات وأسئلة الدروس</span></span>'+
+     '<button class="btn ghost" style="margin-inline-start:auto" data-act="qsnd">'+((S.qsnd===false)?'مقفول':'مفتوح')+'</button></div>'+
      '<div class="row"><span><span class="t">حجم خط القرآن</span><br><span class="s">'+arNum(S.qsize)+' بكسل</span></span>'+
      '<span style="margin-inline-start:auto;display:flex;gap:6px"><button class="iconbtn" data-act="qsize" data-d="1">+</button><button class="iconbtn" data-act="qsize" data-d="-1">−</button></span></div></div>';
   h+='<div class="card"><div class="card-h"><span class="dot"></span>المكان</div>'+
@@ -1687,6 +1707,7 @@ document.addEventListener('click',function(e){
     }
     if(act==='cq'){
       var box=t.parentNode; var okk=(+t.getAttribute('data-j'))===(+t.getAttribute('data-a'));
+      quizSnd(okk);                    // الصوت الأول، وبعدين التلوين
       var ans=box.querySelector('.cqa');
       t.classList.add(okk?'right':'wrong');
       if(ans){ ans.hidden=false; }
@@ -1736,6 +1757,11 @@ document.addEventListener('click',function(e){
       S.intro=(S.intro===false); saveS();               // true = sound on
       if(S.intro){ introMarkDone(); }
       toast(S.intro?'صوت الافتتاح مفتوح':'صوت الافتتاح مقفول');
+      viewSettings(); return;
+    }
+    if(act==='qsnd'){
+      S.qsnd=(S.qsnd===false); saveS();                 // true = sound on
+      toast(S.qsnd!==false?'صوت الإجابات مفتوح':'صوت الإجابات مقفول');
       viewSettings(); return;
     }
     if(act==='install'){ if(deferredPrompt){ deferredPrompt.prompt(); deferredPrompt=null; } return; }
