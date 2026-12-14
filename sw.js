@@ -1,7 +1,7 @@
 /* ديننا — service worker */
-const V='deenna-v10';
+const V='deenna-v11';
 const SHELL=['./','index.html','app.css','app.js','fonts.js','manifest.webmanifest',
-  'learn.json','fasting.json','sheikhs.json','course.json','stories.json','seerah.json','quiz.json','adhkar.json','qmeta.json','t1.json','places.json','prayer.js','audio/salli-ala-nabi.mp3','audio/salli-ala-nabi.ogg'];
+  'learn.json','fasting.json','sheikhs.json','course.json','stories.json','seerah.json','quiz.json','adhkar.json','qmeta.json','t1.json','places.json','prayer.js','deenna-push.js','audio/salli-ala-nabi.mp3','audio/salli-ala-nabi.ogg'];
 self.addEventListener('install',e=>{
   self.skipWaiting();
   e.waitUntil(caches.open(V).then(c=>c.addAll(SHELL).catch(()=>{})));
@@ -33,5 +33,47 @@ self.addEventListener('fetch',e=>{
       if(fb) return fb;
       throw err;
     }
+  })());
+});
+
+/* ديننا — Web Push: الجزء اللي بيتضاف في آخر sw.js
+   (وبعدها غيّر V في أول sw.js من 'deenna-v7' لـ 'deenna-v8' عشان التحديث يشتغل) */
+var PUSH_API = 'https://deenna-push.deenna-push.workers.dev';
+
+self.addEventListener('push', function (e) {
+  var d = { title: 'ديننا', body: '' };
+  try { d = e.data ? e.data.json() : d; } catch (err) { try { d.body = e.data.text(); } catch (e2) {} }
+  e.waitUntil(self.registration.showNotification(d.title || 'ديننا', {
+    body: d.body || '',
+    tag: d.tag || undefined,
+    dir: 'rtl',
+    lang: 'ar',
+    vibrate: d.prayer ? [180, 90, 180] : [120],
+    data: { url: d.url || './' },
+  }));
+});
+
+self.addEventListener('notificationclick', function (e) {
+  e.notification.close();
+  var rel = (e.notification.data && e.notification.data.url) || './';
+  var url = new URL(rel, self.registration.scope).href;
+  e.waitUntil((async function () {
+    var list = await clients.matchAll({ type: 'window', includeUncontrolled: true });
+    for (var i = 0; i < list.length; i++) {
+      if (list[i].url.indexOf(self.registration.scope) === 0) {
+        await list[i].focus();
+        try { list[i].postMessage({ deenna: 'open', url: rel }); } catch (err) {}
+        return;
+      }
+    }
+    await clients.openWindow(url);
+  })());
+});
+
+/* المتصفح غيّر الاشتراك لوحده؟ نطلب من التطبيق يحدّث الاشتراك عند أول فتح */
+self.addEventListener('pushsubscriptionchange', function (e) {
+  e.waitUntil((async function () {
+    var list = await clients.matchAll({ type: 'window', includeUncontrolled: true });
+    list.forEach(function (c) { try { c.postMessage({ deenna: 'resubscribe' }); } catch (err) {} });
   })());
 });
