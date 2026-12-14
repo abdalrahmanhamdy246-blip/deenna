@@ -349,8 +349,11 @@ function viewHome(){
   appEl.innerHTML = topbar('ديننا','قرآن وأذكار ومواقيت') +
     '<div id="hero"></div>' +
     '<div class="quick">'+q.join('')+'</div>' +
+    '<div class="section"><h3>دروس مسجّلة</h3><a class="more" href="#/silsila">الكل</a></div>' +
+    '<div class="quick" id="silhome"></div>' +
     '<div class="section"><h3>الأقسام</h3></div><div class="tiles">'+th+'</div>' +
     QUIET;
+  fillHomeTracks();
   if(P.lastRead){
     qmeta().then(function(Q){
       var m=Q.meta[P.lastRead.s-1], e=document.getElementById('lr');
@@ -397,6 +400,7 @@ function viewMore(){
     ['#/sheikhs','stories','الدعاة والمشايخ','مواقعهم وقنواتهم الرسمية'],
     ['#/ask','learn','اسأل','بنوصلك لمصدر مفتوح'],
     ['#/course','learn','تعلم علوم شرعية','مسار: طهارة ← صلاة ← فقه'],
+    ['#/silsila','learn','الدروس المسجّلة','أصول الإيمان وربع المهلكات'],
     ['#/quiz','quiz','المسابقات','تحديات وأسئلة بمراجعها'],
     ['#/tasbih','adhkar','المسبحة','عدّاد تسبيح يشتغل أوفلاين'],
     ['#/sources','learn','المصادر','كل مصدر ومحتواه'],
@@ -1783,6 +1787,124 @@ function viewCourseLesson(id){
 }
 
 
+/* ============================ الدروس المسجّلة (سلاسل على يوتيوب) ============================ */
+var SIL=null, SILLAST=null;
+function silsila(){ return SIL? Promise.resolve(SIL) : data('silsila').then(function(j){ SIL=j; return j; }); }
+function silTrack(id){ var D=SIL,i; if(!D) return null; for(i=0;i<D.tracks.length;i++) if(D.tracks[i].id===id) return D.tracks[i]; return null; }
+function silAll(T){ var out=[],s,i; for(s=0;s<T.sections.length;s++) for(i=0;i<T.sections[s].lessons.length;i++) out.push(T.sections[s].lessons[i]); return out; }
+function silDone(){ var v=store.get('deenna.silsila',{}); return (v&&typeof v==='object')?v:{}; }
+function silCount(T){ var d=silDone()[T.id]||{}, L=silAll(T), n=0, i; for(i=0;i<L.length;i++) if(d[L[i].v]) n++; return n; }
+function silStat(n,total){ return n>=total ? ('خلصت '+arNum(total)+' من '+arNum(total)+' — المسار كامل ✓')
+                                            : ('خلصت '+arNum(n)+' من '+arNum(total)+' دروس'); }
+function silSet(tid,vid,on){
+  var D=silDone(); if(!D[tid]) D[tid]={};
+  if(on) D[tid][vid]=1; else delete D[tid][vid];
+  store.set('deenna.silsila',D);
+}
+function silToggle(tid,vid){
+  var D=silDone(), on=!(D[tid]&&D[tid][vid]);
+  silSet(tid,vid,on); haptic(on?14:8);
+  var row=document.querySelector('.lrow[data-row="'+vid+'"]');
+  if(row){
+    row.classList.toggle('done',on);
+    var b=row.querySelector('.lchk');
+    if(b){ b.textContent=on?'✓':''; b.setAttribute('aria-pressed',on?'true':'false');
+      b.setAttribute('aria-label',on?'شيل علامة التم':'علّم الدرس كـ تم'); }
+  }
+  var T=SILLAST;
+  if(T && T.id===tid){
+    var L=silAll(T), n=silCount(T), pct=L.length?Math.round(n*100/L.length):0;
+    var bar=document.getElementById('silbar'); if(bar) bar.style.width=pct+'%';
+    var st=document.getElementById('silstat'); if(st) st.textContent=silStat(n,L.length);
+    var nb=document.getElementById('silnext'); if(nb) nb.hidden=(n>=L.length);
+  }
+  toast(on?'تم ✓ اتسجل على جهازك':'شيلنا علامة التم');
+}
+function silOpenNext(tid){
+  var T=silTrack(tid); if(!T) return;
+  var d=silDone()[tid]||{}, L=silAll(T), i;
+  for(i=0;i<L.length;i++) if(!d[L[i].v]){ window.open('https://www.youtube.com/watch?v='+L[i].v,'_blank','noopener'); return; }
+  toast('خلصت المسار كله ✓');
+}
+function silRows(T, done){
+  var h='', n=0, s, i, l, dn;
+  for(s=0;s<T.sections.length;s++){
+    var SEC=T.sections[s];
+    if(SEC.title && SEC.title!=='الدروس') h+='<div class="section"><h3>'+esc(SEC.title)+'</h3></div>';
+    h+='<div class="card">';
+    for(i=0;i<SEC.lessons.length;i++){
+      l=SEC.lessons[i]; n++; dn=!!done[l.v];
+      h+='<div class="lrow'+(dn?' done':'')+'" data-row="'+esc(l.v)+'">'+
+         '<a class="lmain" href="https://www.youtube.com/watch?v='+esc(l.v)+'" target="_blank" rel="noopener">'+
+           '<span class="lcn">'+arNum(n)+'</span>'+
+           '<span class="ltt"><span class="lt">'+esc(l.title)+'</span><span class="ld">'+esc(l.desc)+'</span></span>'+
+           '<span class="llen">'+esc(fmtSec(l.len))+'</span>'+
+         '</a>'+
+         '<button class="lchk" data-act="sildone" data-t="'+esc(T.id)+'" data-v="'+esc(l.v)+'" aria-pressed="'+(dn?'true':'false')+'" aria-label="'+(dn?'شيل علامة التم':'علّم الدرس كـ تم')+'">'+(dn?'✓':'')+'</button>'+
+         '</div>';
+    }
+    h+='</div>';
+  }
+  return h;
+}
+function silCard(T){
+  var L=silAll(T), n=silCount(T), pct=L.length?Math.round(n*100/L.length):0;
+  return '<div class="card"><div class="cbar"><i id="silbar" style="width:'+pct+'%"></i></div>'+
+    '<div class="cstat" id="silstat">'+silStat(n,L.length)+'</div>'+
+    '<div class="src">'+esc(T.intro)+'</div>'+
+    '<button class="btn wide" id="silnext" data-act="silnext" data-t="'+esc(T.id)+'"'+(n>=L.length?' hidden':'')+'>كمّل من أول درس متبقّي</button>'+
+    '</div>';
+}
+function silSeriesCard(T){
+  return '<div class="card"><div class="stitle">'+esc(T.series)+'</div>'+
+    '<div class="sby">'+esc(T.by)+'</div>'+
+    '<a class="slink" href="'+esc(T.playlist)+'" target="_blank" rel="noopener">قائمة التشغيل على يوتيوب ↗</a></div>';
+}
+function viewSilsila(id){
+  navBar('more');
+  loader('بجيب الدروس…');
+  silsila().then(function(){
+    var T=silTrack(id);
+    if(!T){ location.hash='#/silsila'; return; }
+    SILLAST=T;
+    var h=topbar(T.title,'مسار مرتب',{back:true});
+    h+=silCard(T);
+    h+=silSeriesCard(T);
+    h+=silRows(T, silDone()[T.id]||{});
+    h+=QUIET;
+    appEl.innerHTML=h;
+  }).catch(function(){ fail(); });
+}
+function viewSilsilaIndex(){
+  navBar('more');
+  loader('بجيب الدروس…');
+  silsila().then(function(D){
+    var h=topbar('دروس مسجّلة','سلاسل من قنوات أهل العلم',{back:true}), i, T, L, n;
+    h+='<div class="card">';
+    for(i=0;i<D.tracks.length;i++){
+      T=D.tracks[i]; L=silAll(T); n=silCount(T);
+      h+='<a class="row" href="#/silsila/'+esc(T.id)+'"><span class="ic">'+(IC[T.icon]||IC.learn)+'</span>'+
+         '<span><span class="t">'+esc(T.title)+'</span><span class="s">'+esc(T.speaker)+' · خلصت '+arNum(n)+' من '+arNum(L.length)+'</span></span><span class="chev">‹</span></a>';
+    }
+    h+='</div>';
+    h+='<div class="note">السلاسل دي لدعاة على قنواتهم الرسمية على يوتيوب، والتطبيق بيفتحلك الفيديو عندهم — مفيش صوت ولا فيديو مستضاف هنا.</div>';
+    h+=QUIET;
+    appEl.innerHTML=h;
+  }).catch(function(){ fail(); });
+}
+function fillHomeTracks(){
+  silsila().then(function(D){
+    var box=document.getElementById('silhome'); if(!box) return;
+    var h='', i, T, L, n;
+    for(i=0;i<D.tracks.length;i++){
+      T=D.tracks[i]; L=silAll(T); n=silCount(T);
+      h+='<a class="qrow" href="#/silsila/'+esc(T.id)+'"><span class="ic">'+(IC[T.icon]||IC.learn)+'</span>'+
+         '<span><span class="qt">'+esc(T.title)+'</span><span class="qs">'+esc(T.speaker)+' · خلصت '+arNum(n)+' من '+arNum(L.length)+'</span></span><span class="chev">‹</span></a>';
+    }
+    box.innerHTML=h;
+  }).catch(function(){});
+}
+
 /* ============================ آية اليوم وحديث اليوم ============================ */
 var DAYD=null;
 function dailyData(){
@@ -1916,6 +2038,7 @@ function route(){
   if(r==='sheikhs') return viewSheikhs();
   if(r==='ask') return viewAsk();
   if(r==='course') return a?viewCourseLesson(a):viewCourse();
+  if(r==='silsila') return a?viewSilsila(a):viewSilsilaIndex();
   if(r==='sources') return viewSources();
   if(r==='settings') return viewSettings();
   if(r==='install'){ location.hash='#/settings'; return; }
@@ -1964,6 +2087,8 @@ document.addEventListener('click',function(e){
         'allowfullscreen frameborder="0"></iframe></div>';
       return;
     }
+    if(act==='sildone'){ silToggle(t.getAttribute('data-t'),t.getAttribute('data-v')); return; }
+    if(act==='silnext'){ silOpenNext(t.getAttribute('data-t')); return; }
     if(act==='coursedone'){
       var cid=t.getAttribute('data-id'); var d=courseDone(); d[cid]=true; saveP();
       toast('تم ✓ الدرس اللي بعده اتفتح'); location.hash='#/course'; return;
@@ -2033,7 +2158,7 @@ document.addEventListener('click',function(e){
       viewSettings(); return;
     }
     if(act==='install'){ if(deferredPrompt){ deferredPrompt.prompt(); deferredPrompt=null; } return; }
-    if(act==='clear'){ if(confirm('متأكد إنك عايز تمسح المحفوظات؟')){ P={lastRead:null,tasbih:{},dhikr:{},quiz:{}}; saveP(); store.set('deenna.tb',{p:0,n:0}); toast('اتمسحت'); } return; }
+    if(act==='clear'){ if(confirm('متأكد إنك عايز تمسح المحفوظات؟')){ P={lastRead:null,tasbih:{},dhikr:{},quiz:{}}; saveP(); store.set('deenna.tb',{p:0,n:0}); store.set('deenna.silsila',{}); toast('اتمسحت'); } return; }
     return;
   }
   var ay=e.target.closest('.ayah');
