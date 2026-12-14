@@ -290,7 +290,22 @@ var RECITERS=[
   {id:'ayyub', name:'محمد أيوب', srv:'https://cdn.mp3quran.net/audio/muhammad-ayyub/r1/'},
   {id:'talib', name:'أحمد بن طالب حميد', srv:'https://cdn.mp3quran.net/audio/ahmad-humaid/r1/', miss:[9,14,16,17,23,24,33]},
   {id:'hudhaifi', name:'علي الحذيفي', srv:'https://cdn.mp3quran.net/audio/ali-hudhaifi/r1/'},
-  {id:'baleela', name:'بندر بليلة', srv:'https://cdn.mp3quran.net/audio/bandar-baleela/r1/'}
+  {id:'baleela', name:'بندر بليلة', srv:'https://cdn.mp3quran.net/audio/bandar-baleela/r1/'},
+  {id:'afasy', name:'مشاري العفاسي', srv:'https://cdn.mp3quran.net/audio/mishary-alafasy/r1/'},
+  {id:'ghamdi', name:'سعد الغامدي', srv:'https://cdn.mp3quran.net/audio/saad-ghamdi/r1/'},
+  {id:'jaber', name:'علي جابر', srv:'https://cdn.mp3quran.net/audio/ali-jaber/r1/'},
+  {id:'sayegh', name:'توفيق الصايغ', srv:'https://cdn.mp3quran.net/audio/tawfeeq-sayegh/r1/'},
+  {id:'jadani', name:'هيثم الجدعاني', srv:'https://cdn.mp3quran.net/audio/haitham-jadani/r1/', miss:[5,18,22,42,58,59,60,65,66,71,73,74,86]},
+  {id:'arkani', name:'عبد الولي الأركاني', srv:'https://cdn.mp3quran.net/audio/abdulwali-arkani/r1/'},
+  {id:'barrak', name:'محمد البراك', srv:'https://cdn.mp3quran.net/audio/muhammad-barrak/r1/', miss:[2,3,4,5,6,7,8,9,10,11,13,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,38,39,40,41,42,43,46,47,48,49,58,59,60,61,62,63,64,65,66]},
+  {id:'sheim', name:'عبد العزيز سحيم', srv:'https://cdn.mp3quran.net/audio/abdelaziz-sheim/r1/', only:[1,18,19,31,49,50,51,55,56,66,67,72,75,87,89,112]},
+  {id:'kurdi', name:'رعد الكردي', srv:'https://cdn.mp3quran.net/audio/raad-kurdi/r1/'},
+  {id:'ghazali', name:'محمد الغزالي', srv:'https://media.way2quran.com/muhammad-al-ghazali/hafs-an-asim/'},
+  {id:'mousa', name:'عبد الله الموسى', srv:'https://cdn.mp3quran.net/audio/abdullah-mousa/r1/'},
+  {id:'omar', name:'عمر هشام العربي', srv:'https://archive.org/download/Omar-Hisham/',
+    only:[1,12,14,16,17,18,19,20,22,25,32,36,40,44,49,50,51,52,53,54,55,56,58,59,61,62,66,67,68,69,70,71,72,73,75,76,77,78,79,80,81,82,85,86,87,88,89,90,91,92,93,94,95,96,97,98,99,100,101,102,103,104,105,106,107,109,110,111,112,113,114]},
+  {id:'tarabulsi', name:'أحمد خضر الطرابلسي', srv:'https://media.way2quran.com/ahmed-trabelsi/hafs-an-asim/'},
+  {id:'balushi', name:'هزاع البلوشي', srv:'https://cdn.mp3quran.net/audio/hazza-balushi/r1/', miss:[2,3,4,5,7,9,10,11,16,23,24,26,27,28,33,48,58,59,60,62,64,65,66]}
 ];
 function reciterById(id){
   for(var i=0;i<RECITERS.length;i++) if(RECITERS[i].id===id) return RECITERS[i];
@@ -484,15 +499,32 @@ function openReciterSheet(){
   for(var i=0;i<RECITERS.length;i++){
     var r=RECITERS[i];
     var sub=r.only?('تلاوات مختارة — '+arNum(r.only.length)+' سورة'):'مرتل — حفص عن عاصم';
-    rows+='<div class="row qrecrow'+(r.id===cur?' on':'')+'" role="button" data-act="qprec" data-rid="'+r.id+'">'+
+    rows+='<div class="row qrecrow'+(r.id===cur?' on':'')+'" role="button" data-act="qprec" data-rid="'+r.id+'" data-n="'+esc(r.name)+'">'+
       '<span class="ic" style="font-size:12px;font-weight:700">'+arNum(i+1)+'</span>'+
       '<span><span class="t">'+esc(r.name)+'</span><span class="s">'+sub+'</span></span>'+
       '<span class="qchk">'+(r.id===cur?'✓':'')+'</span></div>';
   }
   sheetEl.hidden=false;
   sheetEl.innerHTML='<div class="sheet-in qsheet"><button class="sheet-x" data-act="closesheet">'+IC.close+'</button>'+
-    '<h4>القارئ</h4><div class="qreclist">'+rows+'</div>'+
+    '<h4>القارئ</h4>'+
+    '<div class="qsearch"><span>🔍</span><input id="qrs" placeholder="دوّر على قارئ بالاسم" inputmode="search" autocomplete="off"></div>'+
+    '<div class="qreclist" id="qrlist">'+rows+'</div>'+
+    '<div class="qrnone" id="qrnone" hidden>مفيش قارئ بالاسم ده</div>'+
     '<div class="src">التلاوات من mp3quran.net و way2quran.com — ملف كامل لكل سورة بيتشغّل من الإنترنت.</div></div>';
+  var inp=document.getElementById('qrs');
+  if(inp){
+    inp.addEventListener('input',function(){
+      var t=inp.value.trim(), list=document.getElementById('qrlist');
+      if(!list) return;
+      var rs=list.querySelectorAll('.qrecrow'), shown=0;
+      for(var j=0;j<rs.length;j++){
+        var hit=(!t)||rs[j].getAttribute('data-n').indexOf(t)>-1;
+        rs[j].hidden=!hit; if(hit) shown++;
+      }
+      var none=document.getElementById('qrnone');
+      if(none) none.hidden=shown>0;
+    });
+  }
 }
 function playBtn(sid,name,big){
   var r=reciter(), ok=recHas(r,sid);
