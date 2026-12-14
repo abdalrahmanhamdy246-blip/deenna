@@ -42,126 +42,353 @@
     {
       "id": "huwaini",
       "group": "الشيوخ اللي بيتابعهم",
-      "name": "الشيخ أبو إسحاق الحويني",
-      "role": "داعية — مصر",
-      "text": "موقعه الرسمي فيه دروسه ومحاضراته ومؤلفاته.",
-      "links": [
-        {
-          "label": "الموقع الرسمي",
-          "url": "https://alheweny.org/"
-        }
-      ]
+ "note": "الروابط كلها للمواقع أو القنوات الرسمية فقط. التطبيق مش بيستضيف صوت ولا فيديو لأي شيخ، وبيفتحلك المصدر نفسه. المحتوى على المواقع دي مسؤولية أصحابها.",
+ "sheikhs": [
+  {
+   "id": "adwy",
+   "group": "علماء ومشايخ",
+   "name": "الشيخ مصطفى العدوي",
+   "role": "داعية — مصر",
+   "text": "موقعه الرسمي للفتاوى والدروس والكتب، وفيه مجالس تفسير القرآن كاملة.",
+   "links": [
+    {
+     "label": "الموقع الرسمي",
+     "url": "https://mostafaaladwy.com/"
     },
     {
-      "id": "samir-mostafa",
-      "group": "الشيوخ اللي بيتابعهم",
-      "name": "الشيخ سمير مصطفى",
-      "role": "داعية — حلوان، مصر",
-      "text": "خطبه ومواعظه الصوتية على قناته الرسمية على SoundCloud، وله قناة على تليجرام.",
-      "links": [
-        {
-          "label": "خطبه على SoundCloud",
-          "url": "https://soundcloud.com/shsamirmostafa"
-        },
-        {
-          "label": "تليجرام",
-          "url": "https://t.me/sh_samirmostafa"
-        }
-      ]
+     "label": "يوتيوب",
+     "url": "https://www.youtube.com/c/mostafaaladwy"
     },
     {
-      "id": "alaa-hamed",
-      "group": "الشيوخ اللي بيتابعهم",
-      "name": "المهندس علاء حامد",
-      "role": "داعية — مصر",
-      "text": "موقعه الرسمي فيه سلاسله العلمية ودروسه التربوية، وله قناة رسمية على يوتيوب.",
-      "links": [
-        {
-          "label": "الموقع الرسمي",
-          "url": "https://3laahamed.com/"
-        },
-        {
-          "label": "يوتيوب",
-          "url": "https://www.youtube.com/@3laaHamed"
-        }
-      ]
-    },
-    {
-      "id": "amgad-samir",
-      "group": "الشيوخ اللي بيتابعهم",
-      "name": "الشيخ أمجد سمير",
-      "role": "داعية — مصر",
-      "text": "موقعه الرسمي مكتبة لمحاضراته وخطبه وسلاسله، وله قناة رسمية على يوتيوب.",
-      "links": [
-        {
-          "label": "الموقع الرسمي",
-          "url": "https://www.amgadsamir.com/"
-        },
-        {
-          "label": "يوتيوب",
-          "url": "https://www.youtube.com/@amgad_samir"
-        }
-      ]
-    },
-    {
-      "id": "yaqob",
-      "group": "الشيوخ اللي بيتابعهم",
-      "name": "الشيخ محمد حسين يعقوب",
-      "role": "داعية — مصر",
-      "text": "موقع «الربانية» الرسمي، وله قناة على يوتيوب وقناة على تليجرام.",
-      "links": [
-        {
-          "label": "موقع الربانية",
-          "url": "https://yaqob.com/"
-        },
-        {
-          "label": "يوتيوب",
-          "url": "https://www.youtube.com/@RabaniaTube"
-        },
-        {
-          "label": "تليجرام",
-          "url": "https://t.me/s/alrabania"
-        }
-      ]
-    },
-    {
-      "id": "shaarawy",
-      "group": "مراجع وعلماء",
-      "name": "الشيخ محمد متولي الشعراوي",
-      "role": "رحمه الله",
-      "text": "أرشيف «خواطر الشعراوي» في تفسير القرآن على موقعه الرسمي: حلقات صوتية ومرئية وكتب.",
-      "links": [
-        {
-          "label": "الموقع الرسمي",
-          "url": "https://www.elsharawy.com/"
-        }
-      ]
-    },
-    {
-      "id": "ibn-baz",
-      "group": "مراجع وعلماء",
-      "name": "الشيخ عبد العزيز بن باز",
-      "role": "رحمه الله",
-      "text": "موقعه الرسمي: فتاوى ومقالات ودروس مكتوبة وصوتية.",
-      "links": [
-        {
-          "label": "الموقع الرسمي",
-          "url": "https://binbaz.org.sa/"
-        }
-      ]
-    },
-    {
-      "id": "ibn-uthaymeen",
-      "group": "مراجع وعلماء",
-      "name": "الشيخ محمد بن صالح بن عثيمين",
-      "role": "رحمه الله",
-      "text": "موقعه الرسمي: فتاوى ودروس وكتب، وفيه شرحه لكتب العلم.",
-      "links": [
-        {
-          "label": "الموقع الرسمي",
-          "url": "https://binothaimeen.net/"
-        }
-      ]
+     "label": "تليجرام",
+     "url": "https://t.me/aladwey"
     }
-  ]
-}
+   ]
+  },
+  {
+   "id": "alkamees",
+   "group": "علماء ومشايخ",
+   "name": "الشيخ د. عثمان الخميس",
+   "role": "داعية — الكويت",
+   "text": "منصته العلمية الرسمية للدروس والفتاوى، وله قناة رسمية على يوتيوب.",
+   "links": [
+    {
+     "label": "المنصة الرسمية",
+     "url": "https://othmanalkhamees.com/"
+    },
+    {
+     "label": "يوتيوب",
+     "url": "https://www.youtube.com/@othmanalkamees"
+    }
+   ]
+  },
+  {
+   "id": "huwaini",
+   "group": "علماء ومشايخ",
+   "name": "الشيخ أبو إسحاق الحويني",
+   "role": "داعية — مصر",
+   "text": "موقعه الرسمي فيه دروسه ومحاضراته ومؤلفاته.",
+   "links": [
+    {
+     "label": "الموقع الرسمي",
+     "url": "https://alheweny.org/"
+    }
+   ]
+  },
+  {
+   "id": "samir-mostafa",
+   "group": "علماء ومشايخ",
+   "name": "الشيخ سمير مصطفى",
+   "role": "داعية — حلوان، مصر",
+   "text": "خطبه ومواعظه الصوتية على قناته الرسمية على SoundCloud، وله قناة على تليجرام.",
+   "links": [
+    {
+     "label": "خطبه على SoundCloud",
+     "url": "https://soundcloud.com/shsamirmostafa"
+    },
+    {
+     "label": "يوتيوب",
+     "url": "https://youtube.com/@samirmoustafa"
+    },
+    {
+     "label": "تليجرام",
+     "url": "https://t.me/sh_samirmostafa"
+    }
+   ]
+  },
+  {
+   "id": "alaa-hamed",
+   "group": "علماء ومشايخ",
+   "name": "المهندس علاء حامد",
+   "role": "داعية — مصر",
+   "text": "موقعه الرسمي فيه سلاسله العلمية ودروسه التربوية، وله قناة رسمية على يوتيوب.",
+   "links": [
+    {
+     "label": "الموقع الرسمي",
+     "url": "https://3laahamed.com/"
+    },
+    {
+     "label": "يوتيوب",
+     "url": "https://www.youtube.com/@3laaHamed"
+    }
+   ]
+  },
+  {
+   "id": "amgad-samir",
+   "group": "علماء ومشايخ",
+   "name": "الشيخ أمجد سمير",
+   "role": "داعية — مصر",
+   "text": "موقعه الرسمي مكتبة لمحاضراته وخطبه وسلاسله، وله قناة رسمية على يوتيوب.",
+   "links": [
+    {
+     "label": "الموقع الرسمي",
+     "url": "https://www.amgadsamir.com/"
+    },
+    {
+     "label": "يوتيوب",
+     "url": "https://www.youtube.com/@amgad_samir"
+    }
+   ]
+  },
+  {
+   "id": "yaqob",
+   "group": "علماء ومشايخ",
+   "name": "الشيخ محمد حسين يعقوب",
+   "role": "داعية — مصر",
+   "text": "موقع «الربانية» الرسمي، وله قناة على يوتيوب وقناة على تليجرام.",
+   "links": [
+    {
+     "label": "موقع الربانية",
+     "url": "https://yaqob.com/"
+    },
+    {
+     "label": "يوتيوب",
+     "url": "https://www.youtube.com/@RabaniaTube"
+    },
+    {
+     "label": "تليجرام",
+     "url": "https://t.me/s/alrabania"
+    }
+   ]
+  },
+  {
+   "id": "shaarawy",
+   "group": "مراجع وعلماء",
+   "name": "الشيخ محمد متولي الشعراوي",
+   "role": "رحمه الله",
+   "text": "أرشيف «خواطر الشعراوي» في تفسير القرآن على موقعه الرسمي: حلقات صوتية ومرئية وكتب.",
+   "links": [
+    {
+     "label": "الموقع الرسمي",
+     "url": "https://www.elsharawy.com/"
+    }
+   ]
+  },
+  {
+   "id": "ibn-baz",
+   "group": "مراجع وعلماء",
+   "name": "الشيخ عبد العزيز بن باز",
+   "role": "رحمه الله",
+   "text": "موقعه الرسمي: فتاوى ومقالات ودروس مكتوبة وصوتية.",
+   "links": [
+    {
+     "label": "الموقع الرسمي",
+     "url": "https://binbaz.org.sa/"
+    }
+   ]
+  },
+  {
+   "id": "ibn-uthaymeen",
+   "group": "مراجع وعلماء",
+   "name": "الشيخ محمد بن صالح بن عثيمين",
+   "role": "رحمه الله",
+   "text": "موقعه الرسمي: فتاوى ودروس وكتب، وفيه شرحه لكتب العلم.",
+   "links": [
+    {
+     "label": "الموقع الرسمي",
+     "url": "https://binothaimeen.net/"
+    }
+   ]
+  },
+  {
+   "id": "fawzan",
+   "group": "علماء ومشايخ",
+   "name": "الشيخ صالح الفوزان",
+   "role": "عالم — السعودية",
+   "text": "موقعه الرسمي فيه فتاواه ودروسه وشروحه العلمية، وفيه مكتبة صوتية لدروسه.",
+   "links": [
+    {
+     "label": "الموقع الرسمي",
+     "url": "https://alfawzan.af.org.sa/"
+    }
+   ]
+  },
+  {
+   "id": "elaraby",
+   "group": "علماء ومشايخ",
+   "name": "د. أحمد العربي",
+   "role": "داعية — مصر",
+   "text": "قناته الرسمية على يوتيوب فيها سلاسله ومحاضراته، ومنها سلسلة «فاهم».",
+   "links": [
+    {
+     "label": "يوتيوب",
+     "url": "https://www.youtube.com/@Drahmedelarabyofficial"
+    }
+   ]
+  },
+  {
+   "id": "abdelmonem",
+   "group": "علماء ومشايخ",
+   "name": "د. أحمد عبدالمنعم",
+   "role": "داعية — مصر",
+   "text": "له مكتبة مواد ودروس ومساقات في التفسير والتدبر على موقع «إنه القرآن».",
+   "links": [
+    {
+     "label": "مكتبته على موقع إنه القرآن",
+     "url": "https://library.itsthequran.com/ar/section/3"
+    }
+   ]
+  },
+  {
+   "id": "sherif-ali",
+   "group": "علماء ومشايخ",
+   "name": "شريف علي",
+   "role": "داعية — مصر",
+   "text": "قناته الرسمية على يوتيوب فيها دروسه ومحاضراته.",
+   "links": [
+    {
+     "label": "يوتيوب",
+     "url": "https://www.youtube.com/c/SherifAli"
+    }
+   ]
+  },
+  {
+   "id": "ahmed-amer",
+   "group": "علماء ومشايخ",
+   "name": "أحمد عامر",
+   "role": "داعية — مصر",
+   "text": "قناته الرسمية على يوتيوب فيها محاضراته وسلاسله.",
+   "links": [
+    {
+     "label": "يوتيوب",
+     "url": "https://www.youtube.com/channel/UCAPzspa_3QnQwk56Sv-qm-Q"
+    }
+   ]
+  },
+  {
+   "id": "elghaleez",
+   "group": "علماء ومشايخ",
+   "name": "محمد الغليظ",
+   "role": "داعية — مصر",
+   "text": "قناته الرسمية على يوتيوب فيها سلاسله ومحاضراته.",
+   "links": [
+    {
+     "label": "يوتيوب",
+     "url": "https://www.youtube.com/@mohelghaleez"
+    }
+   ]
+  },
+  {
+   "id": "kamali",
+   "group": "علماء ومشايخ",
+   "name": "الشيخ سعيد الكملي",
+   "role": "عالم — المغرب",
+   "text": "موقعه الرسمي فيه دروسه ومجالس شرح موطأ مالك، وله قناة رسمية على يوتيوب.",
+   "links": [
+    {
+     "label": "الموقع الرسمي",
+     "url": "https://elkamali.org/"
+    },
+    {
+     "label": "يوتيوب",
+     "url": "https://www.youtube.com/@elkamali"
+    }
+   ]
+  },
+  {
+   "id": "ahmed-elsayed",
+   "group": "علماء ومشايخ",
+   "name": "د. أحمد السيد",
+   "role": "عالم — السعودية",
+   "text": "عالم سعودي، موقعه الرسمي فيه دروسه ومحاضراته وسلاسله العلمية، وله قناة رسمية على يوتيوب.",
+   "links": [
+    {
+     "label": "الموقع الرسمي",
+     "url": "https://ahmadalsayed.net/"
+    },
+    {
+     "label": "يوتيوب",
+     "url": "https://www.youtube.com/@alsayyed_ah"
+    }
+   ]
+  },
+  {
+   "id": "shouman",
+   "group": "علماء ومشايخ",
+   "name": "د. حازم شومان",
+   "role": "داعية — مصر",
+   "text": "موقعه الرسمي فيه محاضراته وسلاسله، وله قناة رسمية على يوتيوب.",
+   "links": [
+    {
+     "label": "الموقع الرسمي",
+     "url": "https://hazemshouman.com/"
+    },
+    {
+     "label": "يوتيوب",
+     "url": "https://www.youtube.com/channel/UCPuLTQ4ftEgpxfdSlN3Guhg"
+    }
+   ]
+  },
+  {
+   "id": "alrashed",
+   "group": "علماء ومشايخ",
+   "name": "الشيخ خالد الراشد",
+   "role": "داعية — السعودية",
+   "text": "موقعه الرسمي فيه خطبه ومحاضراته، وله قناة رسمية على يوتيوب.",
+   "links": [
+    {
+     "label": "الموقع الرسمي",
+     "url": "https://khaled-alrashed.com/"
+    },
+    {
+     "label": "يوتيوب",
+     "url": "https://www.youtube.com/alrashed1231"
+    }
+   ]
+  },
+  {
+   "id": "mamdouh",
+   "group": "علماء ومشايخ",
+   "name": "ياسر ممدوح",
+   "role": "داعية — مصر",
+   "text": "موقعه الرسمي فيه تلاواته ومحاضراته، وله قناة رسمية على يوتيوب.",
+   "links": [
+    {
+     "label": "الموقع الرسمي",
+     "url": "https://yassermamdouh.net/"
+    },
+    {
+     "label": "يوتيوب",
+     "url": "https://www.youtube.com/@yassermamdouh"
+    }
+   ]
+  },
+  {
+   "id": "haitham-talaat",
+   "group": "علماء ومشايخ",
+   "name": "د. هيثم طلعت",
+   "role": "باحث",
+   "text": "موقعه الرسمي وقناته على يوتيوب متخصصين في الرد على الإلحاد والشبهات، وفيهما مناظرات ومحاضرات.",
+   "links": [
+    {
+     "label": "الموقع الرسمي",
+     "url": "https://haithamt.com/"
+    },
+    {
+     "label": "يوتيوب",
+     "url": "https://www.youtube.com/channel/UCLj8UFOcdFrvlh24Lw7jrgA"
+    }
+   ]
+  }
+ ]
+    }
