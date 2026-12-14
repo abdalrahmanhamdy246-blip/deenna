@@ -621,3 +621,22 @@ html[data-theme='dark'] .qlbtn .qspin{border-color:rgba(34,25,10,.3);border-top-
 .qsheet .qsearch input{flex:1;border:0;background:none;font-family:inherit;font-size:var(--fs-13);color:var(--ink);outline:none}
 .qsheet .qsearch span{font-size:12px;opacity:.55}
 .qrnone{padding:16px 4px;text-align:center;font-size:var(--fs-12);color:var(--ink-3)}
+
+/* quran offline downloads */
+.qdl{flex:0 0 auto;width:34px;height:34px;border-radius:50%;border:1px solid var(--line-2);background:var(--surface);
+  display:grid;place-items:center;color:var(--ink-2);cursor:pointer;padding:0;font-family:inherit}
+.qdl svg{width:15px;height:15px}
+.qdl.on{background:rgba(23,86,74,.10);border-color:rgba(23,86,74,.28);color:var(--emerald-ink);font-size:13px;font-weight:700}
+html[data-theme='dark'] .qdl.on{background:rgba(212,175,112,.16);border-color:var(--gold-line);color:var(--gold)}
+.qdl.run{color:var(--gold-ink)}
+.qdl.err{color:#B3402F;font-weight:700;font-size:13px}
+.qdlp{font-size:9.5px;font-weight:700}
+.dlmark{display:inline-block;margin-inline-start:6px;padding:1px 6px;border-radius:999px;font-size:9.5px;font-weight:700;
+  background:rgba(23,86,74,.10);color:var(--emerald-ink);vertical-align:middle}
+html[data-theme='dark'] .dlmark{background:rgba(212,175,112,.16);color:var(--gold)}
+.qdlsum{margin:0 0 var(--sp-3);padding:8px 12px;border-radius:var(--r-md);background:rgba(23,86,74,.06);
+  border:1px solid var(--line);font-size:var(--fs-11);color:var(--emerald-ink);font-weight:600}
+html[data-theme='dark'] .qdlsum{background:rgba(212,175,112,.08);color:var(--gold)}
+.qdlbig{margin-top:8px;font-size:var(--fs-12);gap:6px}
+.qdlbig.on{color:var(--emerald-ink);border-color:rgba(23,86,74,.25)}
+html[data-theme='dark'] .qdlbig.on{color:var(--gold);border-color:var(--gold-line)}
