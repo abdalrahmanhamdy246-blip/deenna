@@ -4,12 +4,19 @@
 
 export const METHODS = {
   egypt:      { name: 'الهيئة المصرية العامة للمساحة', fajr: 19.5, isha: 17.5, asr: 1 },
-  mwl:        { name: 'رابطة العالم الإسلامي',          fajr: 18,   isha: 17,   asr: 1 },
-  ummqura:    { name: 'أم القرى — مكة المكرمة',           fajr: 18.5, isha: 0,    asr: 1, ishaMinutes: 90 },
-  karachi:    { name: 'جامعة العلوم الإسلامية — كراتشي',  fajr: 18,   isha: 18,   asr: 1 },
+  ummqura:    { name: 'أم القرى — مكة المكرمة',           fajr: 18.5, isha: 0, asr: 1, ishaMinutes: 90 },
+  mwl:        { name: 'رابطة العالم الإسلامي',          fajr: 18,   isha: 17, asr: 1 },
+  isna:       { name: 'ISNA — أمريكا الشمالية',          fajr: 15,   isha: 15, asr: 1 },
+  karachi:    { name: 'جامعة العلوم الإسلامية — كراتشي',  fajr: 18,   isha: 18, asr: 1 },
   dubai:      { name: 'الإمارات — دبي',                  fajr: 18.2, isha: 18.2, asr: 1 },
-  northamerica:{ name: 'ISNA — أمريكا الشمالية',          fajr: 15,   isha: 15,   asr: 1 },
+  kuwait:     { name: 'الكويت',                          fajr: 18,   isha: 17.5, asr: 1 },
+  qatar:      { name: 'قطر',                             fajr: 18,   isha: 0, asr: 1, ishaMinutes: 90 },
+  singapore:  { name: 'سنغافورة',                        fajr: 20,   isha: 18, asr: 1 },
+  turkey:     { name: 'تركيا — رئاسة الشؤون الدينية',     fajr: 18,   isha: 17, asr: 1 },
 };
+
+// مذهب العصر: الشافعي (ظل + ظل المثل) أو الحنفي (ظل + ظلين)
+export const ASR = { shafi: 1, hanafi: 2 };
 
 const D2R = Math.PI / 180;
 const R2D = 180 / Math.PI;
@@ -55,10 +62,45 @@ function offsetHours(date) {
   return -date.getTimezoneOffset() / 60;
 }
 
-export function prayerTimes(date, lat, lon, methodKey = 'egypt') {
+// التاريخ والساعة في توقيت مدينة معيّنة (IANA)، مش توقيت الجهاز.
+export function tzParts(date, tz) {
+  if (!tz) return null;
+  try {
+    const dtf = new Intl.DateTimeFormat('en-US', {
+      timeZone: tz, hour12: false,
+      year: 'numeric', month: '2-digit', day: '2-digit',
+      hour: '2-digit', minute: '2-digit', second: '2-digit',
+    });
+    const p = {};
+    dtf.formatToParts(date).forEach((x) => { p[x.type] = x.value; });
+    return { y: +p.year, mo: +p.month, d: +p.day, h: (+p.hour) % 24, mi: +p.minute, s: +p.second };
+  } catch (e) { return null; }
+}
+
+// فرق التوقيت بالساعات لمدينة معيّنة في لحظة معيّنة (بيتغير مع التوقيت الصيفي).
+export function tzOffset(date, tz) {
+  const p = tzParts(date, tz);
+  if (!p) return -date.getTimezoneOffset() / 60;
+  const asUTC = Date.UTC(p.y, p.mo - 1, p.d, p.h, p.mi, p.s);
+  return (asUTC - Math.floor(date.getTime() / 1000) * 1000) / 3600000;
+}
+
+// بداية اليوم (منتصف الليل) في توقيت المدينة، بالمللي ثانية.
+export function dayStart(date, tz) {
+  const p = tzParts(date, tz);
+  if (!p) { const d = new Date(date); d.setHours(0, 0, 0, 0); return d.getTime(); }
+  const noonish = Date.UTC(p.y, p.mo - 1, p.d, 12, 0, 0);
+  const off = tzOffset(new Date(noonish), tz);
+  return Date.UTC(p.y, p.mo - 1, p.d, 0, 0, 0) - off * 3600000;
+}
+
+export function prayerTimes(date, lat, lon, methodKey = 'egypt', opts = {}) {
   const m = METHODS[methodKey] || METHODS.egypt;
-  const y = date.getFullYear(), mo = date.getMonth() + 1, d = date.getDate();
-  const tz = offsetHours(date);
+  const zone = opts.tz || '';
+  const p = tzParts(date, zone);
+  const y = p ? p.y : date.getFullYear(), mo = p ? p.mo : date.getMonth() + 1, d = p ? p.d : date.getDate();
+  const tz = zone ? tzOffset(new Date(Date.UTC(y, mo - 1, d, 12, 0, 0)), zone) : offsetHours(date);
+  const asrFactor = (opts.asr === 2 || opts.asr === 'hanafi') ? 2 : (m.asr || 1);
   const jd = julian(y, mo, d) - lon / (15 * 24);
   const { decl, eqt } = sunPosition(jd);
   const noon = fixHour(12 - eqt - lon / 15 + tz);
@@ -67,7 +109,7 @@ export function prayerTimes(date, lat, lon, methodKey = 'egypt') {
   let fajr = t(m.fajr, 'ccw');
   const sunrise = t(0.833, 'ccw');
   const dhuhr = noon + 65 / 3600; // small safety margin after true noon, as most calendars do
-  const asr = t(-asrAngle(m.asr, lat, decl), 'cw');
+  const asr = t(-asrAngle(asrFactor, lat, decl), 'cw');
   const maghrib = t(0.833, 'cw');
   let isha = m.ishaMinutes ? maghrib + m.ishaMinutes / 60 : t(m.isha, 'cw');
 
@@ -76,7 +118,14 @@ export function prayerTimes(date, lat, lon, methodKey = 'egypt') {
     const night = 24 - (maghrib ?? 18) + (fajr ?? 6);
     return null;
   }
-  return { fajr, sunrise, dhuhr, asr, maghrib, isha, noon, tz };
+  // تعديل يدوي بالدقايق لكل وقت (لمن يتابع مسجده)
+  const off = opts.offsets || {};
+  const shift = (v, k) => (v == null ? v : v + (Number(off[k]) || 0) / 60);
+  return {
+    fajr: shift(fajr, 'fajr'), sunrise: shift(sunrise, 'sunrise'), dhuhr: shift(dhuhr, 'dhuhr'),
+    asr: shift(asr, 'asr'), maghrib: shift(maghrib, 'maghrib'), isha: shift(isha, 'isha'),
+    noon, tz, zone: zone || '',
+  };
 }
 
 export const PRAYER_ORDER = ['fajr', 'sunrise', 'dhuhr', 'asr', 'maghrib', 'isha'];
@@ -85,14 +134,16 @@ export const PRAYER_AR = {
 };
 
 export function nextPrayer(times, now = new Date()) {
-  const h = now.getHours() + now.getMinutes() / 60 + now.getSeconds() / 3600;
+  const p = tzParts(now, times.zone || '');
+  const h = p ? p.h + p.mi / 60 + p.s / 3600
+              : now.getHours() + now.getMinutes() / 60 + now.getSeconds() / 3600;
   const list = PRAYER_ORDER.map((k) => ({ key: k, at: times[k], label: PRAYER_AR[k] }));
   for (const p of list) {
     if (p.at > h) return { ...p, remaining: p.at - h, tomorrow: false };
   }
   // after isha: next is tomorrow's fajr
   const tom = new Date(now.getTime() + 86400000);
-  const tt = prayerTimes(tom, times.lat, times.lon, times.method);
+  const tt = prayerTimes(tom, times.lat, times.lon, times.method, { tz: times.zone });
   return { key: 'fajr', at: tt.fajr, label: 'الفجر', remaining: 24 - h + tt.fajr, tomorrow: true };
 }
 
@@ -159,5 +210,5 @@ export function cardinal(deg) {
   return names[Math.round(deg / 45) % 8];
 }
 
-window.PT={METHODS,prayerTimes,PRAYER_ORDER,PRAYER_AR,nextPrayer,fmtTime,fmtRemaining,hijriDate,gregorian,qibla,cardinal,arDigits};
+window.PT={METHODS,ASR,prayerTimes,PRAYER_ORDER,PRAYER_AR,nextPrayer,fmtTime,fmtRemaining,hijriDate,gregorian,qibla,cardinal,arDigits,tzParts,tzOffset,dayStart};
 window.dispatchEvent(new Event("pt-ready"));
