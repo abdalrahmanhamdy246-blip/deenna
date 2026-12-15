@@ -265,8 +265,10 @@ function adhanDue(force){
   Promise.resolve().then(timesNow).then(function(t){
     ADHAN_CHECKING=false;
     if(!t) return;
-    var now=Date.now(), stamp=new Date().toDateString(), i, k, at;
-    var mid=new Date(); mid.setHours(0,0,0,0); var dayStart=mid.getTime();
+    var now=Date.now(), i, k, at;
+    var zone=place().tz||'', pp=window.PT.tzParts(new Date(), zone);
+    var stamp=pp?(pp.y+'-'+pp.mo+'-'+pp.d):new Date().toDateString();
+    var dayStart=window.PT.dayStart(new Date(), zone);
     for(i=0;i<PT.PRAYER_ORDER.length;i++){
       k=PT.PRAYER_ORDER[i];
       if(k==='sunrise') continue;                     // الشروق مش وقت أذان
@@ -330,8 +332,13 @@ function tafsirFor(sid,idx){
 /* ============================ الأماكن والمواقيت ============================ */
 var PLACES=null;
 function places(){ return PLACES? Promise.resolve(PLACES) : data('places').then(function(j){ PLACES=j; return j; }); }
-var DEFAULT_PLACE={gov:'أسيوط', city:'أسيوط', lat:27.1809, lon:31.1837};
-function place(){ return (S.place && S.place.lat)? S.place : DEFAULT_PLACE; }
+var DEFAULT_PLACE={country:'مصر', gov:'أسيوط', city:'أسيوط', lat:27.1809, lon:31.1837, tz:'Africa/Cairo'};
+function place(){
+  var p=(S.place && S.place.lat)? S.place : DEFAULT_PLACE;
+  if(!p.country) p.country='مصر';
+  if(!p.tz) p.tz='Africa/Cairo';
+  return p;
+}
 function placeName(){ return place().city; }
 function ptReady(){
   if(window.PT) return Promise.resolve(window.PT);
@@ -345,8 +352,9 @@ function methodKey(){ return S.method||'egypt'; }
 function timesNow(){
   var p=place();
   return ptReady().then(function(PT){
-    var t=PT.prayerTimes(new Date(), p.lat, p.lon, methodKey());
-    if(t){ t.lat=p.lat; t.lon=p.lon; t.method=methodKey(); }
+    var t=PT.prayerTimes(new Date(), p.lat, p.lon, methodKey(),
+      {tz:p.tz||'', asr:S.asr||1, offsets:S.offsets||{}});
+    if(t){ t.lat=p.lat; t.lon=p.lon; t.method=methodKey(); t.zone=p.tz||''; }
     return t;
   });
 }
@@ -1175,24 +1183,45 @@ function viewPrayer(){
   appEl.innerHTML=topbar('ديننا','الصلاة والقبلة')+'<div id="pv"></div>';
   drawPrayer();
 }
+function citiesOf(P,c){ for(var i=0;i<P.length;i++) if(P[i].c===c) return P[i].groups; return []; }
+function flatCities(P,c){
+  var gs=citiesOf(P,c), out=[], i, j;
+  for(i=0;i<gs.length;i++) for(j=0;j<gs[i].cities.length;j++) out.push(gs[i].cities[j]);
+  return out;
+}
+function setPlace(P,c,g,n){
+  var gs=citiesOf(P,c), i, j;
+  for(i=0;i<gs.length;i++) for(j=0;j<gs[i].cities.length;j++){
+    if(gs[i].cities[j].n===n){
+      var city=gs[i].cities[j];
+      S.place={country:c, gov:gs[i].g||'', city:city.n, lat:city.lat, lon:city.lon, tz:city.tz||''};
+      saveS(); return S.place;
+    }
+  }
+  return null;
+}
+var OFFSET_KEYS=['fajr','sunrise','dhuhr','asr','maghrib','isha'];
 function drawPrayer(){
   var box=document.getElementById('pv'); if(!box) return;
   box.innerHTML='<div class="loader"><div class="spin"></div><div>بحسب المواقيت…</div></div>';
   Promise.all([places(), timesNow(), ptReady()]).then(function(r){
     var P=r[0], t=r[1], PT=r[2], p=place();
     if(!t){ box.innerHTML='<div class="empty">مش قادر أحسب المواقيت لهذا الموقع.</div>'; return; }
-    var nx=PT.nextPrayer(t);
-    var govOpts='', i, j;
-    for(i=0;i<P.length;i++) govOpts+='<option value="'+esc(P[i].gov)+'"'+(P[i].gov===p.gov?' selected':'')+'>'+esc(P[i].gov)+'</option>';
+    var nx=PT.nextPrayer(t), i;
+    var countryOpts='';
+    for(i=0;i<P.length;i++) countryOpts+='<option value="'+esc(P[i].c)+'"'+(P[i].c===p.country?' selected':'')+'>'+esc(P[i].c)+'</option>';
+    var off=S.offsets||{};
     var h='<div class="card"><div class="card-h"><span class="dot"></span>المكان</div>'+
       '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">'+
-      '<select id="govSel" style="padding:11px;border-radius:12px;border:1px solid var(--line);background:var(--paper);color:var(--ink);font-family:inherit;font-size:15px">'+govOpts+'</select>'+
+      '<select id="countrySel" style="padding:11px;border-radius:12px;border:1px solid var(--line);background:var(--paper);color:var(--ink);font-family:inherit;font-size:15px">'+countryOpts+'</select>'+
       '<select id="citySel" style="padding:11px;border-radius:12px;border:1px solid var(--line);background:var(--paper);color:var(--ink);font-family:inherit;font-size:15px"></select>'+
-      '</div><button class="btn ghost wide" style="margin-top:8px" data-act="geoloc">استخدم موقعي الحالي</button></div>';
+      '</div><div class="note" id="placeNote"></div>'+
+      '<button class="btn ghost wide" style="margin-top:8px" data-act="geoloc">استخدم موقعي الحالي</button></div>';
+    var cityNow=(function(){ var pp=PT.tzParts(new Date(), p.tz||''); return pp? new Date(pp.y, pp.mo-1, pp.d, 12) : new Date(); })();
     h+='<div class="hero" style="margin-top:12px"><div class="hd"><div><div class="nx">الصلاة القادمة</div>'+
        '<div class="nn">'+nx.label+' '+PT.fmtTime(nx.at)+'</div><div class="cd">بعد '+PT.fmtRemaining(nx.remaining)+(nx.tomorrow?' (بكرة)':'')+'</div></div>'+
        '<div class="city">'+PINSVG+' '+esc(p.city)+'</div></div>'+
-       '<div class="hijri">'+PT.hijriDate().day+' '+PT.hijriDate().month+' '+PT.hijriDate().year+' هـ · '+PT.gregorian()+'</div></div>';
+       '<div class="hijri">'+PT.hijriDate(cityNow).day+' '+PT.hijriDate(cityNow).month+' '+PT.hijriDate(cityNow).year+' هـ · '+PT.gregorian(cityNow)+'</div></div>';
     h+='<div class="pt">';
     for(i=0;i<PT.PRAYER_ORDER.length;i++){
       var k=PT.PRAYER_ORDER[i];
@@ -1211,32 +1240,66 @@ function drawPrayer(){
     h+='<div class="card"><div class="card-h"><span class="dot"></span>طريقة الحساب</div><select id="methodSel" style="width:100%;padding:11px;border-radius:12px;border:1px solid var(--line);background:var(--paper);color:var(--ink);font-family:inherit;font-size:15px">';
     var mk=Object.keys(PT.METHODS);
     for(i=0;i<mk.length;i++) h+='<option value="'+mk[i]+'"'+(mk[i]===methodKey()?' selected':'')+'>'+esc(PT.METHODS[mk[i]].name)+'</option>';
-    h+='</select><div class="note">المواقيت محسوبة على الجهاز نفسه — بتشتغل من غير إنترنت.</div></div>';
+    h+='</select>';
+    h+='<div class="row" style="margin-top:8px"><span><span class="t">مذهب العصر</span><br><span class="s">شافعي: ظل المثل · حنفي: ظلين</span></span>'+
+       '<select id="asrSel" style="margin-inline-start:auto;padding:9px;border-radius:10px;border:1px solid var(--line);background:var(--paper);color:var(--ink);font-family:inherit;font-size:14px">'+
+       '<option value="1"'+((S.asr||1)===1?' selected':'')+'>شافعي</option>'+
+       '<option value="2"'+(S.asr===2?' selected':'')+'>حنفي</option></select></div>';
+    h+='<details style="margin-top:10px"><summary class="t" style="cursor:pointer;font-size:14px">تعديل يدوي بالدقايق (±) — لو بتتابع مسجد معيّن</summary><div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:8px">';
+    for(i=0;i<OFFSET_KEYS.length;i++){
+      var kk=OFFSET_KEYS[i];
+      h+='<label style="font-size:12px;color:var(--muted)">'+PT.PRAYER_AR[kk]+'<br>'+
+         '<input id="off-'+kk+'" type="number" inputmode="numeric" step="1" min="-60" max="60" value="'+(Number(off[kk])||0)+'" style="width:100%;padding:8px;border-radius:9px;border:1px solid var(--line);background:var(--paper);color:var(--ink);font-family:inherit;font-size:14px"></label>';
+    }
+    h+='</div><div class="note" style="margin-top:6px">الدقايق بتتضاف أو تتطرح من الوقت المحسوب.</div></details>';
+    h+='<div class="note">المواقيت محسوبة على الجهاز نفسه بتوقيت المدينة المختارة — بتشتغل من غير إنترنت.</div></div>';
     box.innerHTML=h;
     window.__qibla=b;
-    fillCities(P, p.gov, p.city);
-    var gs=document.getElementById('govSel');
-    if(gs) gs.addEventListener('change',function(){
+    fillCities(P, p.country, p.city);
+    var note=document.getElementById('placeNote');
+    if(note) note.textContent='المدينة: '+p.city+' · التوقيت: '+(p.tz||'Africa/Cairo');
+    var csSel=document.getElementById('citySel');
+    var coSel=document.getElementById('countrySel');
+    if(coSel) coSel.addEventListener('change',function(){
+      var gs=citiesOf(P,coSel.value);
       var first=null;
-      for(var k2=0;k2<P.length;k2++) if(P[k2].gov===gs.value){ first=P[k2].cities[0]; break; }
-      if(first){ S.place={gov:gs.value, city:first.name, lat:first.lat, lon:first.lon}; saveS(); drawPrayer(); }
+      for(var a=0;a<gs.length && !first;a++) if(gs[a].cities.length) first={g:gs[a].g,n:gs[a].cities[0].n};
+      if(first && setPlace(P,coSel.value,first.g,first.n)) drawPrayer();
     });
-    var cs=document.getElementById('citySel');
-    if(cs) cs.addEventListener('change',function(){
-      var arr=cityList(P, gs.value);
-      for(var k3=0;k3<arr.length;k3++) if(arr[k3].name===cs.value){ S.place={gov:gs.value, city:arr[k3].name, lat:arr[k3].lat, lon:arr[k3].lon}; saveS(); drawPrayer(); break; }
+    if(csSel) csSel.addEventListener('change',function(){
+      var g=csSel.options[csSel.selectedIndex].getAttribute('data-g')||'';
+      if(setPlace(P,coSel?coSel.value:place().country,g,csSel.value)) drawPrayer();
     });
     var ms=document.getElementById('methodSel');
     if(ms) ms.addEventListener('change',function(){ S.method=ms.value; saveS(); drawPrayer(); });
+    var as=document.getElementById('asrSel');
+    if(as) as.addEventListener('change',function(){ S.asr=+as.value||1; saveS(); drawPrayer(); });
+    for(i=0;i<OFFSET_KEYS.length;i++){
+      (function(key){
+        var el=document.getElementById('off-'+key);
+        if(!el) return;
+        el.addEventListener('change',function(){
+          S.offsets=S.offsets||{};
+          S.offsets[key]=Math.max(-60,Math.min(60,+el.value||0));
+          saveS(); drawPrayer();
+        });
+      })(OFFSET_KEYS[i]);
+    }
   }).catch(function(){
     box.innerHTML='<div class="empty">مش قادر أحسب المواقيت دلوقتي.</div>';
   });
 }
-function cityList(P,gov){ for(var i=0;i<P.length;i++) if(P[i].gov===gov) return P[i].cities; return []; }
-function fillCities(P,gov,sel){
+function fillCities(P,country,sel){
   var cs=document.getElementById('citySel'); if(!cs) return;
-  var arr=cityList(P,gov), h='';
-  for(var i=0;i<arr.length;i++) h+='<option value="'+esc(arr[i].name)+'"'+(arr[i].name===sel?' selected':'')+'>'+esc(arr[i].name)+'</option>';
+  var gs=citiesOf(P,country), h='';
+  for(var i=0;i<gs.length;i++){
+    if(gs[i].g) h+='<optgroup label="'+esc(gs[i].g)+'">';
+    for(var j=0;j<gs[i].cities.length;j++){
+      var c=gs[i].cities[j];
+      h+='<option value="'+esc(c.n)+'" data-g="'+esc(gs[i].g||'')+'"'+(c.n===sel?' selected':'')+'>'+esc(c.n)+'</option>';
+    }
+    if(gs[i].g) h+='</optgroup>';
+  }
   cs.innerHTML=h;
 }
 var compassOn=false;
@@ -1556,7 +1619,7 @@ function viewSettings(){
   }
   h+='</div>';
   h+='<div class="card"><div class="card-h"><span class="dot"></span>المكان</div>'+
-     '<div class="row"><span><span class="t">'+esc(placeName())+'</span><br><span class="s">'+esc(place().gov)+' — المواقيت والقبلة على إحداثيات المكان ده</span></span>'+
+     '<div class="row"><span><span class="t">'+esc(placeName())+'</span><br><span class="s">'+esc(place().country||'مصر')+' — المواقيت والقبلة على إحداثيات المكان ده</span></span>'+
      '<a class="btn ghost" style="margin-inline-start:auto" href="#/prayer">تغيير</a></div></div>';
   h+='<div class="card"><div class="card-h"><span class="dot"></span>التثبيت</div>'+
      '<div class="small">ديننا بيشتغل من المتصفح وبيتثبّت على الشاشة الرئيسية زي أي تطبيق.</div>'+
@@ -1577,21 +1640,20 @@ function useMyLocation(){
   toast('بجيب موقعك…');
   navigator.geolocation.getCurrentPosition(function(pos){
     places().then(function(P){
-      var lat=pos.coords.latitude, lon=pos.coords.longitude, best=null, bd=1e9, i, j;
-      for(i=0;i<P.length;i++) for(j=0;j<P[i].cities.length;j++){
-        var c=P[i].cities[j], d=Math.abs(c.lat-lat)+Math.abs(c.lon-lon);
-        if(d<bd){ bd=d; best={gov:P[i].gov, city:c.name, lat:c.lat, lon:c.lon}; }
+      var lat=pos.coords.latitude, lon=pos.coords.longitude, best=null, bd=1e9, i, j, k;
+      for(i=0;i<P.length;i++){
+        for(j=0;j<P[i].groups.length;j++){
+          var g=P[i].groups[j];
+          for(k=0;k<g.cities.length;k++){
+            var c=g.cities[k], d=Math.abs(c.lat-lat)+Math.abs(c.lon-lon);
+            if(d<bd){ bd=d; best={country:P[i].c, gov:g.g||'', city:c.n, lat:c.lat, lon:c.lon, tz:c.tz||''}; }
+          }
+        }
       }
       if(best){ S.place=best; saveS(); toast('المكان: '+best.city); if(location.hash.indexOf('prayer')>-1) drawPrayer(); else viewPrayer(); }
     });
   },function(){ toast('مش قادر أجيب موقعك — اختار المدينة يدوي'); },{timeout:8000});
 }
-
-
-/* ============================ الصيام ============================ */
-var WD_AR=['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'];
-var WD_SHORT=['أحد','اثن','ثلا','أرب','خمي','جمع','سبت'];
-var FD=null, fastAnchor=new Date();
 function fastingData(){ return FD? Promise.resolve(FD) : data('fasting').then(function(j){ FD=j; return j; }); }
 function hnum(date){
   try{
