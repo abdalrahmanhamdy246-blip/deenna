@@ -93,8 +93,13 @@
     var s = settings();
     var tz = 'Africa/Cairo';
     try { tz = Intl.DateTimeFormat().resolvedOptions().timeZone || tz; } catch (e) {}
+    var dev = '';
+    try {
+      dev = [(navigator.userAgent || ''), (navigator.platform || ''),
+        (screen && screen.width ? screen.width + 'x' + screen.height : ''), tz].join('|').slice(0, 120);
+    } catch (e) {}
     return {
-      id: deviceId(), sub: sub, tz: tz,
+      id: deviceId(), sub: sub, tz: tz, device: dev,
       lat: s.lat, lon: s.lon, method: s.method, city: s.city,
       fasting: fastingList(60),
       adhkar: { morning: flagOn(MORNING_KEY), evening: flagOn(EVENING_KEY), offsetMin: 30 },
