@@ -1257,7 +1257,11 @@ function drawPrayer(){
     window.__qibla=b;
     fillCities(P, p.country, p.city);
     var note=document.getElementById('placeNote');
-    if(note) note.textContent='المدينة: '+p.city+' · التوقيت: '+(p.tz||'Africa/Cairo');
+    if(note){
+      var offH=PT.tzOffset(new Date(), p.tz||'Africa/Cairo');
+      var offTxt=(offH>=0?'+':'−')+arNum(Math.abs(Math.round(offH*10)/10));
+      note.textContent='المدينة: '+p.city+' · التوقيت: UTC'+offTxt;
+    }
     var csSel=document.getElementById('citySel');
     var coSel=document.getElementById('countrySel');
     if(coSel) coSel.addEventListener('change',function(){
@@ -1577,7 +1581,7 @@ function viewSources(){
      '<div class="small">كل فتوى أو درس في التطبيق منقول من مصدر مسمّى، ومكتوب معاه رقم الفتوى ولينك الأصل. المصادر: <b>دار الإفتاء المصرية</b>، و<b>إسلام ويب</b>، و<b>موقع الشيخ ابن باز</b>، و<b>موقع الشيخ ابن عثيمين</b>. ولما المذاهب تختلف بنسمّي المذهب صريح بدل ما نختار واحد من غير ما نقول.</div>'+
      '<div class="src"><a href="https://www.dar-alifta.org" target="_blank" rel="noopener">dar-alifta.org</a> · <a href="https://www.islamweb.net" target="_blank" rel="noopener">islamweb.net</a> · <a href="https://binbaz.org.sa" target="_blank" rel="noopener">binbaz.org.sa</a> · <a href="https://binothaimeen.net" target="_blank" rel="noopener">binothaimeen.net</a></div></div>';
   h+='<div class="card"><div class="card-h"><span class="dot"></span>مواقيت الصلاة والقبلة</div>'+
-     '<div class="small">المواقيت بتتحسب على جهازك من إحداثيات المدينة نفسها (مش باسم المدينة)، بطريقة <b>الهيئة المصرية العامة للمساحة</b>، فبتشتغل من غير إنترنت. زاوية القبلة محسوبة هندسيًا من الإحداثيات إلى الكعبة.</div>'+
+     '<div class="small">المواقيت بتتحسب على جهازك من إحداثيات المدينة نفسها (مش باسم المدينة)، وبتوقيت المدينة نفسها مش توقيت جهازك، فبتشتغل من غير إنترنت. طريقة الحساب بتتغيّر من صفحة الصلاة: الهيئة المصرية العامة للمساحة، أم القرى، رابطة العالم الإسلامي، ISNA، كراتشي، دبي، الكويت، قطر، سنغافورة، تركيا — وكمان مذهب العصر (شافعي/حنفي) وتعديل يدوي بالدقايق. زاوية القبلة محسوبة هندسيًا من الإحداثيات إلى الكعبة.</div>'+
      '<div class="src">معادلات المواقيت معتمدة على حساب الشمس، والاختبارات اللي عملناها بتطابق مواقيت الهيئة المصرية للمدن المصرية.</div></div>';
   h+='<div class="card"><div class="card-h"><span class="dot"></span>القصص والسيرة</div>'+
      '<div class="small">القصص والمحطات معروضة بنصوص الآيات نفسها وتفسير «الميسر»، من غير أي سرد مكتوب من عندنا. التاريخ مكتوب بس لما يكون من مصدر مسمّى (تاريخ غزوة بدر من دار الإفتاء).</div></div>';
