@@ -266,9 +266,12 @@ function adhanDue(force){
     ADHAN_CHECKING=false;
     if(!t) return;
     var now=Date.now(), stamp=new Date().toDateString(), i, k, at;
+    var mid=new Date(); mid.setHours(0,0,0,0); var dayStart=mid.getTime();
     for(i=0;i<PT.PRAYER_ORDER.length;i++){
-      k=PT.PRAYER_ORDER[i]; at=new Date(t[k]).getTime();
-      if(!isFinite(at)) continue;
+      k=PT.PRAYER_ORDER[i];
+      if(k==='sunrise') continue;                     // الشروق مش وقت أذان
+      if(typeof t[k]!=='number') continue;            // المواقيت راجعة بالساعات العشرية
+      at=dayStart+Math.round(t[k]*3600000);
       if(now>=at && now-at<180000){
         // الوقت عدّى والتطبيق كان مقفول؟ منشغّلش الأذان الفايت.
         if(!force && at<ADHAN_BOOT) return;
