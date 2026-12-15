@@ -83,7 +83,7 @@ function sndPlay(k){
 function quizSnd(ok){ if(S.qsnd===false) return; sndPlay(ok?'correct':'wrong'); }
 
 /* ============================ الأذان ============================ */
-// خمس تسجيلات أذان حقيقية، مدمجة في audio/ad/ كأجزاء base64، بتشتغل أوفلاين.
+// ست تسجيلات أذان حقيقية بصوت مؤذنين، مدمجة في audio/ad/ كأجزاء base64، بتشتغل أوفلاين.
 var ADHAN_LIST=[
   {k:'haram',  n:'أذان الحرم المكي'},
   {k:'madinah',n:'أذان المسجد النبوي (المدينة)'},
@@ -92,8 +92,11 @@ var ADHAN_LIST=[
   {k:'refaat', n:'الشيخ محمد رفعت'},
   {k:'jazi',   n:'أذان محمد جازي عبدالله'}
 ];
-var ADHAN_CHUNKS={haram:5,madinah:3,naqsh:4,qatami:4,refaat:5,jazi:6};
-var ADHAN_URL={}, ADHAN_LOADING={}, ADHAN_AUDIO=null, ADHAN_PLAYING=null;
+var ADHAN_CHUNKS={haram:7,madinah:3,naqsh:4,qatami:4,refaat:5,jazi:6};
+var ADHAN_URL={}, ADHAN_LOADING={}, ADHAN_AUDIO=null, ADHAN_PLAYING=null, ADHAN_AUTO=false;
+var ADHAN_UNLOCKED=false, ADHAN_MARK='', ADHAN_NEED=null, ADHAN_EXTRA='', ADHAN_BOOT=Date.now();
+// صمت قصير جدًا (١٢٠ مللي ثانية): بيتشغّل مع لمسة الزرار عشان المتصفح يسمح بالصوت بعدها.
+var ADHAN_SILENT='data:audio/mpeg;base64,SUQzBAAAAAAAI1RTU0UAAAAPAAADTGF2ZjYyLjEyLjEwMwAAAAAAAAAAAAAA//NwwAAAAAAAAAAAAEluZm8AAAAPAAAABwAAA5EAUFBQUFBQUFBQUFBQUFBtbW1tbW1tbW1tbW1tbYqKioqKioqKioqKioqKqKioqKioqKioqKioqKioxcXFxcXFxcXFxcXFxcXi4uLi4uLi4uLi4uLi4v//////////////////AAAAAExhdmM2Mi4yOAAAAAAAAAAAAAAAACQDKgAAAAAAAAORy3LMEAAAAAAAAAAAAAAAAAD/80DEAAAAA0gAAAAATEFNRTMuMTAwVVVVVVVVVVVVVUxBTUUzLjEwMFVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVf/zQsRbAAADSAAAAABVVVVVVVVVVVVVVVVVVVVVVVVVVUxBTUUzLjEwMFVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVf/zQMSkAAADSAAAAABVVVVVVVVVVVVVVVVVVVVVVVVVTEFNRTMuMTAwVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV//NCxKMAAANIAAAAAFVVVVVVVVVVVVVVVVVVVVVVVVVVTEFNRTMuMTAwVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV//NAxKQAAANIAAAAAFVVVVVVVVVVVVVVVVVVVVVVVVVMQU1FMy4xMDBVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVX/80LEowAAA0gAAAAAVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVX/80DEpAAAA0gAAAAAVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVQ==';
 function adhanPickKey(){ var k=S.adhanPick,i; for(i=0;i<ADHAN_LIST.length;i++) if(ADHAN_LIST[i].k===k) return k; return 'haram'; }
 function adhanName(k){ var i; for(i=0;i<ADHAN_LIST.length;i++) if(ADHAN_LIST[i].k===k) return ADHAN_LIST[i].n; return ''; }
 function b64ToBlob(b64){
@@ -122,7 +125,19 @@ function loadAdhan(k){
   });
   return ADHAN_LOADING[k];
 }
-var ADHAN_AUTO=false;
+function adhanFmt(s){
+  if(!isFinite(s)||s<0) s=0;
+  var m=Math.floor(s/60), r=Math.floor(s%60);
+  return arNum(m)+':'+arNum(r<10?'0'+r:r);
+}
+function adhanEl(){
+  if(ADHAN_AUDIO) return ADHAN_AUDIO;
+  var a=new Audio(); a.preload='auto'; a.volume=0.85;
+  a.addEventListener('timeupdate',adhanTick);
+  a.addEventListener('ended',function(){ adhanStopPreview(); });
+  a.addEventListener('error',function(){ if(ADHAN_PLAYING) adhanStopPreview(); });
+  ADHAN_AUDIO=a; return a;
+}
 function adhanBtn(k){
   var b=document.querySelector('[data-act="adprev"][data-k="'+k+'"]');
   if(!b) return null;
@@ -131,49 +146,115 @@ function adhanBtn(k){
   if(playing) b.classList.remove('ghost'); else b.classList.add('ghost');
   return b;
 }
-function adhanStopPreview(){
-  var k=ADHAN_PLAYING;
-  ADHAN_PLAYING=null; ADHAN_AUTO=false;
-  if(ADHAN_AUDIO){ try{ ADHAN_AUDIO.pause(); ADHAN_AUDIO.currentTime=0; }catch(e){} }
-  adhanNotice(false);
-  if(k) adhanBtn(k);
-}
-function adhanNotice(show, extra){
+function adhanBarEl(){
   var el=document.getElementById('adhanBar');
-  if(!show){ if(el&&el.parentNode) el.parentNode.removeChild(el); return; }
-  if(el) return;
+  if(el) return el;
   el=document.createElement('div');
   el.id='adhanBar';
-  el.style.cssText='position:fixed;left:10px;right:10px;bottom:78px;z-index:70;background:#0f4635;color:#f5f1e8;border-radius:14px;padding:12px 14px;display:flex;align-items:center;gap:10px;box-shadow:0 8px 26px rgba(0,0,0,.28)';
-  el.innerHTML='<span style="flex:1;font-size:14px;line-height:1.6"><b>الأذان شغال</b><br>'+
-    '<span style="opacity:.85;font-size:12px">'+esc(adhanName(ADHAN_PLAYING||adhanPickKey()))+(extra?' · '+esc(extra):'')+'</span></span>'+
-    '<button class="btn" style="padding:8px 16px;font-size:14px" data-act="adhanstop">إيقاف</button>';
+  el.style.cssText='position:fixed;left:10px;right:10px;bottom:78px;z-index:70;background:#0f4635;color:#f5f1e8;border-radius:14px;padding:12px 14px;box-shadow:0 8px 26px rgba(0,0,0,.28)';
+  el.innerHTML='<div style="display:flex;align-items:center;gap:10px">'+
+    '<span id="adhanTxt" style="flex:1;font-size:14px;line-height:1.6"></span>'+
+    '<button class="btn" id="adhanBtn" style="padding:8px 16px;font-size:14px" data-act="adhanstop">إيقاف</button>'+
+    '</div>'+
+    '<div id="adhanProg" style="height:4px;border-radius:3px;background:rgba(255,255,255,.22);margin-top:10px;overflow:hidden">'+
+    '<div id="adhanProgIn" style="height:100%;width:0;background:#f5f1e8"></div></div>';
   document.body.appendChild(el);
+  return el;
+}
+function adhanBar(show, blocked){
+  if(!show){
+    var e=document.getElementById('adhanBar');
+    if(e&&e.parentNode) e.parentNode.removeChild(e);
+    return;
+  }
+  adhanBarEl();
+  var txt=document.getElementById('adhanTxt'), b=document.getElementById('adhanBtn'), pr=document.getElementById('adhanProg');
+  var k=ADHAN_PLAYING||ADHAN_NEED||adhanPickKey();
+  if(blocked){
+    if(txt) txt.innerHTML='<b>المتصفح منع الأذان يشتغل لوحده</b><br><span style="opacity:.85;font-size:12px">'+esc(adhanName(k))+' — دوس «شغّل الأذان» عشان تسمعه</span>';
+    if(b){ b.textContent='شغّل الأذان'; b.setAttribute('data-act','adhanresume'); }
+    if(pr) pr.style.display='none';
+    return;
+  }
+  if(b){ b.textContent='إيقاف'; b.setAttribute('data-act','adhanstop'); }
+  if(pr) pr.style.display='';
+  adhanTick();
+}
+function adhanTick(){
+  var txt=document.getElementById('adhanTxt'), pr=document.getElementById('adhanProgIn');
+  if(!txt || ADHAN_NEED) return;
+  var a=ADHAN_AUDIO, k=ADHAN_PLAYING||adhanPickKey();
+  var cur=a?a.currentTime:0, dur=a&&isFinite(a.duration)?a.duration:0;
+  txt.innerHTML='<b>الأذان شغال</b><br><span style="opacity:.85;font-size:12px">'+esc(adhanName(k))+
+    (ADHAN_EXTRA?' · '+esc(ADHAN_EXTRA):'')+' · '+adhanFmt(cur)+' / '+adhanFmt(dur)+'</span>';
+  if(pr && dur) pr.style.width=Math.min(100,(cur/dur)*100)+'%';
+}
+function adhanStopPreview(){
+  var k=ADHAN_PLAYING;
+  ADHAN_PLAYING=null; ADHAN_AUTO=false; ADHAN_NEED=null; ADHAN_EXTRA='';
+  if(ADHAN_AUDIO){ try{ ADHAN_AUDIO.pause(); ADHAN_AUDIO.currentTime=0; }catch(e){} }
+  adhanBar(false);
+  if(k) adhanBtn(k);
+}
+// المتصفح مبيسمحش بالصوت من غير لمسة. بنشغّل صمت قصير مع اللمسة عشان نفتح الصوت.
+function adhanUnlock(){
+  if(ADHAN_UNLOCKED) return Promise.resolve(true);
+  if(ADHAN_PLAYING) return Promise.resolve(true);
+  var a=adhanEl();
+  return new Promise(function(res){
+    var done=false;
+    function fin(ok){
+      if(done) return; done=true;
+      try{ a.pause(); a.currentTime=0; }catch(e){}
+      try{ a.volume=0.85; }catch(e){}
+      if(ok) ADHAN_UNLOCKED=true;
+      res(ok);
+    }
+    try{
+      a.volume=0; a.src=ADHAN_SILENT;
+      var pr=a.play();
+      if(pr&&pr.then) pr.then(function(){ setTimeout(function(){ fin(true); },150); }).catch(function(){ fin(false); });
+      else setTimeout(function(){ fin(true); },150);
+    }catch(e){ fin(false); }
+  });
 }
 function adhanPlayKey(k, auto, mark){
   if(!k) k=adhanPickKey();
-  if(auto) ADHAN_AUTO=true;
   if(auto && ADHAN_PLAYING) return;
   if(!auto && ADHAN_PLAYING===k){ adhanStopPreview(); return; }
   adhanStopPreview();
   var stopped='';
   if(auto && typeof QA!=='undefined' && QA && QA.state==='playing'){ qaPause(); stopped='التلاوة اتوقفت'; }
+  ADHAN_PLAYING=k; ADHAN_AUTO=!!auto; ADHAN_MARK=mark||''; ADHAN_EXTRA=stopped;
+  adhanBar(true);
   loadAdhan(k).then(function(url){
     if(SND_NOW){ try{ SND_NOW.pause(); SND_NOW.currentTime=0; }catch(e){} }
-    if(!ADHAN_AUDIO){ ADHAN_AUDIO=new Audio(); ADHAN_AUDIO.preload='auto'; }
-    ADHAN_AUDIO.src=url; ADHAN_AUDIO.volume=0.85;
-    ADHAN_AUDIO.onended=function(){ ADHAN_PLAYING=null; adhanBtn(k); adhanNotice(false); };
-    var pr=ADHAN_AUDIO.play();
-    if(pr && pr.then) pr.then(function(){
+    var a=adhanEl();
+    a.volume=0.85; a.src=url;
+    function started(){
+      ADHAN_UNLOCKED=true;
       if(mark) store.set('deenna.adhan.last',mark);
-    }).catch(function(){
-      if(auto){ ADHAN_PLAYING=null; adhanNotice(false); }
-      else toast('دوس «اسمع» تاني عشان يشتغل الصوت');
+      adhanBar(true);
+    }
+    var pr=a.play();
+    if(pr && pr.then) pr.then(started).catch(function(){
+      ADHAN_PLAYING=null; ADHAN_AUTO=false; ADHAN_EXTRA='';
+      // بنسجّل إن الوقت عدّى عشان منحاولش كل ٣٠ ثانية ونحن عارفين إن الصوت مقفول
+      if(mark) store.set('deenna.adhan.last',mark);
+      if(auto){ ADHAN_NEED=k; ADHAN_MARK=mark||''; adhanBar(true,true); }
+      else { adhanBar(false); toast('دوس «اسمع» تاني عشان يشتغل الصوت'); }
     });
-    else if(mark) store.set('deenna.adhan.last',mark);
-    ADHAN_PLAYING=k;
-    if(auto) adhanNotice(true, stopped); else adhanBtn(k);
-  }).catch(function(){ if(!auto) toast('الأذان مش محمّل'); });
+    else started();
+  }).catch(function(){
+    ADHAN_PLAYING=null; ADHAN_AUTO=false; ADHAN_EXTRA='';
+    adhanBar(false);
+    if(!auto) toast('الأذان مش محمّل');
+  });
+}
+function adhanResume(){
+  var k=ADHAN_NEED||ADHAN_PLAYING||adhanPickKey(), mark=ADHAN_MARK;
+  ADHAN_NEED=null;
+  adhanUnlock().then(function(){ adhanPlayKey(k,true,mark); });
 }
 var ADHAN_CHECKING=false;
 function adhanDue(force){
@@ -187,7 +268,10 @@ function adhanDue(force){
     var now=Date.now(), stamp=new Date().toDateString(), i, k, at;
     for(i=0;i<PT.PRAYER_ORDER.length;i++){
       k=PT.PRAYER_ORDER[i]; at=new Date(t[k]).getTime();
-      if(isFinite(at) && now>=at && now-at<180000){
+      if(!isFinite(at)) continue;
+      if(now>=at && now-at<180000){
+        // الوقت عدّى والتطبيق كان مقفول؟ منشغّلش الأذان الفايت.
+        if(!force && at<ADHAN_BOOT) return;
         var mark=stamp+'|'+k;
         if(store.get('deenna.adhan.last','')===mark) return;
         adhanPlayKey(null, true, mark);
@@ -203,7 +287,6 @@ function bindAdhan(){
   document.addEventListener('visibilitychange', function(){
     if(document.visibilityState==='visible'){ adhanDue(); return; }
     if(!ADHAN_AUTO) adhanStopPreview();
-    adhanDue();
   });
 }
 
@@ -2023,7 +2106,7 @@ var timers=[];
 function stopTimers(){ for(var i=0;i<timers.length;i++) clearInterval(timers[i]); timers=[]; }
 function route(){
   stopTimers(); closeSheet(); compassOn=false;
-  if(!/^#?\/?settings/.test(location.hash||'')) adhanStopPreview();
+  if(!ADHAN_AUTO && !/^#?\/?settings/.test(location.hash||'')) adhanStopPreview();
   var h=(location.hash||'').replace(/^#\/?/,'');
   var p=h.split('/'), r=p[0]||'home', a=p[1]||'';
   window.scrollTo(0,0);
@@ -2158,7 +2241,13 @@ document.addEventListener('click',function(e){
     if(act==='adhanstop'){ adhanStopPreview(); return; }
     if(act==='trk'){ trackToggle(t.getAttribute('data-k')); return; }
     if(act==='adpick'){ adhanStopPreview(); S.adhanPick=t.getAttribute('data-k'); saveS(); viewSettings(); toast('الأذان: '+adhanName(S.adhanPick)); return; }
-    if(act==='adhtog'){ S.adhan=(S.adhan===false); saveS(); viewSettings(); toast(S.adhan!==false?'الأذان وقت الصلاة مفتوح':'الأذان وقت الصلاة مقفول'); return; }
+    if(act==='adhtog'){
+      S.adhan=(S.adhan===false); saveS();
+      if(S.adhan===false){ adhanStopPreview(); toast('الأذان وقت الصلاة مقفول'); }
+      else { adhanUnlock(); toast('الأذان وقت الصلاة مفتوح'); }
+      viewSettings(); return;
+    }
+    if(act==='adhanresume'){ adhanResume(); return; }
     if(act==='qsnd'){
       S.qsnd=(S.qsnd===false); saveS();                 // true = sound on
       toast(S.qsnd!==false?'صوت الإجابات مفتوح':'صوت الإجابات مقفول');
