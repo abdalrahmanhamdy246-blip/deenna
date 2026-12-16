@@ -373,7 +373,13 @@ var IC = {
   play:'<svg viewBox="0 0 24 24" fill="currentColor" stroke="none"><path d="M8.4 4.9c0-.8.9-1.3 1.6-.8l8.9 6.3c.6.4.6 1.3 0 1.7l-8.9 6.3c-.7.5-1.6 0-1.6-.8z"/></svg>',
   down:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M12 4v10m0 0l-4.2-4.2M12 14l4.2-4.2M5 19.5h14" stroke-linecap="round" stroke-linejoin="round"/></svg>',
   pause:'<svg viewBox="0 0 24 24" fill="currentColor" stroke="none"><rect x="7" y="5" width="3.6" height="14" rx="1.3"/><rect x="13.4" y="5" width="3.6" height="14" rx="1.3"/></svg>',
-  back:'›', chev:'‹', close:'✕'
+  back:'›', chev:'‹', close:'✕',
+  sun:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2.6M12 18.9v2.6M2.5 12h2.6M18.9 12h2.6M5.3 5.3l1.9 1.9M16.8 16.8l1.9 1.9M18.7 5.3l-1.9 1.9M7.2 16.8l-1.9 1.9" stroke-linecap="round"/></svg>',
+  moon:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M20 14.5A8.2 8.2 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z" stroke-linejoin="round"/></svg>',
+  wake:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="13" r="5"/><path d="M12 2.8v2.4M4.6 6.2l1.7 1.7M19.4 6.2l-1.7 1.7M2.5 13H4M20 13h1.5M7 20.5l1.6-1.6M17 20.5l-1.6-1.6" stroke-linecap="round"/></svg>',
+  beads:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="7.2" stroke-dasharray="2.4 2.6"/><circle cx="12" cy="3.4" r="1.6"/></svg>',
+  shield:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 3.2 5.4 6v5.4c0 4.2 2.8 7.6 6.6 9.4 3.8-1.8 6.6-5.2 6.6-9.4V6z" stroke-linejoin="round"/><path d="M9.3 12.1l2 2 3.5-3.6" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+  book2:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H19v15H6.5A2.5 2.5 0 0 0 4 20.5z" stroke-linejoin="round"/><path d="M8.2 7h7.2M8.2 10.4h5" stroke-linecap="round"/></svg>'
 };
 
 /* ============================ إطار الصفحة ============================ */
@@ -497,6 +503,8 @@ function viewMore(){
     ['#/silsila','learn','الدروس المسجّلة','أصول الإيمان وربع المهلكات'],
     ['#/quiz','quiz','المسابقات','تحديات وأسئلة بمراجعها'],
     ['#/tasbih','adhkar','المسبحة','عدّاد تسبيح يشتغل أوفلاين'],
+    ['#/arbaeen','book2','الأربعون النووية','٤٢ حديثاً بنصها وشرحها'],
+    ['#/ruqya','shield','الرقية الشرعية','آيات وأدعية بمراجعها'],
     ['#/sources','learn','المصادر','كل مصدر ومحتواه'],
     ['#/settings','more','الإعدادات','الشكل والمكان والبيانات']
   ];
@@ -1102,6 +1110,7 @@ function viewAdhkar(){
   loader('بجيب الأذكار…');
   data('adhkar').then(function(A){
     var h=topbar('ديننا','الأذكار والتسبيح');
+    h+='<div class="sc-h">اختصارات</div>'+shortcutsRow();
     h+='<a class="qrow" href="#/tasbih" style="margin-bottom:12px"><span class="ic" style="width:38px;height:38px;border-radius:11px;background:linear-gradient(145deg,#15553f,#0a2e23);display:grid;place-items:center;color:#e7c87a">'+IC.adhkar+'</span>'+
       '<span><span class="qt">المسبحة</span><br><span class="qs">عدّاد تسبيح يشتغل أوفلاين</span></span><span class="chev">‹</span></a>';
     var rows='';
@@ -1158,6 +1167,82 @@ function viewDoor(id){
     curDoor = allDone? null : id;
   }).catch(fail);
 }
+/* ============================ اختصارات الأذكار ============================ */
+var SHORTCUTS=[
+  ['#/adhkar/27','الصباح والمساء','sun'],
+  ['#/adhkar/28','أذكار النوم','moon'],
+  ['#/adhkar/1','الاستيقاظ','wake'],
+  ['#/adhkar/25','بعد الصلاة','prayer'],
+  ['#/tasbih','المسبحة','beads'],
+  ['#/ruqya','الرقية','shield'],
+  ['#/arbaeen','الأربعون','book2']
+];
+function shortcutsRow(){
+  var h='<div class="scrow">';
+  for(var i=0;i<SHORTCUTS.length;i++){
+    var s=SHORTCUTS[i];
+    h+='<a class="sc" href="'+s[0]+'"><span class="c">'+(IC[s[2]]||IC.adhkar)+'</span><span class="l">'+esc(s[1])+'</span></a>';
+  }
+  return h+'</div>';
+}
+
+/* ============================ الأربعون النووية ============================ */
+function viewArbaeen(){
+  navBar('more');
+  loader('بجيب الأربعين…');
+  data('arbaeen').then(function(A){
+    var h=topbar('الأربعون النووية','',{back:true});
+    h+='<div class="card">';
+    for(var i=0;i<A.items.length;i++){
+      var it=A.items[i];
+      h+='<a class="row" href="#/arbaeen/'+it.n+'"><span class="ic" style="font-size:12px">'+arNum(it.n)+'</span>'+
+        '<span><span class="t">الحديث '+arNum(it.n)+'</span><span class="s">'+esc((it.note||'').slice(0,58))+'…</span></span>'+
+        '<span class="chev">‹</span></a>';
+    }
+    h+='</div>';
+    h+='<div class="note">'+esc(A.src)+'</div>';
+    appEl.innerHTML=h;
+  }).catch(fail);
+}
+function viewHadith(n){
+  navBar('more');
+  n=+n;
+  data('arbaeen').then(function(A){
+    var it=null;
+    for(var i=0;i<A.items.length;i++) if(A.items[i].n===n) it=A.items[i];
+    if(!it){ location.hash='#/arbaeen'; return; }
+    var h=topbar('الحديث '+arNum(n),'',{back:true});
+    h+='<div class="card hd"><div class="hd-t">'+esc(it.text)+'</div>'+
+      (it.ref?'<div class="hd-r">'+esc(it.ref)+'</div>':'')+'</div>';
+    if(it.note) h+='<div class="card"><div class="hd-h">المعنى بإيجاز</div><div class="hd-n">'+esc(it.note)+'</div></div>';
+    h+='<div class="hdnav">'+
+      (n>1?'<a class="btn ghost" href="#/arbaeen/'+(n-1)+'">‹ السابق</a>':'<span></span>')+
+      (n<A.items.length?'<a class="btn" href="#/arbaeen/'+(n+1)+'">التالي ›</a>':'<span></span>')+
+      '</div>';
+    h+='<div class="note">'+esc(A.src)+'</div>';
+    appEl.innerHTML=h;
+    window.scrollTo(0,0);
+  }).catch(fail);
+}
+
+/* ============================ الرقية الشرعية ============================ */
+function viewRuqya(){
+  navBar('adhkar');
+  loader('بجيب الرقية…');
+  data('ruqya').then(function(R){
+    var h=topbar('الرقية الشرعية','',{back:true});
+    for(var i=0;i<R.items.length;i++){
+      var it=R.items[i];
+      h+='<div class="card rq"><div class="rq-h"><span class="rq-t">'+esc(it.t)+'</span>'+
+        (it.rep>1?'<span class="pill">'+arNum(it.rep)+' مرات</span>':'')+'</div>'+
+        '<div class="rq-x'+(it.k==='quran'?' q':'')+'">'+esc(it.txt)+'</div>'+
+        '<div class="rq-s">'+esc(it.src)+'</div></div>';
+    }
+    h+='<div class="note">'+esc(R.src)+'</div>';
+    appEl.innerHTML=h;
+  }).catch(fail);
+}
+
 function viewTasbih(){
   navBar('adhkar');
   var presets=[['سبحان الله',33],['الحمد لله',33],['الله أكبر',34],['لا إله إلا الله',100],['أستغفر الله',100]];
@@ -2221,6 +2306,8 @@ function route(){
   if(r==='ask') return viewAsk();
   if(r==='course') return a?viewCourseLesson(a):viewCourse();
   if(r==='silsila') return a?viewSilsila(a):viewSilsilaIndex();
+  if(r==='arbaeen') return a?viewHadith(a):viewArbaeen();
+  if(r==='ruqya') return viewRuqya();
   if(r==='sources') return viewSources();
   if(r==='settings') return viewSettings();
   if(r==='install'){ location.hash='#/settings'; return; }
