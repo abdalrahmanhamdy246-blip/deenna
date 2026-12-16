@@ -732,3 +732,31 @@ html[data-theme='dark'] .rq-t{color:var(--gold)}
 .rq-x.q{font-size:var(--fs-19)}
 .rq-s{margin-top:10px;font-size:var(--fs-11);color:var(--ink-3);line-height:1.7}
 .sc-h{font-size:var(--fs-11);color:var(--ink-3);font-weight:700;margin:2px 0 8px}
+
+/* ===== اسم الله اليوم ===== */
+.nday{display:block;text-decoration:none;margin:0 0 14px;padding:15px 16px 13px;border-radius:var(--r-card);
+  background:var(--surface);border:1px solid var(--gold-line);box-shadow:var(--card-shadow);text-align:center}
+.nday .nd-l{display:block;font-size:var(--fs-10);color:var(--ink-3);letter-spacing:.4px}
+.nday .nd-n{display:block;font-family:var(--font-quran);font-size:32px;color:var(--gold-ink);line-height:1.9;margin:4px 0 2px}
+.nday .nd-m{display:block;font-size:var(--fs-12);color:var(--ink-2);line-height:1.85}
+.nday .nd-c{display:block;margin-top:10px;font-size:var(--fs-10);color:var(--gold-ink);opacity:.85}
+html[data-theme='dark'] .nday .nd-n{color:var(--gold)}
+html[data-theme='dark'] .nday .nd-m{color:rgba(245,241,232,.85)}
+/* الكارت الكبير في صفحة الأسماء */
+.nday.big{background:linear-gradient(150deg,#1C5F4D,var(--emerald) 55%,#0B2422);border:1px solid rgba(212,175,112,.28);
+  box-shadow:0 12px 28px rgba(11,36,34,.20);padding:18px 16px 16px}
+.nday.big .nd-l{color:rgba(245,241,232,.72)}
+.nday.big .nd-n{font-size:44px;color:var(--gold);margin:8px 0 6px}
+.nday.big .nd-m{font-size:var(--fs-14);color:rgba(245,241,232,.9)}
+
+/* ===== قائمة الأسماء ===== */
+.nrow{display:flex;align-items:center;gap:10px;padding:11px 2px;border-bottom:1px solid var(--line);cursor:pointer}
+.nrow:last-child{border-bottom:0}
+.nrow .nn{flex:0 0 30px;height:30px;border-radius:9px;display:grid;place-items:center;font-size:var(--fs-10);
+  background:rgba(18,63,53,.07);color:var(--emerald-ink);font-weight:700}
+html[data-theme='dark'] .nrow .nn{background:rgba(245,241,232,.07);color:var(--gold)}
+.nrow .nb{flex:1;min-width:0}
+.nrow .nt{display:block;font-family:var(--font-quran);font-size:var(--fs-17);color:var(--ink)}
+.nrow .nm{display:block;font-size:var(--fs-11);color:var(--ink-3);line-height:1.7;margin-top:2px}
+.nm-big{font-family:var(--font-quran);font-size:38px;color:var(--gold-ink);text-align:center;line-height:1.8;margin:8px 0 4px}
+html[data-theme='dark'] .nm-big{color:var(--gold)}
