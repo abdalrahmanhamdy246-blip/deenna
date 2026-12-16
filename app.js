@@ -448,12 +448,14 @@ function viewHome(){
   }
   appEl.innerHTML = topbar('ديننا','قرآن وأذكار ومواقيت') +
     '<div id="hero"></div>' +
+    '<div id="nday"></div>' +
     '<div class="quick">'+q.join('')+'</div>' +
     '<div class="section"><h3>دروس مسجّلة</h3><a class="more" href="#/silsila" id="silmore">كل الدروس</a></div>' +
     '<div class="quick" id="silhome"></div>' +
     '<div class="section"><h3>الأقسام</h3></div><div class="tiles">'+th+'</div>' +
     QUIET;
   fillHomeTracks();
+  fillNameDay();
   if(P.lastRead){
     qmeta().then(function(Q){
       var m=Q.meta[P.lastRead.s-1], e=document.getElementById('lr');
@@ -503,6 +505,7 @@ function viewMore(){
     ['#/silsila','learn','الدروس المسجّلة','أصول الإيمان وربع المهلكات'],
     ['#/quiz','quiz','المسابقات','تحديات وأسئلة بمراجعها'],
     ['#/tasbih','adhkar','المسبحة','عدّاد تسبيح يشتغل أوفلاين'],
+    ['#/names','sun','أسماء الله الحسنى','اسم كل يوم بمعناه'],
     ['#/arbaeen','book2','الأربعون النووية','٤٢ حديثاً بنصها وشرحها'],
     ['#/ruqya','shield','الرقية الشرعية','آيات وأدعية بمراجعها'],
     ['#/sources','learn','المصادر','كل مصدر ومحتواه'],
@@ -1184,6 +1187,63 @@ function shortcutsRow(){
     h+='<a class="sc" href="'+s[0]+'"><span class="c">'+(IC[s[2]]||IC.adhkar)+'</span><span class="l">'+esc(s[1])+'</span></a>';
   }
   return h+'</div>';
+}
+
+/* ============================ أسماء الله الحسنى ============================ */
+function namesData(){ return data('names'); }
+/* اسم اليوم: بيتغيّر لوحده كل يوم، ودورة كاملة على ٩٩ اسم */
+function nameIndex(){
+  var d=new Date();
+  var today=Date.UTC(d.getFullYear(),d.getMonth(),d.getDate());
+  var days=Math.floor((today-Date.UTC(2026,0,1))/86400000);
+  return ((days%99)+99)%99;
+}
+function nameOfDay(N){ return N.items[nameIndex()]; }
+function nameCardHTML(it){
+  return '<a class="nday" href="#/names"><span class="nd-l">اسم الله اليوم</span>'+
+    '<span class="nd-n">'+esc(it.ar)+'</span>'+
+    '<span class="nd-m">'+esc(it.mean)+'</span>'+
+    '<span class="nd-c">كل الأسماء التسعة والتسعين ‹</span></a>';
+}
+function fillNameDay(){
+  namesData().then(function(N){
+    var box=document.getElementById('nday');
+    if(box) box.innerHTML=nameCardHTML(nameOfDay(N));
+  }).catch(function(){});
+}
+function viewNames(){
+  navBar('home');
+  loader('بجيب الأسماء…');
+  namesData().then(function(N){
+    var day=nameOfDay(N);
+    var h=topbar('أسماء الله الحسنى','اسم كل يوم بمعناه',{back:true});
+    h+='<div class="nday big"><span class="nd-l">اسم اليوم</span>'+
+      '<span class="nd-n">'+esc(day.ar)+'</span>'+
+      '<span class="nd-m">'+esc(day.mean)+'</span>'+
+      '</div>';
+    h+='<div class="card">';
+    for(var i=0;i<N.items.length;i++){
+      var it=N.items[i];
+      h+='<div class="nrow" data-act="name" data-i="'+i+'"><span class="nn">'+arNum(it.n)+'</span>'+
+        '<span class="nb"><span class="nt">'+esc(it.name)+'</span><span class="nm">'+esc(it.mean)+'</span></span>'+
+        '<span class="chev">‹</span></div>';
+    }
+    h+='</div>';
+    h+='<div class="note">'+esc(N.src)+'</div>';
+    appEl.innerHTML=h;
+  }).catch(fail);
+}
+function openName(i){
+  namesData().then(function(N){
+    var it=N.items[+i];
+    if(!it) return;
+    sheetEl.hidden=false;
+    sheetEl.innerHTML='<div class="sheet-in"><button class="sheet-x" data-act="closesheet">'+IC.close+'</button>'+
+      '<div class="tiny muted">الاسم '+arNum(it.n)+' من ٩٩</div>'+
+      '<div class="nm-big">'+esc(it.ar)+'</div>'+
+      '<h4>المعنى</h4><div class="tf">'+esc(it.mean)+'</div>'+
+      '<div class="src">'+esc(N.src)+'</div></div>';
+  }).catch(function(){});
 }
 
 /* ============================ الأربعون النووية ============================ */
@@ -2306,6 +2366,7 @@ function route(){
   if(r==='ask') return viewAsk();
   if(r==='course') return a?viewCourseLesson(a):viewCourse();
   if(r==='silsila') return a?viewSilsila(a):viewSilsilaIndex();
+  if(r==='names') return viewNames();
   if(r==='arbaeen') return a?viewHadith(a):viewArbaeen();
   if(r==='ruqya') return viewRuqya();
   if(r==='sources') return viewSources();
@@ -2383,6 +2444,7 @@ document.addEventListener('click',function(e){
     if(act==='qsize'){ S.qsize=Math.min(34,Math.max(19,S.qsize+(+t.getAttribute('data-d'))*2)); saveS();
       var qt=document.getElementById('qt'); if(qt) qt.style.fontSize=S.qsize+'px'; else toast('حجم الخط: '+arNum(S.qsize));
       if(location.hash.indexOf('settings')>-1) viewSettings(); return; }
+    if(act==='name'){ openName(t.getAttribute('data-i')); return; }
     if(act==='dhikr'){ dhikrTap(+t.getAttribute('data-door'),+t.getAttribute('data-idx'),+t.getAttribute('data-c')); return; }
     if(act==='exitok'){ EXIT_OK=true; closeSheet(); location.hash=(t.getAttribute('data-href')||'#/home'); return; }
     if(act==='tbpreset'){ return; }
