@@ -674,3 +674,30 @@ html[data-theme='dark'] .lcn{background:rgba(212,175,112,.14);color:var(--gold)}
 html[data-theme='dark'] .lrow.done .lcn{background:var(--gold);color:#22190A}
 html[data-theme='dark'] .lrow.done .lchk{background:var(--gold);border-color:var(--gold);color:#22190A}
 .card .btn.wide{margin-top:var(--sp-3)}
+
+/* ===== عدّاد الأذكار الدائري ===== */
+.dh .dhring{position:relative;margin-inline-start:auto;width:60px;height:60px;border-radius:50%;
+  display:grid;place-items:center;padding:0;background:rgba(18,63,53,.06);border:1px solid rgba(18,63,53,.16);
+  cursor:pointer;-webkit-tap-highlight-color:transparent;user-select:none;transition:transform .12s ease}
+.dh .dhring svg{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg)}
+.dh .dhring circle{fill:none;stroke-width:3.2}
+.dh .dhring .rb{stroke:rgba(18,63,53,.12)}
+html[data-theme='dark'] .dh .dhring{background:rgba(245,241,232,.06);border-color:rgba(245,241,232,.16)}
+html[data-theme='dark'] .dh .dhring .rb{stroke:rgba(245,241,232,.14)}
+.dh .dhring .rf{stroke:var(--gold);stroke-linecap:round;transition:stroke-dashoffset .18s ease}
+.dh .dhring .n{position:relative;font-family:var(--font-num);font-size:var(--fs-17);font-weight:700;
+  color:var(--emerald-ink);line-height:1}
+html[data-theme='dark'] .dh .dhring .n{color:var(--gold)}
+.dh .dhring.on{border-color:#1F7A4D;background:rgba(31,122,77,.10)}
+.dh .dhring.on .rf{stroke:#1F7A4D}
+.dh .dhring.on .n{color:#1F7A4D;font-size:var(--fs-21)}
+.dh .dhring:active{transform:scale(.94)}
+
+/* ===== رسايل الأذكار ===== */
+.dd-t{font-size:var(--fs-17);font-weight:700}
+.dd-s{font-size:var(--fs-13);color:var(--ink-2);margin-top:8px;line-height:1.9}
+.dhdone{text-align:center;padding-top:24px}
+.dhdone .dd-mark{width:76px;height:76px;border-radius:50%;margin:0 auto 16px;display:grid;place-items:center;
+  background:linear-gradient(145deg,var(--hero-1),var(--hero-3));color:var(--gold);
+  font-size:36px;font-weight:700;border:4px solid rgba(212,175,112,.28)}
+.dhdone .dd-t{font-size:var(--fs-19)}
