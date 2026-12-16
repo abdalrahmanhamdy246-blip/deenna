@@ -1126,6 +1126,7 @@ function setDhikr(doorId,idx,v){
   var keys=Object.keys(P.dhikr); if(keys.length>14){ delete P.dhikr[keys[0]]; }
   saveP();
 }
+var curDoor=null, EXIT_OK=false, SKIP_HASH=null;
 function viewDoor(id){
   navBar('adhkar');
   id=+id;
@@ -1133,17 +1134,28 @@ function viewDoor(id){
     var d=null;
     for(var i=0;i<A.length;i++) if(A[i].id===id) d=A[i];
     if(!d){ location.hash='#/adhkar'; return; }
+    /* الذكر اللي بيتكرر ١٠٠ مرة يبقى آخر حاجة في المجموعة */
+    var order=[], late=[], j;
+    for(j=0;j<d.items.length;j++){ (d.items[j].c>=100?late:order).push(j); }
+    order=order.concat(late);
     var h=topbar(d.title,'',{back:true});
-    for(var j=0;j<d.items.length;j++){
-      var it=d.items[j], done=dhikrState(id,j)>=it.c;
-      h+='<div class="dh'+(done?' done':'')+'" data-door="'+id+'" data-idx="'+j+'" data-c="'+it.c+'">'+
+    var allDone=true;
+    for(var k=0;k<order.length;k++){
+      var jj=order[k], it=d.items[jj], v=dhikrState(id,jj), done=v>=it.c;
+      if(!done) allDone=false;
+      var off=(119.4*(1-(it.c?Math.min(1,v/it.c):0))).toFixed(1);
+      h+='<div class="dh'+(done?' done':'')+'" data-door="'+id+'" data-idx="'+jj+'" data-c="'+it.c+'">'+
         '<div class="txt">'+esc(it.t)+'</div>'+
         '<div class="ft"><span class="pill">'+arNum(it.c)+(it.c>1?' مرات':' مرة')+'</span>'+
-        '<span class="cnt" id="dc-'+id+'-'+j+'">'+(done?'تم ✓':arNum(dhikrState(id,j))+' من '+arNum(it.c))+'</span>'+
-        '<button class="do" data-act="dhikr" data-door="'+id+'" data-idx="'+j+'" data-c="'+it.c+'">'+(done?'تم ✓':'عدّ')+'</button></div></div>';
+        '<button class="dhring'+(done?' on':'')+'" type="button" data-act="dhikr" data-door="'+id+'" data-idx="'+jj+'" data-c="'+it.c+'" aria-label="عدّ الذكر">'+
+          '<svg viewBox="0 0 44 44" aria-hidden="true"><circle class="rb" cx="22" cy="22" r="19"/>'+
+          '<circle class="rf" id="dr-'+id+'-'+jj+'" cx="22" cy="22" r="19" style="stroke-dasharray:119.4;stroke-dashoffset:'+off+'"/></svg>'+
+          '<span class="n" id="dc-'+id+'-'+jj+'">'+(done?'✓':arNum(v))+'</span>'+
+        '</button></div></div>';
     }
     h+='<div class="note">من كتاب «حصن المسلم» — الشيخ سعيد بن علي بن وهف القحطاني (hisnmuslim.com). التكرار المذكور هو ما ورد في الكتاب.</div>';
     appEl.innerHTML=h;
+    curDoor = allDone? null : id;
   }).catch(fail);
 }
 function viewTasbih(){
@@ -2174,6 +2186,17 @@ function viewTrack(){
 var timers=[];
 function stopTimers(){ for(var i=0;i<timers.length;i++) clearInterval(timers[i]); timers=[]; }
 function route(){
+  var hh=(location.hash||'').replace(/^#\/?/,'');
+  var pp=hh.split('/'), rr=pp[0]||'home', aa=pp[1]||'';
+  if(curDoor!==null && !EXIT_OK && !(rr==='adhkar' && +aa===curDoor)){
+    var back='#/adhkar/'+curDoor;
+    SKIP_HASH=back;
+    location.hash=back;
+    askExit('#/'+(hh||'home'));
+    return;
+  }
+  if(EXIT_OK){ EXIT_OK=false; curDoor=null; }
+  if(SKIP_HASH===location.hash){ SKIP_HASH=null; return; }
   stopTimers(); closeSheet(); compassOn=false;
   if(!ADHAN_AUTO && !/^#?\/?settings/.test(location.hash||'')) adhanStopPreview();
   var h=(location.hash||'').replace(/^#\/?/,'');
@@ -2204,17 +2227,55 @@ function route(){
   return viewHome();
 }
 function dhikrTap(door,idx,c){
-  var v=dhikrState(door,idx)+1;
-  if(v>c) v=c;
+  var v=dhikrState(door,idx);
+  if(v>=c){ toast('خلصت الذكر ده ✓'); return; }
+  v=Math.min(c,v+1);
   setDhikr(door,idx,v);
-  haptic(v>=c?[16,40,16]:10);
+  haptic(12);
   var el=document.getElementById('dc-'+door+'-'+idx);
-  var card=document.querySelector('.dh[data-door="'+door+'"][data-idx="'+idx+'"]');
+  var arc=document.getElementById('dr-'+door+'-'+idx);
+  if(el) el.textContent=(v>=c?'✓':arNum(v));
+  if(arc) arc.style.strokeDashoffset=(119.4*(1-v/c)).toFixed(1);
   if(v>=c){
-    if(el) el.textContent='تم ✓';
-    if(card){ card.classList.add('done'); var b=card.querySelector('.do'); if(b) b.textContent='تم ✓'; }
-    toast('تمّ العدد ✓');
-  } else if(el){ el.textContent=arNum(v)+' من '+arNum(c); }
+    haptic([16,40,16]);
+    var card=document.querySelector('.dh[data-door="'+door+'"][data-idx="'+idx+'"]');
+    if(card) card.classList.add('done');
+    var btn=document.querySelector('.dhring[data-door="'+door+'"][data-idx="'+idx+'"]');
+    if(btn) btn.classList.add('on');
+    toast('تمّ ✓');
+    dhikrSetCheck(door);
+  }
+}
+/* خلص كل أذكار المجموعة؟ نبارك له باسم المجموعة */
+function dhikrSetCheck(door){
+  data('adhkar').then(function(A){
+    var d=null, i, j;
+    for(i=0;i<A.length;i++) if(A[i].id===door) d=A[i];
+    if(!d) return;
+    for(j=0;j<d.items.length;j++){ if(dhikrState(door,j)<d.items[j].c) return; }
+    curDoor=null;
+    showSetDone(d.title);
+  });
+}
+function showSetDone(title){
+  haptic([16,40,16,40,16]);
+  sheetEl.hidden=false;
+  sheetEl.innerHTML='<div class="sheet-in dhdone">'+
+    '<div class="dd-mark">✓</div>'+
+    '<div class="dd-t">أنهيت '+esc(title)+'</div>'+
+    '<div class="dd-s">جزاكم الله خيرًا</div>'+
+    '<button class="btn" data-act="closesheet" style="width:100%;margin-top:16px">تمام</button></div>';
+}
+/* خروج من مجموعة لسه ما خلصتش */
+function askExit(target){
+  sheetEl.hidden=false;
+  sheetEl.innerHTML='<div class="sheet-in">'+
+    '<div class="dd-t">متأكد إنك عايز تخرج؟</div>'+
+    '<div class="dd-s">لسه ما خلصتش أذكار المجموعة. اللي عدّيته محفوظ، وتقدر ترجع تكمّل من نفس المكان.</div>'+
+    '<div style="display:flex;gap:8px;margin-top:16px">'+
+      '<button class="btn" data-act="exitok" data-href="'+esc(target)+'" style="flex:1">خروج</button>'+
+      '<button class="btn ghost" data-act="closesheet" style="flex:1">أكمل</button>'+
+    '</div></div>';
 }
 document.addEventListener('click',function(e){
   var t=e.target.closest('[data-act]');
@@ -2236,6 +2297,7 @@ document.addEventListener('click',function(e){
       var qt=document.getElementById('qt'); if(qt) qt.style.fontSize=S.qsize+'px'; else toast('حجم الخط: '+arNum(S.qsize));
       if(location.hash.indexOf('settings')>-1) viewSettings(); return; }
     if(act==='dhikr'){ dhikrTap(+t.getAttribute('data-door'),+t.getAttribute('data-idx'),+t.getAttribute('data-c')); return; }
+    if(act==='exitok'){ EXIT_OK=true; closeSheet(); location.hash=(t.getAttribute('data-href')||'#/home'); return; }
     if(act==='tbpreset'){ return; }
     if(act==='tbreset'){ store.set('deenna.tb',{p:store.get('deenna.tb',{p:0}).p,n:0}); viewTasbih(); return; }
     if(act==='vplay'){
