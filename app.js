@@ -2346,7 +2346,19 @@ if('serviceWorker' in navigator){
     swReloaded=true;
     try{ location.reload(); }catch(e){}
   });
-  window.addEventListener('load',function(){ navigator.serviceWorker.register('sw.js').catch(function(){}); });
+  /* نطلب من الـ service worker يصلّح أي ملف ناقص في الكاش. ده اللي بيخلّي
+     التطبيق يرجع يشتغل أوفلاين حتى لو أول تحميل ما كملش. */
+  var swRepair=function(){
+    if(!navigator.onLine) return;
+    var ctrl=navigator.serviceWorker.controller;
+    if(ctrl){ try{ ctrl.postMessage({deenna:'repair'}); }catch(e){} }
+  };
+  window.addEventListener('load',function(){
+    navigator.serviceWorker.register('sw.js').then(function(reg){
+      if(navigator.onLine && reg.active){ try{ reg.active.postMessage({deenna:'repair'}); }catch(e){} }
+    }).catch(function(){});
+  });
+  window.addEventListener('online',swRepair);
 }
 route();
 })();

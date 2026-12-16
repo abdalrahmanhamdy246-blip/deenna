@@ -1,22 +1,96 @@
 /* ديننا — service worker */
-const V='deenna-v48';
+const V='deenna-v49';
 const SHELL=['./','index.html','app.css','app.js','fonts.js','manifest.webmanifest',
-  'learn.json','fasting.json','hadith.json','daily.json','sheikhs.json','course.json','silsila.json','stories.json','seerah.json','quiz.json','adhkar.json','qmeta.json','t1.json','places.json','prayer.js','deenna-push.js','seerah-series.js','learn-refs.js','audio/salli-ala-nabi.mp3','audio/salli-ala-nabi.ogg','audio/sounds.js','audio/ad/naqsh-1.js','audio/ad/naqsh-2.js','audio/ad/naqsh-3.js','audio/ad/naqsh-4.js','audio/ad/haram-1.js','audio/ad/haram-2.js','audio/ad/haram-3.js','audio/ad/haram-4.js','audio/ad/haram-5.js','audio/ad/haram-6.js','audio/ad/haram-7.js','audio/ad/madinah-1.js','audio/ad/madinah-2.js','audio/ad/madinah-3.js','audio/ad/qatami-1.js','audio/ad/qatami-2.js','audio/ad/qatami-3.js','audio/ad/qatami-4.js','audio/ad/refaat-1.js','audio/ad/refaat-2.js','audio/ad/refaat-3.js','audio/ad/refaat-4.js','audio/ad/refaat-5.js','audio/ad/jazi-1.js','audio/ad/jazi-2.js','audio/ad/jazi-3.js','audio/ad/jazi-4.js','audio/ad/jazi-5.js','audio/ad/jazi-6.js'];
+  'learn.json','fasting.json','hadith.json','daily.json','sheikhs.json','course.json','silsila.json','stories.json','seerah.json','quiz.json','adhkar.json','qmeta.json','t1.json','t2.json','q1.json','q2.json','q3.json','q4.json','q5.json','q6.json','q7.json','q8.json','places.json','prayer.js','deenna-push.js','seerah-series.js','learn-refs.js','audio/salli-ala-nabi.mp3','audio/salli-ala-nabi.ogg','audio/sounds.js','audio/ad/naqsh-1.js','audio/ad/naqsh-2.js','audio/ad/naqsh-3.js','audio/ad/naqsh-4.js','audio/ad/haram-1.js','audio/ad/haram-2.js','audio/ad/haram-3.js','audio/ad/haram-4.js','audio/ad/haram-5.js','audio/ad/haram-6.js','audio/ad/haram-7.js','audio/ad/madinah-1.js','audio/ad/madinah-2.js','audio/ad/madinah-3.js','audio/ad/qatami-1.js','audio/ad/qatami-2.js','audio/ad/qatami-3.js','audio/ad/qatami-4.js','audio/ad/refaat-1.js','audio/ad/refaat-2.js','audio/ad/refaat-3.js','audio/ad/refaat-4.js','audio/ad/refaat-5.js','audio/ad/jazi-1.js','audio/ad/jazi-2.js','audio/ad/jazi-3.js','audio/ad/jazi-4.js','audio/ad/jazi-5.js','audio/ad/jazi-6.js'];
+
+/* الملفات اللي من غيرها التطبيق مش بيفتح خالص — لو دي ناقصة يبقى الكاش مش جاهز */
+const CORE=['./','index.html','app.css','app.js','fonts.js','prayer.js'];
+
+/* نحمّل قايمة ملفات لكاش واحد. بنرجّع اللي فشل بدل ما نبلعه،
+   عشان نقدر نصلّح الناقص بعد كده بدل ما التطبيق يفضل مكسور أوفلاين. */
+async function putAll(c, list, reload){
+  const failed=[];
+  await Promise.all(list.map(async u=>{
+    try{
+      const r=await fetch(new Request(u, reload?{cache:'reload'}:{}));
+      if(r && r.ok) await c.put(u, r);
+      else failed.push(u);
+    }catch(err){ failed.push(u); }
+  }));
+  return failed;
+}
+
+async function missingIn(c, list){
+  const miss=[];
+  for(const u of list){
+    let hit=null;
+    try{ hit=await c.match(u,{ignoreSearch:true}); }catch(e){}
+    if(!hit) miss.push(u);
+  }
+  return miss;
+}
+
+/* التصليح: أي ملف ناقص في الكاش الحالي بنحاول نجيبه تاني.
+   بيشتغل بعد التحديث، وكل مرة التطبيق يتفتح وهو متصل بالنت. */
+async function repair(){
+  const c=await caches.open(V);
+  const miss=await missingIn(c, SHELL);
+  if(!miss.length) return {ok:true, fixed:0, left:0};
+  const failed=await putAll(c, miss, false);
+  const left=await missingIn(c, miss);
+  return {ok:left.length===0, fixed:miss.length-failed.length, left:left.length};
+}
+
+async function complete(){
+  const c=await caches.open(V);
+  const miss=await missingIn(c, CORE);
+  return miss.length===0;
+}
+
+/* نمسح النسخ القديمة بس لما النسخة الجديدة تبقى كاملة،
+   عشان ما نسيبهوش من غير أي كاش شغّال. */
+async function cleanup(){
+  if(!(await complete())) return;
+  const ks=await caches.keys();
+  await Promise.all(ks.filter(k=>k!==V && k.indexOf('deenna-audio')!==0).map(k=>caches.delete(k)));
+}
+
 self.addEventListener('install',e=>{
   self.skipWaiting();
   // cache:'reload' — نتخطى كاش المتصفح (GitHub Pages بيخزّن ١٠ دقايق) عشان النسخة الجديدة تتحمّل فعلاً
-  e.waitUntil(caches.open(V).then(c=>Promise.all(SHELL.map(u=>
-    fetch(new Request(u,{cache:'reload'})).then(r=>{ if(r.ok) return c.put(u,r); }).catch(()=>{})
-  ))));
+  e.waitUntil(caches.open(V).then(c=>putAll(c, SHELL, true)));
 });
+
 self.addEventListener('activate',e=>{
-  e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==V&&k.indexOf('deenna-audio')!==0).map(k=>caches.delete(k)))).then(()=>self.clients.claim()));
+  e.waitUntil((async()=>{
+    try{ await repair(); }catch(err){}
+    try{ await cleanup(); }catch(err){}
+    try{ await self.clients.claim(); }catch(err){}
+  })());
 });
+
+/* التطبيق بيطلب تصليح لما يفتح وهو متصل */
+self.addEventListener('message',e=>{
+  const d=e.data||{};
+  if(d.deenna==='repair'){
+    e.waitUntil((async()=>{
+      let r={ok:false};
+      try{ r=await repair(); }catch(err){}
+      try{ await cleanup(); }catch(err){}
+      try{
+        const list=await self.clients.matchAll({type:'window',includeUncontrolled:true});
+        list.forEach(cl=>{ try{ cl.postMessage({deenna:'repaired', ok:r.ok, left:r.left||0}); }catch(err){} });
+      }catch(err){}
+    })());
+  }
+});
+
 self.addEventListener('fetch',e=>{
   const req=e.request;
   if(req.method!=='GET') return;
   const url=new URL(req.url);
   if(url.origin!==location.origin) return;
+  const isNav=req.mode==='navigate';
   e.respondWith((async()=>{
     const c=await caches.open(V);
     const hit=await c.match(req,{ignoreSearch:true});
@@ -32,9 +106,17 @@ self.addEventListener('fetch',e=>{
       if(r.ok && r.type==='basic') c.put(req,r.clone());
       return r;
     }catch(err){
-      const fb=await c.match('index.html');
-      if(fb) return fb;
-      throw err;
+      /* مش في الكاش الحالي والنت واقع: نشوف أي كاش قديم قبل ما نستسلم */
+      try{ const old=await caches.match(req,{ignoreSearch:true}); if(old) return old; }catch(e2){}
+      if(isNav){
+        try{
+          const fb=(await c.match('index.html',{ignoreSearch:true}))||(await c.match('./',{ignoreSearch:true}));
+          if(fb) return fb;
+        }catch(e3){}
+      }
+      /* مهم: مانرجّعش HTML مكان ملف جافاسكريبت أو بيانات —
+         ده بيوقّع التطبيق كله بدل ما يعطّل جزء واحد */
+      return new Response('', {status:503, statusText:'offline'});
     }
   })());
 });
