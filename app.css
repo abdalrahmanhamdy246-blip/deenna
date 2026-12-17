@@ -760,3 +760,40 @@ html[data-theme='dark'] .nrow .nn{background:rgba(245,241,232,.07);color:var(--g
 .nrow .nm{display:block;font-size:var(--fs-11);color:var(--ink-3);line-height:1.7;margin-top:2px}
 .nm-big{font-family:var(--font-quran);font-size:38px;color:var(--gold-ink);text-align:center;line-height:1.8;margin:8px 0 4px}
 html[data-theme='dark'] .nm-big{color:var(--gold)}
+
+/* ===== نطق الكلمة في القرآن ===== */
+.qtext .w{cursor:pointer;border-radius:6px;padding:0 1px}
+.qtext .w:active{background:rgba(212,175,112,.26)}
+.qtext .w.on{background:rgba(212,175,112,.45)}
+html[data-theme='dark'] .qtext .w.on{background:rgba(212,175,112,.32)}
+
+/* ===== محاسبة النفس ===== */
+.muhsep{font-size:11px;font-weight:600;color:var(--ink-3);margin:12px 0 0}
+.muhrow{display:flex;gap:6px;margin:6px 0 2px}
+.muhrow.two{display:grid;grid-template-columns:1fr 1fr}
+.muhbtn{flex:1;min-width:0;display:inline-flex;align-items:center;justify-content:center;gap:5px;padding:11px 6px;
+  border-radius:13px;border:1px solid var(--line-2);background:var(--surface);color:var(--ink);
+  font-family:inherit;font-size:12.5px;font-weight:600;line-height:1.2;cursor:pointer;transition:background .15s,color .15s}
+.muhbtn .muhchk{font-size:11px;opacity:0;width:0;overflow:hidden}
+.muhbtn.on{background:var(--emerald-ink);border-color:var(--emerald-ink);color:#fff}
+.muhbtn.on .muhchk{opacity:1;width:auto}
+.muhbtn:active{transform:scale(.97)}
+.muhbar{height:7px;border-radius:999px;background:rgba(16,28,43,.09);overflow:hidden;margin:14px 0 8px}
+.muhbar>span{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,var(--gold),var(--emerald-ink));transition:width .25s}
+.muhgrid{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;margin:4px 0 8px}
+.muhcell{aspect-ratio:1/1;border-radius:9px;border:1px solid var(--line);background:var(--surface-2);
+  color:var(--ink-2);font-family:inherit;font-size:11px;display:grid;place-items:center;padding:0;cursor:pointer}
+.muhcell.lv1{background:rgba(23,86,74,.14)}
+.muhcell.lv2{background:rgba(23,86,74,.30)}
+.muhcell.lv3{background:rgba(23,86,74,.55);color:#fff}
+.muhcell.lv4{background:var(--emerald-ink);color:#fff}
+.muhcell.today{outline:2px solid var(--gold);outline-offset:1px}
+.muhstat{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid var(--line);font-size:13px}
+.muhstat:last-child{border-bottom:0}
+.muhstat b{color:var(--emerald-ink);font-weight:700}
+html[data-theme='dark'] .muhcell.lv1{background:rgba(212,175,112,.16)}
+html[data-theme='dark'] .muhcell.lv2{background:rgba(212,175,112,.32)}
+html[data-theme='dark'] .muhcell.lv3{background:rgba(212,175,112,.55);color:#101C2B}
+html[data-theme='dark'] .muhcell.lv4{background:var(--gold);color:#101C2B}
+html[data-theme='dark'] .muhstat b{color:var(--gold)}
+html[data-theme='dark'] .muhbtn.on{background:var(--gold);border-color:var(--gold);color:#101C2B}
