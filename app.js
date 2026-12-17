@@ -286,9 +286,18 @@ function adhanDue(force){
   }).catch(function(){ ADHAN_CHECKING=false; });
 }
 window.DeennaAdhan=function(){ adhanDue(true); };
+function unlockAdhanOnFirstGesture(){
+  document.removeEventListener('pointerdown', unlockAdhanOnFirstGesture);
+  document.removeEventListener('keydown', unlockAdhanOnFirstGesture);
+  document.removeEventListener('click', unlockAdhanOnFirstGesture);
+  adhanUnlock();
+}
 function bindAdhan(){
   adhanDue();
   setInterval(adhanDue, 30000);
+  document.addEventListener('pointerdown', unlockAdhanOnFirstGesture, {once:true, passive:true});
+  document.addEventListener('keydown', unlockAdhanOnFirstGesture, {once:true});
+  document.addEventListener('click', unlockAdhanOnFirstGesture, {once:true});
   document.addEventListener('visibilitychange', function(){
     if(document.visibilityState==='visible'){ adhanDue(); return; }
     if(!ADHAN_AUTO) adhanStopPreview();
