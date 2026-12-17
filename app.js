@@ -297,18 +297,67 @@ function bindAdhan(){
 
 /* ============================ بيانات ============================ */
 var DCACHE = {};
-function data(name){
-  if(DCACHE[name]) return Promise.resolve(DCACHE[name]);
-  return fetch(name+'.json').then(function(r){
+/* fetch بوقت محدود: أي طلب ما يردّش في الوقت ده بنعتبره فشل،
+   عشان مفيش شاشة تفضل بتلف للأبد على نت ضعيف */
+function fetchTO(url, ms, opts){
+  ms=ms||9000;
+  return new Promise(function(res,rej){
+    var done=false;
+    var t=setTimeout(function(){ if(!done){ done=true; rej(new Error('timeout')); } }, ms);
+    fetch(url, opts||{}).then(function(r){
+      if(done) return; done=true; clearTimeout(t); res(r);
+    }, function(e){ if(done) return; done=true; clearTimeout(t); rej(e); });
+  });
+}
+function fetchJson(name, ms){
+  return fetchTO(name+'.json', ms||9000).then(function(r){
     if(!r.ok) throw new Error('http '+r.status);
     return r.json();
-  }).then(function(j){ DCACHE[name]=j; return j; });
+  });
 }
+/* آخر نسخة شغالة من كل ملف بيانات بتتخزن على الجهاز،
+   فأي شاشة تفتح فورًا بالمحتوى المحفوظ بدل ما تستنى النت */
+var PERSIST_SKIP=/^q[1-8]$/;
+function dataCached(name){
+  if(PERSIST_SKIP.test(name)) return null;
+  try{ var raw=localStorage.getItem('deenna.d.'+name); return raw?JSON.parse(raw):null; }catch(e){ return null; }
+}
+function dataStore(name,j){
+  if(PERSIST_SKIP.test(name)) return;
+  try{ var str=JSON.stringify(j); if(str.length>180000) return; localStorage.setItem('deenna.d.'+name,str); }catch(e){}
+}
+function data(name){
+  if(DCACHE[name]) return Promise.resolve(DCACHE[name]);
+  var cached=dataCached(name);
+  if(cached){
+    DCACHE[name]=cached;
+    fetchJson(name).then(function(j){ dataStore(name,j); DCACHE[name]=j; }).catch(function(){});
+    return Promise.resolve(cached);
+  }
+  return fetchJson(name).then(function(j){ dataStore(name,j); DCACHE[name]=j; return j; });
+}
+var LOADER_T=null;
 function loader(txt){
   appEl.innerHTML='<div class="loader"><div class="spin"></div><div>'+esc(txt||'جاري التحميل…')+'</div></div>';
+  /* لو الشاشة فضلت على التحميل أكتر من ١٢ ثانية، منسيبها إطلاقًا:
+     بنحوّلها لرسالة واضحة وزرار «حاول تاني» */
+  clearTimeout(LOADER_T);
+  LOADER_T=setTimeout(function(){
+    if(appEl.querySelector('.loader')) fail('الشاشة دي خدت وقت أكتر من اللازم.');
+  }, 12000);
 }
-function fail(){
-  appEl.innerHTML='<div class="empty">مش قادر أحمّل البيانات دلوقتي.<br><span class="tiny">اتأكد من الاتصال بالإنترنت، وبعد أول فتح هيشتغل أوفلاين.</span></div>';
+window.addEventListener('error',function(e){
+  try{ if(appEl.querySelector('.loader')) fail('حصل خطأ في تحميل الشاشة.'); }catch(e2){}
+});
+window.addEventListener('unhandledrejection',function(){
+  try{ if(appEl.querySelector('.loader')) fail('حصل خطأ في تحميل الشاشة.'); }catch(e2){}
+});
+function fail(msg){
+  clearTimeout(LOADER_T);
+  if(typeof msg!=='string') msg='';   /* .catch(fail) بيمرّر Error — منعرضهوش للمستخدم */
+  appEl.innerHTML='<div class="empty">'+(msg?esc(msg)+'<br>':'')+
+    'مش قادر أحمّل البيانات دلوقتي.<br><span class="tiny">اتأكد من الاتصال بالإنترنت وبعدين جرّب تاني.</span>'+
+    '<br><button class="btn" data-act="retry" style="margin-top:16px">حاول تاني</button></div>';
 }
 
 /* ============================ طبقة بيانات القرآن ============================ */
@@ -322,7 +371,7 @@ function tafsirFor(sid,idx){
   return qmeta().then(function(m){
     var g=globalAyah(m,sid,idx), tp=(sid<=77)?1:2;
     function fromApi(){
-      return fetch('https://api.alquran.cloud/v1/ayah/'+g+'/ar.muyassar').then(function(r){ return r.json(); })
+      return fetchTO('https://api.alquran.cloud/v1/ayah/'+g+'/ar.muyassar', 8000).then(function(r){ return r.json(); })
         .then(function(j){ return (j && j.data && j.data.text) || ''; });
     }
     return data('t'+tp).then(function(o){ return o[String(g)] || fromApi(); }).catch(fromApi);
@@ -833,7 +882,7 @@ function fmtSize(b){
   return arNum(b)+' بايت';
 }
 function dlHeadSize(rid,sid){
-  return fetch(qaUrl(reciterById(rid),sid),{method:'HEAD',cache:'no-store'}).then(function(r){
+  return fetchTO(qaUrl(reciterById(rid),sid), 8000, {method:'HEAD',cache:'no-store'}).then(function(r){
     return r.ok?(+r.headers.get('content-length')||0):0;
   }).catch(function(){ return 0; });
 }
@@ -918,7 +967,7 @@ function dlGo(sid,bytes){
 }
 function dlFetch(rid,sid){
   var key=rid+':'+sid, url=qaUrl(reciterById(rid),sid);
-  fetch(url,{cache:'no-store'}).then(function(res){
+  fetchTO(url, 45000, {cache:'no-store'}).then(function(res){
     if(!res.ok) throw new Error('http '+res.status);
     var total=+res.headers.get('content-length')||0;
     if(!res.body||!res.body.getReader) return res.blob().then(function(b){ return {blob:b}; });
@@ -962,7 +1011,7 @@ var ART=null;
 function qaArtwork(){
   if(ART) return ART;
   ART=[];
-  fetch('manifest.webmanifest').then(function(r){ return r.json(); }).then(function(m){
+  fetchTO('manifest.webmanifest', 8000).then(function(r){ return r.json(); }).then(function(m){
     var icons=(m&&m.icons)||[], out=[];
     for(var i=0;i<icons.length;i++){
       if(icons[i]&&icons[i].src&&/png/i.test(icons[i].type||'')) out.push({src:icons[i].src,sizes:icons[i].sizes||'',type:'image/png'});
@@ -1815,7 +1864,11 @@ function useMyLocation(){
     });
   },function(){ toast('مش قادر أجيب موقعك — اختار المدينة يدوي'); },{timeout:8000});
 }
-function fastingData(){ return FD? Promise.resolve(FD) : data('fasting').then(function(j){ FD=j; return j; }); }
+/* متغيّرات شاشة الصيام — كانت ناقصة، فكانت الشاشة بتموت قبل ما ترسم */
+var fastAnchor=new Date();
+var WD_AR=['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'];
+var WD_SHORT=['ح','ن','ث','ر','خ','ج','س'];
+function fastingData(){ return data('fasting'); }
 function hnum(date){
   try{
     var d=new Date(date.getFullYear(),date.getMonth(),date.getDate(),12,0,0);
@@ -2444,6 +2497,7 @@ document.addEventListener('click',function(e){
     if(act==='qsize'){ S.qsize=Math.min(34,Math.max(19,S.qsize+(+t.getAttribute('data-d'))*2)); saveS();
       var qt=document.getElementById('qt'); if(qt) qt.style.fontSize=S.qsize+'px'; else toast('حجم الخط: '+arNum(S.qsize));
       if(location.hash.indexOf('settings')>-1) viewSettings(); return; }
+    if(act==='retry'){ route(); return; }
     if(act==='name'){ openName(t.getAttribute('data-i')); return; }
     if(act==='dhikr'){ dhikrTap(+t.getAttribute('data-door'),+t.getAttribute('data-idx'),+t.getAttribute('data-c')); return; }
     if(act==='exitok'){ EXIT_OK=true; closeSheet(); location.hash=(t.getAttribute('data-href')||'#/home'); return; }
