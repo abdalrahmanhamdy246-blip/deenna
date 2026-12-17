@@ -1700,7 +1700,7 @@ function viewStory(id){
     loadRanges(st.r).then(function(map){
       var h=topbar(st.title,st.sub,{back:true});
       h+=verseBlock(st.r,map);
-      h+='<div class="note">اضغط على أي آية تشوف تفسيرها من «الميسر».</div>';
+      h+='<div class="note">اضغط على أي كلمة تسمع نطقها، ورقم الآية يفتح التفسير من «الميسر».</div>';
       appEl.innerHTML=h;
     });
   }).catch(fail);
@@ -1716,7 +1716,7 @@ function viewSeerah(id){
       if(it.date) h+='<div class="card"><div class="card-h"><span class="dot"></span>التاريخ</div><div>'+esc(it.date)+
         (it.dsrc?' <span class="tiny muted">(<a href="'+esc(it.dsrc)+'" target="_blank" rel="noopener" style="text-decoration:underline">دار الإفتاء</a>)</span>':'')+'</div></div>';
       h+=verseBlock(it.r,map);
-      h+='<div class="note">الآيات هي أصل المحطة، وتفسير «الميسر» بيوضّح سياقها. اضغط على أي آية للتفسير.</div>';
+      h+='<div class="note">الآيات هي أصل المحطة، وتفسير «الميسر» بيوضّح سياقها. اضغط على أي كلمة تسمع نطقها، ورقم الآية يفتح التفسير.</div>';
       appEl.innerHTML=h;
     });
   }).catch(fail);
