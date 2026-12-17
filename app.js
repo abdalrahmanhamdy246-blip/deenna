@@ -2435,7 +2435,7 @@ function muhToggle(d,k){
 }
 function muhBtn(d,k,lbl,on){
   return '<button class="muhbtn'+(on?' on':'')+'" data-act="muh" data-d="'+d+'" data-k="'+k+'" aria-pressed="'+(on?'true':'false')+'">'+
-    '<span class="muhchk">✓</span><span class="muhlbl">'+esc(lbl)+'</span></button>';
+    '<span class="muhchk">'+(on?'✓':'')+'</span><span class="muhlbl">'+esc(lbl)+'</span></button>';
 }
 function muhPrayerRow(d){
   var rec=(trackAll()[d])||{}, h='<div class="muhrow">', i;
