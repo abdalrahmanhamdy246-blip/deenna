@@ -483,8 +483,8 @@ function viewHome(){
     '<span><span class="qt">آية اليوم وحديث اليوم</span><span class="qs">تتغيّر كل يوم</span></span><span class="chev">‹</span></a>');
   q.push('<a class="qrow" href="#/adhkar/27"><span class="ic">'+IC.adhkar+'</span>'+
     '<span><span class="qt">أذكار الصباح والمساء</span><span class="qs">ورد اليوم من حصن المسلم</span></span><span class="chev">‹</span></a>');
-  q.push('<a class="qrow" href="#/track"><span class="ic">'+IC.prayer+'</span>'+
-    '<span><span class="qt">تتبع الصلاة</span><span class="qs">سجلّك وأيامك المتتابعة</span></span><span class="chev">‹</span></a>');
+  q.push('<a class="qrow" href="#/muhasaba"><span class="ic">'+IC.prayer+'</span>'+
+    '<span><span class="qt">محاسبة النفس</span><span class="qs">صلواتك وصيامك وورد أذكارك</span></span><span class="chev">‹</span></a>');
   q.push('<a class="qrow" href="#/quiz/daily"><span class="ic">'+IC.quiz+'</span>'+
     '<span><span class="qt">تحدي اليوم</span><span class="qs">٧ أسئلة من أقسام التطبيق</span></span><span class="chev">‹</span></a>');
   var tiles=[
@@ -557,6 +557,7 @@ function viewMore(){
     ['#/learn','learn','تعلّم','الفقه والدروس'],
     ['#/stories','stories','القصص والسيرة','قصص القرآن ومحطات السيرة'],
     ['#/fasting','prayer','الصيام','أيام الصيام وفضلها ومواعيدها'],
+    ['#/muhasaba','prayer','محاسبة النفس','صلواتك وصيامك وورد أذكارك'],
     ['#/sheikhs','stories','الدعاة والمشايخ','مواقعهم وقنواتهم الرسمية'],
     ['#/ask','learn','اسأل','بنوصلك لمصدر مفتوح'],
     ['#/course','learn','تعلم علوم شرعية','مسار: طهارة ← صلاة ← فقه'],
@@ -1115,7 +1116,7 @@ function viewSurah(n){
     h+='<div class="readerbar"><div class="b">'+
        '<button data-act="qsize" data-d="1" aria-label="تكبير">أ+</button>'+
        '<button data-act="qsize" data-d="-1" aria-label="تصغير">أ−</button></div>'+
-       '<div class="tiny muted">اضغط على أي آية للتفسير</div></div>';
+       '<div class="tiny muted">كلمة = نطقها · رقم الآية = التفسير</div></div>';
     h+=listenCard(n);
     if(n!==1 && n!==9) h+='<div class="bism">بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ</div>';
     h+='<div class="qtext" id="qt" style="font-size:'+S.qsize+'px">'+ayahSpans(ay,n,1,m.count)+'</div>';
@@ -1130,10 +1131,55 @@ function viewSurah(n){
 function ayahSpans(ay,sid,from,to){
   var h='';
   for(var i=from-1;i<to;i++){
-    h+='<span class="ayah" data-sid="'+sid+'" data-i="'+(i+1)+'">'+esc(ay[i])+
-       ' <span class="an">'+arNum(i+1)+'</span></span> ';
+    h+='<span class="ayah" data-sid="'+sid+'" data-i="'+(i+1)+'">'+wordSpans(ay[i],sid,i+1)+
+       ' <span class="an" data-sid="'+sid+'" data-i="'+(i+1)+'">'+arNum(i+1)+'</span></span> ';
   }
   return h;
+}
+/* كل كلمة في الآية لوحدها عشان تقدر تسمع نطقها. علامات الوقف اللي واقفة لوحدها
+   بتفضل نص عادي مش قابلة للضغط، لأنها مش كلمة. */
+function isMarkTok(t){ return !/[\u0621-\u064A\u0671-\u06D3]/.test(t); }
+function wordSpans(txt,sid,idx){
+  var t=String(txt==null?'':txt).split(/\s+/), out='', i, w;
+  for(i=0;i<t.length;i++){
+    w=t[i]; if(!w) continue;
+    if(isMarkTok(w)){ out+=esc(w)+' '; continue; }
+    out+='<span class="w" data-sid="'+sid+'" data-i="'+idx+'" data-w="'+(i+1)+'">'+esc(w)+'</span> ';
+  }
+  return out;
+}
+/* ============================ نطق الكلمة ============================ */
+/* ملفات نطق الكلمة الواحدة من Quran.com (audio.qurancdn.com/wbw): تسجيل بشري
+   لكل كلمة لوحدها، مش تقطيع لصوت الآية. اسم الملف = السورة_الآية_ترتيب الكلمة،
+   والترتيب ده متطابق مع ترتيب كلمات النص عندنا في ٦٢٣٠ آية من ٦٢٣٦. الست
+   الباقية الترتيب فيها مختلف، فبنفتح التفسير بدل ما نشغّل كلمة غلط. */
+var WA_EL=null, WA_TMO=null;
+var WA_SKIP={'2:181':1,'5:52':1,'8:6':1,'13:37':1,'18:1':1};
+var WA_SHIFT={'36:52':{from:9,d:-1}};
+function p3(n){ n=String(n); while(n.length<3) n='0'+n; return n; }
+function waNum(sid,idx,w){
+  var sh=WA_SHIFT[sid+':'+idx];
+  if(sh && w>=sh.from) w+=sh.d;
+  return w;
+}
+function waClear(){
+  var p=document.querySelector('.qtext .w.on'); if(p) p.classList.remove('on');
+  clearTimeout(WA_TMO);
+}
+function waPlay(sid,idx,w,el){
+  if(WA_SKIP[sid+':'+idx]){ openAyah(sid,idx); return; }
+  if(navigator.onLine===false){ toast('نطق الكلمة محتاج إنترنت'); return; }
+  if(typeof QA!=='undefined' && QA.sid && QA.state!=='idle' && QA.state!=='error') qaStop();
+  if(!WA_EL){ WA_EL=new Audio(); WA_EL.preload='auto'; }
+  try{ WA_EL.pause(); }catch(e){}
+  waClear();
+  WA_EL.src='https://audio.qurancdn.com/wbw/'+p3(sid)+'_'+p3(idx)+'_'+p3(waNum(sid,idx,w))+'.mp3';
+  var pr=null;
+  try{ pr=WA_EL.play(); }catch(e){ toast('مش قادر أشغّل النطق'); return; }
+  if(pr && pr.catch) pr.catch(function(){ toast('مش قادر أشغّل النطق — جرّب تاني'); });
+  haptic(8);
+  if(el) el.classList.add('on');
+  WA_TMO=setTimeout(waClear,2600);
 }
 function globalAyah(Q,sid,idx){
   var g=0;
@@ -1163,7 +1209,7 @@ function openAyah(sid,idx){
     });
   });
 }
-function closeSheet(){ sheetEl.hidden=true; sheetEl.innerHTML=''; }
+function closeSheet(){ sheetEl.hidden=true; sheetEl.innerHTML=''; MUH_DAY=null; }
 
 /* ============================ الأذكار ============================ */
 function viewAdhkar(){
@@ -1449,9 +1495,9 @@ function drawPrayer(){
        '<div class="ka">الكعبة</div><div class="lbl" id="qlbl">'+esc(PT.cardinal(b))+' — من الشمال، في اتجاه عقارب الساعة</div></div>'+
        '<button class="btn ghost wide" data-act="compass">تشغيل البوصلة</button>'+
        '<div class="note">الزاوية محسوبة من إحداثيات مكانك إلى الكعبة. لو شغّلت البوصلة، السهم بيلف مع حركة الموبايل.</div></div>';
-    h+='<div class="card"><div class="card-h"><span class="dot"></span>تتبع الصلاة</div>'+
-       '<div class="note">علّم كل صلاة صلّيتها، وشوف سجلّك وآخر الأيام.</div>'+
-       '<a class="btn ghost wide" href="#/track">افتح تتبع الصلاة</a></div>';
+    h+='<div class="card"><div class="card-h"><span class="dot"></span>محاسبة النفس</div>'+
+       '<div class="note">علّم صلواتك وصيامك وورد أذكارك بضغطة، وشوف سجلّ آخر ٣٠ يوم.</div>'+
+       '<a class="btn ghost wide" href="#/muhasaba">افتح محاسبة النفس</a></div>';
     h+='<div class="card"><div class="card-h"><span class="dot"></span>طريقة الحساب</div><select id="methodSel" style="width:100%;padding:11px;border-radius:12px;border:1px solid var(--line);background:var(--paper);color:var(--ink);font-family:inherit;font-size:15px">';
     var mk=Object.keys(PT.METHODS);
     for(i=0;i<mk.length;i++) h+='<option value="'+mk[i]+'"'+(mk[i]===methodKey()?' selected':'')+'>'+esc(PT.METHODS[mk[i]].name)+'</option>';
@@ -1789,6 +1835,9 @@ function viewSources(){
   h+='<div class="card"><div class="card-h"><span class="dot"></span>التلاوات الصوتية</div>'+
      '<div class="small">تلاوات مرتلة كاملة لكل سورة (mp3) من <b>mp3quran.net</b> و<b>way2quran.com</b>، بتتشغّل من الإنترنت مباشرة — مش محفوظة على الجهاز.</div>'+
      '<div class="src"><a href="https://mp3quran.net" target="_blank" rel="noopener">mp3quran.net</a> · <a href="https://way2quran.com" target="_blank" rel="noopener">way2quran.com</a></div></div>';
+  h+='<div class="card"><div class="card-h"><span class="dot"></span>نطق الكلمة في القرآن</div>'+
+     '<div class="small">في شاشة السورة، الضغط على أي كلمة بيشغّل تسجيل نطق الكلمة نفسها من <b>Quran.com</b> — تسجيل بشري لكل كلمة على حدة، مش تقطيع لصوت الآية ولا صوت مُصنَّع. الملفات بتتشغّل من الإنترنت مباشرة، مش محفوظة على الجهاز.</div>'+
+     '<div class="src"><a href="https://quran.com" target="_blank" rel="noopener">quran.com</a> · <a href="https://api-docs.quran.foundation" target="_blank" rel="noopener">Quran Foundation API</a></div></div>';
   h+='<div class="card"><div class="card-h"><span class="dot"></span>الأذكار</div>'+
      '<div class="small">من كتاب <b>«حصن المسلم من أذكار الكتاب والسنة»</b> — د. سعيد بن علي بن وهف القحطاني، عن طريق الموقع الرسمي للكتاب.</div>'+
      '<div class="src"><a href="https://www.hisnmuslim.com" target="_blank" rel="noopener">hisnmuslim.com</a><br>عدد التكرار المذكور هو ما ورد في الكتاب نفسه. الكتاب المطبوع بيذكر تخريج كل ذكر؛ وده مش متاح في نسخة الموقع، فبنعرض اسم الكتاب والذكر بدل ما نكتب تخريج مش متأكدين منه.</div></div>';
@@ -2337,56 +2386,128 @@ function trackStreak(T){
   return n;
 }
 function DOW(i){ return ['الأحد','الاتنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'][i]||''; }
-function trackToggle(k){
-  var T=trackAll(), tk=trackDay(new Date()), rec=T[tk]||{};
-  if(rec[k]) delete rec[k]; else rec[k]=1;
-  T[tk]=rec; trackSave(T);
-  haptic(rec[k]?14:8);
-  viewTrack();
-  if(trackDone(rec)===5) toast('تمّت الخمسة النهاردة ✓');
+/* ============================ محاسبة النفس ============================ */
+/* سجلّ يومي بضغطة واحدة: الخمس صلوات + الصيام + ورد الأذكار (صباح ومساء).
+   كله محفوظ على الجهاز: الصلوات في deenna.track (نفس المحفوظ القديم، فمفيش
+   حاجة بتضيع)، والصيام والأذكار في deenna.muh. */
+var MUH_MAX=8, MUH_DAY=null;
+function muhAll(){
+  var v=store.get('deenna.muh',{});
+  if(!v||typeof v!=='object') v={};
+  if(!v.fast||typeof v.fast!=='object') v.fast={};
+  if(!v.dhikr||typeof v.dhikr!=='object') v.dhikr={};
+  return v;
 }
-function viewTrack(){
+function muhSave(o){ store.set('deenna.muh',o); }
+function muhFast(d){ return !!muhAll().fast[d]; }
+function muhDk(d,k){ return !!(muhAll().dhikr[d]||{})[k]; }
+function muhScore(d){
+  var n=trackDone((trackAll()[d])||{});
+  if(muhFast(d)) n++;
+  if(muhDk(d,'am')) n++;
+  if(muhDk(d,'pm')) n++;
+  return n;
+}
+function muhPrune(){
+  var T=trackAll(), ks=Object.keys(T), i;
+  if(ks.length>500){ ks.sort(); for(i=0;i<ks.length-400;i++) delete T[ks[i]]; trackSave(T); }
+  var M=muhAll(), fk=Object.keys(M.fast), dk=Object.keys(M.dhikr);
+  if(fk.length>500){ fk.sort(); for(i=0;i<fk.length-400;i++) delete M.fast[fk[i]]; }
+  if(dk.length>500){ dk.sort(); for(i=0;i<dk.length-400;i++) delete M.dhikr[dk[i]]; }
+  muhSave(M);
+}
+function muhToggle(d,k){
+  if(!d) d=trackDay(new Date());
+  if(k==='fajr'||k==='dhuhr'||k==='asr'||k==='maghrib'||k==='isha'){
+    var T=trackAll(), rec=T[d]||{};
+    if(rec[k]) delete rec[k]; else rec[k]=1;
+    T[d]=rec; trackSave(T);
+  }else{
+    var M=muhAll();
+    if(k==='fast'){ if(M.fast[d]) delete M.fast[d]; else M.fast[d]=1; }
+    else{ var r=M.dhikr[d]||{}; if(r[k]) delete r[k]; else r[k]=1; M.dhikr[d]=r; }
+    muhSave(M);
+  }
+  haptic(12);
+  muhPrune();
+  if(MUH_DAY) muhDaySheet(MUH_DAY); else viewMuhasaba();
+  if(muhScore(d)>=MUH_MAX) toast('يوم كامل ✓ ربنا يتقبل');
+}
+function muhBtn(d,k,lbl,on){
+  return '<button class="muhbtn'+(on?' on':'')+'" data-act="muh" data-d="'+d+'" data-k="'+k+'" aria-pressed="'+(on?'true':'false')+'">'+
+    '<span class="muhchk">✓</span><span class="muhlbl">'+esc(lbl)+'</span></button>';
+}
+function muhPrayerRow(d){
+  var rec=(trackAll()[d])||{}, h='<div class="muhrow">', i;
+  for(i=0;i<TRACK_KEYS.length;i++) h+=muhBtn(d,TRACK_KEYS[i][0],TRACK_KEYS[i][1],!!rec[TRACK_KEYS[i][0]]);
+  return h+'</div>';
+}
+function muhWirdRow(d){
+  return '<div class="muhrow two">'+muhBtn(d,'am','ورد الصباح',muhDk(d,'am'))+muhBtn(d,'pm','ورد المساء',muhDk(d,'pm'))+'</div>';
+}
+function muhFastHint(){
+  var w=new Date().getDay();
+  if(w===1) return 'النهاردة الاتنين — يوم صيام سنة.';
+  if(w===4) return 'النهاردة الخميس — يوم صيام سنة.';
+  return '';
+}
+function muhBar(n){
+  var p=Math.max(0,Math.min(100,Math.round(n/MUH_MAX*100)));
+  return '<div class="muhbar"><span style="width:'+p+'%"></span></div>';
+}
+function viewMuhasaba(){
   navBar('prayer');
-  var T=trackAll(), now=new Date(), tk=trackDay(now), rec=T[tk]||{}, i, j;
-  var h=topbar('تتبع الصلاة','سجلّك الشخصي',{back:true});
-  h+='<div class="card"><div class="at" style="font-size:19px;line-height:1.9">العهدُ الذي بينَنا وبينَهم الصلاةُ، فمَن تركَها فقد كفر</div>'+
-     '<div class="note">صحيح — أخرجه أحمد (٢٢٩٨٧)، والترمذي (٢٦٢١)، والنسائي (٤٦٣)، وابن ماجه (١٠٧٩) · '+
-     '<a href="https://dorar.net/hadith/sharh/66006" target="_blank" rel="noopener">الدرر السنية</a></div>'+
-     '<div class="note" style="opacity:.85">ده سجل شخصي تتشجّع بيه، مش حكم على حد. لو فاتك يوم، كمّل من غير ما توقف.</div></div>';
-  var done=trackDone(rec), st=trackStreak(T);
-  h+='<div class="card"><div class="card-h"><span class="dot"></span>النهاردة</div>'+
-     '<div style="display:flex;gap:8px;justify-content:space-between;margin:6px 0 10px">';
-  for(i=0;i<TRACK_KEYS.length;i++){
-    var on=!!rec[TRACK_KEYS[i][0]];
-    h+='<button class="btn '+(on?'':'ghost')+'" data-act="trk" data-k="'+TRACK_KEYS[i][0]+'" style="flex:1;padding:10px 4px;font-size:13px">'+
-       (on?'✓ ':'')+TRACK_KEYS[i][1]+'</button>';
+  var now=new Date(), tk=trackDay(now), i, d, k, n, lv, cells='', T=trackAll(), M=muhAll();
+  var h=topbar('محاسبة النفس','صلواتك وصيامك وورد أذكارك',{back:true});
+  h+='<div class="card"><div class="at" style="font-size:17px;line-height:2">﴿يَٰٓأَيُّهَا ٱلَّذِينَ ءَامَنُوا۟ ٱتَّقُوا۟ ٱللَّهَ وَلْتَنظُرْ نَفْسٌۭ مَّا قَدَّمَتْ لِغَدٍۢ ۖ وَٱتَّقُوا۟ ٱللَّهَ ۚ إِنَّ ٱللَّهَ خَبِيرٌۢ بِمَا تَعْمَلُونَ﴾</div>'+
+     '<div class="note">سورة الحشر — الآية ١٨ · <a href="#/quran/59">اقرأ السورة</a></div>'+
+     '<div class="note" style="opacity:.85">ده سجلّ بينك وبين نفسك، مش حكم على حد. لو فاتك يوم، كمّل من غير ما توقف.</div></div>';
+  var done=muhScore(tk);
+  h+='<div class="card"><div class="card-h"><span class="dot"></span>النهاردة — '+DOW(now.getDay())+' '+arNum(now.getDate())+'/'+arNum(now.getMonth()+1)+'</div>';
+  h+='<div class="muhsep">الصلوات الخمس</div>'+muhPrayerRow(tk);
+  h+='<div class="muhsep">الصيام</div><div class="muhrow">'+muhBtn(tk,'fast','صمت النهاردة',muhFast(tk))+'</div>';
+  if(muhFastHint()) h+='<div class="tiny" style="margin-top:5px">'+muhFastHint()+'</div>';
+  h+='<div class="muhsep">ورد الأذكار</div>'+muhWirdRow(tk);
+  h+=muhBar(done);
+  h+='<div class="note">'+arNum(done)+' من '+arNum(MUH_MAX)+' النهاردة'+(done>=MUH_MAX?' — يوم كامل ✓':'')+
+     ' · <a href="#/adhkar/27">افتح أذكار الصباح والمساء</a></div></div>';
+  var p30=0,f30=0,d30=0,full=0;
+  for(i=29;i>=0;i--){
+    d=new Date(now.getTime()); d.setDate(d.getDate()-i);
+    k=trackDay(d); n=muhScore(k);
+    p30+=trackDone(T[k]||{});
+    if(M.fast[k]) f30++;
+    if(M.dhikr[k] && (M.dhikr[k].am||M.dhikr[k].pm)) d30++;
+    if(n>=MUH_MAX) full++;
+    lv = n===0?0:(n<=2?1:(n<=4?2:(n<MUH_MAX?3:4)));
+    cells+='<button class="muhcell lv'+lv+(k===tk?' today':'')+'" data-act="muhday" data-d="'+k+'" aria-label="'+k+' — '+n+' من 8">'+arNum(d.getDate())+'</button>';
   }
-  var DONE_W=['','صلاة واحدة','صلاتين','ثلاث صلوات','أربع صلوات','الخمس صلوات'];
-  var msg = done===0 ? 'ابدأ من الفجر — علّم كل صلاة صلّيتها'
-    : (done===5 ? 'علّمت الخمس صلوات — ربنا يتقبل ✓' : 'علّمت '+DONE_W[done]+' من الخمس');
-  h+='</div><div class="note">'+msg+'</div></div>';
-  var ST_W=['','يوم واحد','يومين','ثلاثة أيام','أربعة أيام','خمسة أيام','ستة أيام','سبعة أيام','ثمانية أيام','تسعة أيام','عشرة أيام'];
-  var stTxt = st===0 ? 'لسه ما بدأتش — علّم أول صلاة النهاردة'
-    : (st<=10 ? ST_W[st]+' متتابعة' : 'ماشي على الصلاة من '+arNum(st)+' يوم');
-  if(st===1) stTxt='يوم واحد متتابع';
+  h+='<div class="card"><div class="card-h"><span class="dot"></span>آخر ٣٠ يوم</div><div class="muhgrid">'+cells+'</div>'+
+     '<div class="note">كل مربع يوم، وكل ما يغمق يبقى اليوم أكمل. اضغط على أي يوم تشوفه أو تعلّم فيه.</div></div>';
+  h+='<div class="card"><div class="card-h"><span class="dot"></span>حساب آخر ٣٠ يوم</div>'+
+     '<div class="muhstat"><span>الصلوات</span><b>'+arNum(p30)+' من '+arNum(150)+'</b></div>'+
+     '<div class="muhstat"><span>أيام صيام</span><b>'+arNum(f30)+'</b></div>'+
+     '<div class="muhstat"><span>أيام فيها ورد أذكار</span><b>'+arNum(d30)+'</b></div>'+
+     '<div class="muhstat"><span>أيام كاملة '+arNum(MUH_MAX)+'/'+arNum(MUH_MAX)+'</span><b>'+arNum(full)+'</b></div></div>';
+  var st=trackStreak(T);
   h+='<div class="card" style="text-align:center"><div class="card-h" style="justify-content:center"><span class="dot"></span>أيام كاملة متتابعة</div>'+
-     '<div style="font-size:17px;font-weight:600;color:#0f4635;padding:2px 0 6px">'+stTxt+'</div>'+
+     '<div style="font-size:17px;font-weight:600;color:var(--emerald-ink);padding:2px 0 6px">'+(st?arNum(st)+' يوم':'لسه ما بدأتش')+'</div>'+
      '<div class="note">اليوم الكامل = الخمس صلوات</div></div>';
-  h+='<div class="card"><div class="card-h"><span class="dot"></span>آخر ٧ أيام</div>';
-  for(i=6;i>=0;i--){
-    var d=new Date(now.getTime()); d.setDate(d.getDate()-i);
-    var k=trackDay(d), r2=T[k]||{}, n2=trackDone(r2);
-    var lbl=i===0?'النهاردة':(i===1?'امبارح':DOW(d.getDay()));
-    h+='<div style="display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid var(--line)">'+
-       '<span style="flex:1;font-size:14px">'+lbl+'</span>';
-    for(j=0;j<TRACK_KEYS.length;j++){
-      var on2=!!r2[TRACK_KEYS[j][0]];
-      h+='<span title="'+TRACK_KEYS[j][1]+'" style="width:18px;height:18px;border-radius:50%;display:inline-block;background:'+(on2?'#0f4635':'rgba(0,0,0,.10)')+'"></span>';
-    }
-    h+='<span class="tiny" style="width:52px;text-align:left;'+(n2===5?'color:#0f4635;font-weight:700':'color:transparent')+'">كامل ✓</span></div>';
-  }
-  h+='</div>'+QUIET;
+  h+=QUIET;
   appEl.innerHTML=h;
+}
+function muhDaySheet(dstr){
+  MUH_DAY=dstr;
+  var d=new Date(dstr+'T12:00:00'), tk=trackDay(new Date()), n=muhScore(dstr);
+  var isT=(dstr===tk);
+  var h='<div class="sheet-in"><button class="sheet-x" data-act="closesheet">'+IC.close+'</button>'+
+    '<div class="tiny muted">'+(isT?'النهاردة':DOW(d.getDay()))+' '+arNum(d.getDate())+'/'+arNum(d.getMonth()+1)+'</div>'+
+    '<div class="at" style="font-size:18px">'+arNum(n)+' من '+arNum(MUH_MAX)+'</div>'+
+    '<div class="muhsep">الصلوات الخمس</div>'+muhPrayerRow(dstr)+
+    '<div class="muhsep">الصيام</div><div class="muhrow">'+muhBtn(dstr,'fast','صمت النهاردة',muhFast(dstr))+'</div>'+
+    '<div class="muhsep">ورد الأذكار</div>'+muhWirdRow(dstr)+
+    '<button class="btn" data-act="closesheet" style="width:100%;margin-top:14px">تمام</button></div>';
+  sheetEl.hidden=false; sheetEl.innerHTML=h;
 }
 
 /* ============================ الراوتر ============================ */
@@ -2413,7 +2534,7 @@ function route(){
   if(r==='' || r==='home') return viewHome();
   if(r==='more') return viewMore();
   if(r==='daily') return viewDaily();
-  if(r==='track') return viewTrack();
+  if(r==='track' || r==='muhasaba') return viewMuhasaba();
   if(r==='quran') return a?viewSurah(a):viewQuran();
   if(r==='adhkar') return a?viewDoor(a):viewAdhkar();
   if(r==='tasbih') return viewTasbih();
@@ -2582,7 +2703,9 @@ document.addEventListener('click',function(e){
     }
     if(act==='adprev'){ adhanPlayKey(t.getAttribute('data-k')); return; }
     if(act==='adhanstop'){ adhanStopPreview(); return; }
-    if(act==='trk'){ trackToggle(t.getAttribute('data-k')); return; }
+    if(act==='trk'){ muhToggle(trackDay(new Date()),t.getAttribute('data-k')); return; }
+    if(act==='muh'){ muhToggle(t.getAttribute('data-d'),t.getAttribute('data-k')); return; }
+    if(act==='muhday'){ muhDaySheet(t.getAttribute('data-d')); return; }
     if(act==='adpick'){ adhanStopPreview(); S.adhanPick=t.getAttribute('data-k'); saveS(); viewSettings(); toast('الأذان: '+adhanName(S.adhanPick)); return; }
     if(act==='adhtog'){
       S.adhan=(S.adhan===false); saveS();
@@ -2600,6 +2723,8 @@ document.addEventListener('click',function(e){
     if(act==='clear'){ if(confirm('متأكد إنك عايز تمسح المحفوظات؟')){ P={lastRead:null,tasbih:{},dhikr:{},quiz:{}}; saveP(); store.set('deenna.tb',{p:0,n:0}); store.set('deenna.silsila',{}); toast('اتمسحت'); } return; }
     return;
   }
+  var wd=e.target.closest('.qtext .w');
+  if(wd){ waPlay(+wd.getAttribute('data-sid'),+wd.getAttribute('data-i'),+wd.getAttribute('data-w'),wd); return; }
   var ay=e.target.closest('.ayah');
   if(ay){ openAyah(+ay.getAttribute('data-sid'),+ay.getAttribute('data-i')); }
 });
