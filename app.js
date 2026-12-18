@@ -1691,10 +1691,15 @@ function drawPrayer(){
     var mk=Object.keys(PT.METHODS);
     for(i=0;i<mk.length;i++) h+='<option value="'+mk[i]+'"'+(mk[i]===methodKey()?' selected':'')+'>'+esc(PT.METHODS[mk[i]].name)+'</option>';
     h+='</select>';
-    h+='<div class="row" style="margin-top:8px"><span><span class="t">مذهب العصر</span><br><span class="s">شافعي: ظل المثل · حنفي: ظلين</span></span>'+
+    var asrName=S.asrName||(S.asr===2?'حنفي':'مالكي');
+    var asrTxt=(asrName==='حنفي')?'حنفي — ظل المثلين':(asrName+' — ظل المثل (مالكي وشافعي وحنبلي زي بعض)');
+    h+='<div class="row" style="margin-top:8px"><span><span class="t">مذهب العصر</span><br><span class="s">'+esc(asrTxt)+'</span></span>'+
        '<select id="asrSel" style="margin-inline-start:auto;padding:9px;border-radius:10px;border:1px solid var(--line);background:var(--paper);color:var(--ink);font-family:inherit;font-size:14px">'+
-       '<option value="1"'+((S.asr||1)===1?' selected':'')+'>شافعي</option>'+
-       '<option value="2"'+(S.asr===2?' selected':'')+'>حنفي</option></select></div>';
+       '<option value="1"'+(asrName==='مالكي'?' selected':'')+'>مالكي</option>'+
+       '<option value="1"'+(asrName==='شافعي'?' selected':'')+'>شافعي</option>'+
+       '<option value="1"'+(asrName==='حنبلي'?' selected':'')+'>حنبلي</option>'+
+       '<option value="2"'+(asrName==='حنفي'?' selected':'')+'>حنفي</option></select></div>'+
+       '<div class="note" style="margin-top:6px">مالكي وشافعي وحنبلي كلهم بيحسبوا العصر بنفس القاعدة (ظل المثل)، فاختيار أي واحد فيهم بيدي نفس الميعاد. حنفي لوحده بيستخدم ظل المثلين، فالعصر بيتأخر.</div>';
     h+='<details style="margin-top:10px"><summary class="t" style="cursor:pointer;font-size:14px">تعديل يدوي بالدقايق (±) — لو بتتابع مسجد معيّن</summary><div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:8px">';
     for(i=0;i<OFFSET_KEYS.length;i++){
       var kk=OFFSET_KEYS[i];
@@ -1727,7 +1732,7 @@ function drawPrayer(){
     var ms=document.getElementById('methodSel');
     if(ms) ms.addEventListener('change',function(){ S.method=ms.value; saveS(); drawPrayer(); });
     var as=document.getElementById('asrSel');
-    if(as) as.addEventListener('change',function(){ S.asr=+as.value||1; saveS(); drawPrayer(); });
+    if(as) as.addEventListener('change',function(){ S.asr=(+as.value===2)?2:1; S.asrName=as.options[as.selectedIndex].text; saveS(); drawPrayer(); });
     for(i=0;i<OFFSET_KEYS.length;i++){
       (function(key){
         var el=document.getElementById('off-'+key);
