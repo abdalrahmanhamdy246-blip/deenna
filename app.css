@@ -382,7 +382,7 @@ html[data-theme='dark'] .sheet-x{background:rgba(245,241,232,.08)}
 /* adhkar + tasbih */
 .dh{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-card);padding:13px;margin-bottom:var(--sp-3);
   box-shadow:var(--card-shadow)}
-.dh .txt{font-family:var(--font-quran);font-size:var(--fs-19);line-height:2.6}
+.dh .txt{font-family:var(--font-quran);font-size:var(--dhsize,19px);line-height:2.6}
 .dh .ft{display:flex;align-items:center;gap:8px;margin-top:10px;flex-wrap:wrap}
 .dh .cnt{font-size:var(--fs-11);color:var(--ink-3)}
 .dh .do{margin-inline-start:auto;padding:7px 14px;border-radius:10px;background:var(--emerald);color:var(--ivory);
@@ -797,3 +797,11 @@ html[data-theme='dark'] .muhcell.lv3{background:rgba(212,175,112,.55);color:#101
 html[data-theme='dark'] .muhcell.lv4{background:var(--gold);color:#101C2B}
 html[data-theme='dark'] .muhstat b{color:var(--gold)}
 html[data-theme='dark'] .muhbtn.on{background:var(--gold);border-color:var(--gold);color:#101C2B}
+
+/* ===== خطة الحفظ ===== */
+.hf{padding:10px 0;border-bottom:1px solid var(--line)}
+.hf:last-child{border-bottom:0}
+.hf .hfa{font-family:var(--font-quran);font-size:calc(var(--qsize,26px) * .8);line-height:2.5;cursor:pointer;transition:filter .2s}
+.hf.hid .hfa{filter:blur(7px);user-select:none}
+.hf .hfb{display:flex;gap:6px;margin-top:6px;flex-wrap:wrap}
+.hf .hfb .btn{padding:7px 10px;font-size:12px;flex:1;min-width:0}
