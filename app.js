@@ -443,6 +443,30 @@ var IC = {
 };
 
 /* ============================ إطار الصفحة ============================ */
+var APP_URL='https://abdalrahmanhamdy246-blip.github.io/deenna/';
+var FEEDBACK_URL='https://docs.google.com/forms/d/e/1FAIpQLSdR2r9z8HFgIzqMnyE9NF-x-6rkRdckrj6Y9X9TJ0W85-TH1Q/viewform';
+function shareApp(){
+  var msg='شارك ولك الأجر';
+  if(navigator.share){
+    navigator.share({title:'ديننا',text:msg,url:APP_URL}).catch(function(){});
+    return;
+  }
+  var full=msg+' — '+APP_URL;
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(full).then(function(){ toast('الرابط اتنسخ — ابعته لأي حد'); })
+      .catch(function(){ fallbackCopy(full); });
+    return;
+  }
+  fallbackCopy(full);
+}
+function fallbackCopy(txt){
+  try{
+    var t=document.createElement('textarea'); t.value=txt; t.setAttribute('readonly','');
+    t.style.position='fixed'; t.style.top='-1000px'; document.body.appendChild(t);
+    t.select(); document.execCommand('copy'); t.remove();
+    toast('الرابط اتنسخ — ابعته لأي حد');
+  }catch(e){ toast('الرابط: '+APP_URL); }
+}
 var FQ=(function(){ try{ var v=getComputedStyle(document.documentElement).getPropertyValue('--font-quran').trim(); return v||'serif'; }catch(e){ return 'serif'; } })();
 var LOGO='data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMTAyNCIgaGVpZ2h0PSIxMDI0IiB2aWV3Qm94PSIwIDAgMTAyNCAxMDI0IiB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciPgo8ZGVmcz4KICA8bGluZWFyR3JhZGllbnQgaWQ9ImJnYSIgeDE9IjAiIHkxPSIwIiB4Mj0iMSIgeTI9IjEiPgogICAgPHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSIjMUM1RjREIi8+PHN0b3Agb2Zmc2V0PSIuNDUiIHN0b3AtY29sb3I9IiMxMjNGMzUiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiMwQjI0MjIiLz4KICA8L2xpbmVhckdyYWRpZW50PgogIDxsaW5lYXJHcmFkaWVudCBpZD0iZ2RhIiB4MT0iMCIgeTE9IjAiIHgyPSIwIiB5Mj0iMSI+CiAgICA8c3RvcCBvZmZzZXQ9IjAiIHN0b3AtY29sb3I9IiNFQkQzQTMiLz48c3RvcCBvZmZzZXQ9Ii41IiBzdG9wLWNvbG9yPSIjRDRBRjcwIi8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjQjk4RjRDIi8+CiAgPC9saW5lYXJHcmFkaWVudD4KICA8bGluZWFyR3JhZGllbnQgaWQ9InBnYSIgeDE9IjAiIHkxPSIwIiB4Mj0iMCIgeTI9IjEiPgogICAgPHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSIjRkZGRkZGIi8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjRUZFOURDIi8+CiAgPC9saW5lYXJHcmFkaWVudD4KICA8cmFkaWFsR3JhZGllbnQgaWQ9ImdsYSIgY3g9Ii41IiBjeT0iLjUiIHI9Ii41Ij4KICAgIDxzdG9wIG9mZnNldD0iMCIgc3RvcC1jb2xvcj0iI0Q0QUY3MCIgc3RvcC1vcGFjaXR5PSIuMzQiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiNENEFGNzAiIHN0b3Atb3BhY2l0eT0iMCIvPgogIDwvcmFkaWFsR3JhZGllbnQ+CiAgPHBhdHRlcm4gaWQ9InBhdGEiIHdpZHRoPSIyNTYiIGhlaWdodD0iMjU2IiBwYXR0ZXJuVW5pdHM9InVzZXJTcGFjZU9uVXNlIj4KICAgIDxnIGZpbGw9Im5vbmUiIHN0cm9rZT0iI0Q0QUY3MCIgc3Ryb2tlLXdpZHRoPSIyLjIiIG9wYWNpdHk9Ii4xMyI+CiAgICAgIDxyZWN0IHg9IjQ4IiB5PSI0OCIgd2lkdGg9IjE2MCIgaGVpZ2h0PSIxNjAiLz4KICAgICAgPHJlY3QgeD0iNDgiIHk9IjQ4IiB3aWR0aD0iMTYwIiBoZWlnaHQ9IjE2MCIgdHJhbnNmb3JtPSJyb3RhdGUoNDUgMTI4IDEyOCkiLz4KICAgIDwvZz4KICA8L3BhdHRlcm4+CiAgPG1hc2sgaWQ9ImNyYSI+CiAgICA8cmVjdCB3aWR0aD0iMTAyNCIgaGVpZ2h0PSIxMDI0IiBmaWxsPSIjMDAwIi8+CiAgICA8Y2lyY2xlIGN4PSI1MTIiIGN5PSIzNjgiIHI9Ijg0IiBmaWxsPSIjZmZmIi8+CiAgICA8Y2lyY2xlIGN4PSI1MzQiIGN5PSIzNDgiIHI9IjcwIiBmaWxsPSIjMDAwIi8+CiAgPC9tYXNrPgo8L2RlZnM+CjxyZWN0IHdpZHRoPSIxMDI0IiBoZWlnaHQ9IjEwMjQiIHJ4PSIyMjgiIGZpbGw9InVybCgjYmdhKSIvPgo8cmVjdCB3aWR0aD0iMTAyNCIgaGVpZ2h0PSIxMDI0IiByeD0iMjI4IiBmaWxsPSJ1cmwoI3BhdGEpIi8+CjxjaXJjbGUgY3g9IjMwMCIgY3k9IjI0MCIgcj0iMzMwIiBmaWxsPSJ1cmwoI2dsYSkiLz4KPGc+CiAgPHJlY3Qgd2lkdGg9IjEwMjQiIGhlaWdodD0iMTAyNCIgZmlsbD0idXJsKCNnZGEpIiBtYXNrPSJ1cmwoI2NyYSkiLz4KICA8cGF0aCBkPSJNNTEyIDYwNCBDIDQ0OCA1NzAgMzUwIDU1OCAyNTAgNTY2IEwyNTAgNzMwIEMgMzUwIDcyMiA0NDggNzQwIDUxMiA3ODYgWiIgZmlsbD0idXJsKCNwZ2EpIi8+CiAgPHBhdGggZD0iTTUxMiA2MDQgQyA1NzYgNTcwIDY3NCA1NTggNzc0IDU2NiBMNzc0IDczMCBDIDY3NCA3MjIgNTc2IDc0MCA1MTIgNzg2IFoiIGZpbGw9InVybCgjcGdhKSIvPgogIDxwYXRoIGQ9Ik01MTIgNjA0IFYgNzg2IiBzdHJva2U9InVybCgjZ2RhKSIgc3Ryb2tlLXdpZHRoPSIxMCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+CiAgPHBhdGggZD0iTTI5MiA2MDYgQyAzNTIgNTk4IDQyNCA2MDYgNDY2IDYyNCIgc3Ryb2tlPSIjMTIzRjM1IiBzdHJva2Utb3BhY2l0eT0iLjE0IiBzdHJva2Utd2lkdGg9IjciIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgZmlsbD0ibm9uZSIvPgogIDxwYXRoIGQ9Ik03MzIgNjA2IEMgNjcyIDU5OCA2MDAgNjA2IDU1OCA2MjQiIHN0cm9rZT0iIzEyM0YzNSIgc3Ryb2tlLW9wYWNpdHk9Ii4xNCIgc3Ryb2tlLXdpZHRoPSI3IiBzdHJva2UtbGluZWNhcD0icm91bmQiIGZpbGw9Im5vbmUiLz4KPC9nPgo8L3N2Zz4=';
 function topbar(title, sub, opts){
@@ -1987,6 +2011,11 @@ function viewSettings(){
      '<div class="small">ديننا بيشتغل من المتصفح وبيتثبّت على الشاشة الرئيسية زي أي تطبيق.</div>'+
      '<div class="src">أندرويد (كروم): القائمة ⋮ ← «التثبيت وإنشاء اختصار» ← «تثبيت».<br>آيفون (سفاري): زرار المشاركة ← «إضافة إلى الشاشة الرئيسية».</div>'+
      (deferredPrompt?'<div style="margin-top:10px"><button class="btn wide" data-act="install">ثبّت التطبيق دلوقتي</button></div>':'')+'</div>';
+  h+='<div class="card"><div class="card-h"><span class="dot"></span>تواصل</div>'+
+     '<div class="row"><span><span class="t">اقتراح أو شكوى</span><br><span class="s">اكتبلنا رأيك أو مشكلة واجهتك</span></span>'+
+     '<a class="btn ghost" style="margin-inline-start:auto;text-decoration:none" href="'+FEEDBACK_URL+'" target="_blank" rel="noopener">افتح</a></div>'+
+     '<div class="row"><span><span class="t">شارك التطبيق</span><br><span class="s">شارك ولك الأجر</span></span>'+
+     '<button class="btn ghost" style="margin-inline-start:auto" data-act="shareapp">شارك</button></div></div>';
   h+='<div class="card"><div class="card-h"><span class="dot"></span>عن التطبيق</div>'+
      '<div class="small">ديننا — نسخة أولى (١). المحتوى: قرآن كامل يشتغل أوفلاين، أذكار حصن المسلم، مواقيت الصلاة والقبلة، دروس فقه من دار الإفتاء، قصص وسيرة بالآيات، ومسابقات.</div>'+
      '<div class="src"><a href="#/sources">صفحة المصادر</a> · <a href="#/install">طريقة التثبيت</a></div></div>';
@@ -3068,6 +3097,7 @@ document.addEventListener('click',function(e){
       if(location.hash.indexOf('settings')>-1) viewSettings(); return; }
     if(act==='retry'){ route(); return; }
     if(act==='name'){ openName(t.getAttribute('data-i')); return; }
+    if(act==='shareapp'){ shareApp(); return; }
     if(act==='share'){ shareDhikr(+t.getAttribute('data-door'),+t.getAttribute('data-idx')); return; }
     if(act==='dhikr'){ dhikrTap(+t.getAttribute('data-door'),+t.getAttribute('data-idx'),+t.getAttribute('data-c')); return; }
     if(act==='exitok'){ EXIT_OK=true; closeSheet(); location.hash=(t.getAttribute('data-href')||'#/home'); return; }
