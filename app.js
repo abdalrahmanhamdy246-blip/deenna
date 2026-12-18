@@ -482,6 +482,10 @@ function viewHome(){
   var _fr=fastRow(); if(_fr) q.unshift(_fr);
   q.unshift('<a class="qrow" href="#/daily"><span class="ic">'+IC.quran+'</span>'+
     '<span><span class="qt">آية اليوم وحديث اليوم</span><span class="qs">تتغيّر كل يوم</span></span><span class="chev">‹</span></a>');
+  if(new Date().getDay()===5){
+    q.unshift('<a class="qrow" href="#/quran/18"><span class="ic">'+IC.quran+'</span>'+
+      '<span><span class="qt">سورة الكهف</span><span class="qs">جمعة مباركة — اقرأ سورة الكهف</span></span><span class="chev">‹</span></a>');
+  }
   q.push('<a class="qrow" href="#/adhkar"><span class="ic">'+IC.adhkar+'</span>'+
     '<span><span class="qt">أذكار الصباح والمساء</span><span class="qs">الصباح لوحده والمساء لوحده</span></span><span class="chev">‹</span></a>');
   q.push('<a class="qrow" href="#/muhasaba"><span class="ic">'+IC.prayer+'</span>'+
@@ -1874,6 +1878,7 @@ function viewSources(){
   appEl.innerHTML=h;
 }
 var deferredPrompt=null;
+function kahfOn(){ try{ return localStorage.getItem('deenna.kahf')!=='0'; }catch(e){ return true; } }
 function viewSettings(){
   navEl.innerHTML='';
   var h=topbar('الإعدادات','',{back:true});
@@ -1884,6 +1889,8 @@ function viewSettings(){
      '<button class="btn ghost" style="margin-inline-start:auto" data-act="intro">'+((S.intro===false)?'مقفول':'مفتوح')+'</button></div>'+
      '<div class="row"><span><span class="t">صوت الإجابات</span><br><span class="s">«جزاكم الله خيرًا» و«الله يعلمك» — في المسابقات وأسئلة الدروس</span></span>'+
      '<button class="btn ghost" style="margin-inline-start:auto" data-act="qsnd">'+((S.qsnd===false)?'مقفول':'مفتوح')+'</button></div>'+
+     '<div class="row"><span><span class="t">تذكير سورة الكهف</span><br><span class="s">بطاقة سورة الكهف في الرئيسية كل يوم جمعة</span></span>'+
+     '<button class="btn ghost" style="margin-inline-start:auto" data-act="kahf">'+(kahfOn()?'مفتوح':'مقفول')+'</button></div>'+
      '<div class="row"><span><span class="t">حجم خط القرآن</span><br><span class="s">'+arNum(S.qsize)+' بكسل</span></span>'+
      '<span style="margin-inline-start:auto;display:flex;gap:6px"><button class="iconbtn" data-act="qsize" data-d="1">+</button><button class="iconbtn" data-act="qsize" data-d="-1">−</button></span></div>'+
      '<div style="font-family:var(--font-quran);font-size:'+S.qsize+'px;line-height:2.4;padding:10px 12px;border-radius:12px;background:var(--surface-2);margin:2px 0 12px">سُبْحَانَ اللَّهِ وَبِحَمْدِهِ، سُبْحَانَ اللَّهِ الْعَظِيمِ</div>'+
@@ -2976,6 +2983,13 @@ document.addEventListener('click',function(e){
     if(act==='qptoggle'){ qaToggle(QA.sid); return; }
     if(act==='qpstop'){ qaStop(); return; }
     if(act==='qpseek'){ qaSeek(e); return; }
+    if(act==='kahf'){
+      var kv=!kahfOn();
+      try{ localStorage.setItem('deenna.kahf', kv?'1':'0'); }catch(e){}
+      try{ if(window.DeennaPush && window.DeennaPush.sync) window.DeennaPush.sync(); }catch(e){}
+      toast(kv?'تذكير الكهف مفتوح':'تذكير الكهف مقفول');
+      viewSettings(); return;
+    }
     if(act==='dhsize'){ S.dhsize=Math.min(28,Math.max(15,(S.dhsize||19)+(+t.getAttribute('data-d')))); saveS(); applyTheme();
       if(location.hash.indexOf('settings')>-1) viewSettings(); else if(location.hash.indexOf('adhkar')>-1) route(); return; }
     if(act==='qsize'){ S.qsize=Math.min(34,Math.max(19,S.qsize+(+t.getAttribute('data-d'))*2)); saveS();

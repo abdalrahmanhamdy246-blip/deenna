@@ -103,6 +103,8 @@
       lat: s.lat, lon: s.lon, method: s.method, city: s.city,
       fasting: fastingList(60),
       adhkar: { morning: flagOn(MORNING_KEY), evening: flagOn(EVENING_KEY), offsetMin: 30 },
+      friday: (function(){ try { return localStorage.getItem('deenna.kahf') !== '0'; } catch (e) { return true; } })(),
+      fridayAt: 9,
     };
   }
   function post(path, body) {
