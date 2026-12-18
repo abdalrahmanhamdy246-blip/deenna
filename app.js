@@ -31,7 +31,9 @@ function saveS(){ store.set('deenna.settings', S); }
 function saveP(){ store.set('deenna.progress', P); }
 function applyTheme(){ document.documentElement.setAttribute('data-theme', S.theme==='dark'?'dark':'light');
   var m=document.querySelector('meta[name="theme-color"]'); if(m) m.setAttribute('content', S.theme==='dark'?'#0a1310':'#0f4635');
-  try{ document.documentElement.style.setProperty('--dhsize',(S.dhsize||19)+'px'); }catch(e){} }
+  try{ document.documentElement.style.setProperty('--dhsize',(S.dhsize||19)+'px'); }catch(e){}
+  try{ document.documentElement.style.setProperty('--qline',(S.qline||3)); }catch(e){}
+  try{ document.documentElement.style.setProperty('--qalign',S.qalign==='justify'?'justify':'right'); }catch(e){} }
 
 
 /* ============================ صوت الافتتاح ============================ */
@@ -2014,6 +2016,10 @@ function viewSettings(){
      '<div class="row"><span><span class="t">حجم خط القرآن</span><br><span class="s">'+arNum(S.qsize)+' بكسل</span></span>'+
      '<span style="margin-inline-start:auto;display:flex;gap:6px"><button class="iconbtn" data-act="qsize" data-d="1">+</button><button class="iconbtn" data-act="qsize" data-d="-1">−</button></span></div>'+
      '<div style="font-family:var(--font-quran);font-size:'+S.qsize+'px;line-height:2.4;padding:10px 12px;border-radius:12px;background:var(--surface-2);margin:2px 0 12px;text-align:center">﴿وَقُل رَّبِّ زِدْنِي عِلْمًا﴾<div class="num" style="font-family:var(--font-ui);font-size:11px;color:var(--gold-ink);margin-top:2px">طه ١١٤</div></div>'+
+     '<div class="row"><span><span class="t">تباعد أسطر القرآن</span><br><span class="s">'+arNum(Math.round((S.qline||3)*10)/10)+'</span></span>'+
+     '<span style="margin-inline-start:auto;display:flex;gap:6px"><button class="iconbtn" data-act="qline" data-d="1">+</button><button class="iconbtn" data-act="qline" data-d="-1">−</button></span></div>'+
+     '<div class="row"><span><span class="t">محاذاة نص القرآن</span><br><span class="s">'+(S.qalign==='justify'?'ضبط من الجانبين':'على اليمين')+'</span></span>'+
+     '<button class="btn ghost" style="margin-inline-start:auto" data-act="qalign">'+(S.qalign==='justify'?'ضبط':'يمين')+'</button></div>'+
      '<div class="row"><span><span class="t">حجم خط الأذكار</span><br><span class="s">'+arNum(S.dhsize||19)+' بكسل</span></span>'+
      '<span style="margin-inline-start:auto;display:flex;gap:6px"><button class="iconbtn" data-act="dhsize" data-d="1">+</button><button class="iconbtn" data-act="dhsize" data-d="-1">−</button></span></div>'+
      '<div style="font-family:var(--font-quran);font-size:'+(S.dhsize||19)+'px;line-height:2.6;padding:10px 12px;border-radius:12px;background:var(--surface-2);margin:2px 0 4px">سُبْحَانَ اللَّهِ وَبِحَمْدِهِ، سُبْحَانَ اللَّهِ الْعَظِيمِ<div style="font-family:var(--font-ui);font-size:11px;color:var(--ink-3);margin-top:2px">متفق عليه</div></div></div>';
@@ -3116,6 +3122,10 @@ document.addEventListener('click',function(e){
       toast(kv?'تذكير الكهف مفتوح':'تذكير الكهف مقفول');
       viewSettings(); return;
     }
+    if(act==='qline'){ var v=(S.qline||3)+(+t.getAttribute('data-d'))*0.2; S.qline=Math.min(4,Math.max(2.2,Math.round(v*10)/10)); saveS(); applyTheme();
+      if(location.hash.indexOf('settings')>-1) viewSettings(); return; }
+    if(act==='qalign'){ S.qalign=(S.qalign==='justify')?'right':'justify'; saveS(); applyTheme();
+      if(location.hash.indexOf('settings')>-1) viewSettings(); return; }
     if(act==='dhsize'){ S.dhsize=Math.min(28,Math.max(15,(S.dhsize||19)+(+t.getAttribute('data-d')))); saveS(); applyTheme();
       if(location.hash.indexOf('settings')>-1) viewSettings(); else if(location.hash.indexOf('adhkar')>-1) route(); return; }
     if(act==='qsize'){ S.qsize=Math.min(34,Math.max(19,S.qsize+(+t.getAttribute('data-d'))*2)); saveS();

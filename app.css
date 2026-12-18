@@ -356,7 +356,7 @@ html[data-theme='dark'] .nav a.on::after{background:var(--gold)}
 .surah-h .m{font-size:var(--fs-11);color:var(--ink-3)}
 .bism{font-family:var(--font-quran);text-align:center;font-size:var(--fs-21);color:var(--emerald-ink);margin:var(--sp-5) 0 var(--sp-2)}
 html[data-theme='dark'] .bism{color:var(--gold)}
-.qtext{font-family:var(--font-quran);font-size:var(--qsize,26px);line-height:3;text-align:right;direction:rtl;padding:2px 0}
+.qtext{font-family:var(--font-quran);font-size:var(--qsize,26px);line-height:var(--qline,3);text-align:var(--qalign,right);direction:rtl;padding:2px 0}
 .ayah{cursor:pointer;border-radius:8px;padding:1px 2px}
 .ayah:active,.ayah.sel{background:rgba(212,175,112,.18)}
 .ayah .an{font-family:var(--font-num);font-size:10px;color:var(--gold-ink);font-weight:700;display:inline-block;
