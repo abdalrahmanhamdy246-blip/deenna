@@ -483,6 +483,8 @@ function viewHome(){
     '<span><span class="qt">آية اليوم وحديث اليوم</span><span class="qs">تتغيّر كل يوم</span></span><span class="chev">‹</span></a>');
   q.push('<a class="qrow" href="#/adhkar"><span class="ic">'+IC.adhkar+'</span>'+
     '<span><span class="qt">أذكار الصباح والمساء</span><span class="qs">الصباح لوحده والمساء لوحده</span></span><span class="chev">‹</span></a>');
+  q.push('<a class="qrow" href="#/hifz"><span class="ic">'+IC.quran+'</span>'+
+    '<span><span class="qt">خطة الحفظ</span><span class="qs">هدف النهاردة وتاريخ الختم</span></span><span class="chev">‹</span></a>');
   q.push('<a class="qrow" href="#/muhasaba"><span class="ic">'+IC.prayer+'</span>'+
     '<span><span class="qt">محاسبة النفس</span><span class="qs">صلواتك وصيامك وورد أذكارك</span></span><span class="chev">‹</span></a>');
   q.push('<a class="qrow" href="#/quiz/daily"><span class="ic">'+IC.quiz+'</span>'+
@@ -558,6 +560,7 @@ function viewMore(){
     ['#/stories','stories','القصص والسيرة','قصص القرآن ومحطات السيرة'],
     ['#/fasting','prayer','الصيام','أيام الصيام وفضلها ومواعيدها'],
     ['#/muhasaba','prayer','محاسبة النفس','صلواتك وصيامك وورد أذكارك'],
+    ['#/hifz','quran','خطة الحفظ','هدف يومي وتاريخ ختم'],
     ['#/sheikhs','stories','الدعاة والمشايخ','مواقعهم وقنواتهم الرسمية'],
     ['#/ask','learn','اسأل','بنوصلك لمصدر مفتوح'],
     ['#/course','learn','تعلم علوم شرعية','مسار: طهارة ← صلاة ← فقه'],
@@ -2511,6 +2514,142 @@ function muhDaySheet(dstr){
   sheetEl.hidden=false; sheetEl.innerHTML=h;
 }
 
+/* ============================ خطة الحفظ ============================ */
+/* خطة حفظ محفوظة على الجهاز: نطاق (من سورة/آية إلى سورة/آية) + كمية يومية.
+   الهدف النهاردة = أول آيات لسه ما اتحفظتش. «كرر» عدّاد تكرار، و«سمّعني» يخفي النص. */
+var HIFZ_PRESETS=[['جزء عمّ',78,114],['جزء تبارك',67,77],['جزء قد سمع',58,66],['جزء الذاريات',51,57]];
+var HIFZ_SEL=null;
+function hifzGet(){
+  var v=store.get('deenna.hifz',null);
+  if(!v || !v.s1 || !v.s2) return null;
+  if(!v.done || typeof v.done!=='object') v.done={};
+  if(!v.rep || typeof v.rep!=='object') v.rep={};
+  return v;
+}
+function hifzSet(o){ store.set('deenna.hifz',o); }
+function hifzList(P){
+  return qmeta().then(function(Q){
+    var out=[], s, a, n, from, to;
+    for(s=P.s1;s<=P.s2;s++){
+      n=Q.meta[s-1].count;
+      from=(s===P.s1)?P.a1:1;
+      to=(s===P.s2)?(P.a2||n):n;
+      for(a=from;a<=to;a++) out.push({s:s,a:a});
+    }
+    return out;
+  });
+}
+function hifzName(P){
+  return qmeta().then(function(Q){
+    var n1=Q.meta[P.s1-1].name, n2=Q.meta[P.s2-1].name;
+    return (P.s1===P.s2)? ('سورة '+n1) : ('من '+n1+' إلى '+n2);
+  });
+}
+function hifzSetup(){
+  var P=HIFZ_SEL||{s1:78,a1:1,s2:114,a2:0,per:5};
+  var h=topbar('خطة الحفظ','اختار النطاق والكمية',{back:true});
+  h+='<div class="card"><div class="card-h"><span class="dot"></span>تحفظ إيه؟</div><div class="chips wrap">';
+  for(var i=0;i<HIFZ_PRESETS.length;i++){
+    var on=(P.s1===HIFZ_PRESETS[i][1] && P.s2===HIFZ_PRESETS[i][2]);
+    h+='<button class="chip'+(on?' on':'')+'" data-act="hfpre" data-i="'+i+'">'+esc(HIFZ_PRESETS[i][0])+'</button>';
+  }
+  h+='</div><div class="tiny" style="margin-top:10px">أو سورة واحدة:</div>';
+  h+='<select id="hfs" style="width:100%;padding:11px;border-radius:12px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font-family:inherit;font-size:15px;margin-top:6px">';
+  h+='<option value="">— اختار سورة —</option>';
+  qmeta().then(function(Q){
+    var sel=document.getElementById('hfs'); if(!sel) return;
+    for(var i=0;i<Q.meta.length;i++){
+      sel.insertAdjacentHTML('beforeend','<option value="'+(i+1)+'"'+(P.s1===i+1&&P.s2===i+1?' selected':'')+'>'+esc(Q.meta[i].name)+'</option>');
+    }
+  });
+  h+='</select></div>';
+  h+='<div class="card"><div class="card-h"><span class="dot"></span>كام آية في اليوم؟</div><div class="chips wrap">';
+  var pers=[3,5,10,15];
+  for(var j=0;j<pers.length;j++){
+    h+='<button class="chip'+(P.per===pers[j]?' on':'')+'" data-act="hfper" data-n="'+pers[j]+'">'+arNum(pers[j])+' آيات</button>';
+  }
+  h+='</div></div>';
+  h+='<div class="card"><button class="btn wide" data-act="hfstart">ابدأ الخطة</button>'+
+     '<div class="note" style="margin-top:10px">الخطة بتتحفظ على جهازك، وتقدر توقفها وتعدّلها في أي وقت.</div></div>';
+  h+=QUIET;
+  appEl.innerHTML=h;
+  var sel=document.getElementById('hfs');
+  if(sel) sel.addEventListener('change',function(){
+    var v=+sel.value; if(!v) return;
+    qmeta().then(function(Q){
+      HIFZ_SEL={s1:v,a1:1,s2:v,a2:Q.meta[v-1].count,per:(HIFZ_SEL&&HIFZ_SEL.per)||5};
+      hifzSetup();
+    });
+  });
+}
+function viewHifz(){
+  navBar('more');
+  var P=hifzGet();
+  if(!P) return hifzSetup();
+  hifzList(P).then(function(all){
+    return hifzName(P).then(function(nm){
+      var done=P.done||{}, rem=[], i;
+      for(i=0;i<all.length;i++){ if(!done[all[i].s+':'+all[i].a]) rem.push(all[i]); }
+      var per=P.per||5, today=rem.slice(0,per), daysLeft=rem.length?Math.ceil(rem.length/per):0;
+      var h=topbar('خطة الحفظ',nm,{back:true});
+      var pct=all.length?Math.round((all.length-rem.length)*100/all.length):0;
+      h+='<div class="card"><div class="card-h"><span class="dot"></span>الخطة</div>'+
+         '<div class="muhbar"><span style="width:'+pct+'%"></span></div>'+
+         '<div class="note">حفظت '+arNum(all.length-rem.length)+' من '+arNum(all.length)+' آية · هدفك '+arNum(per)+' آيات في اليوم</div>'+
+         '<div class="note">'+(daysLeft? ('باقي '+arNum(daysLeft)+' يوم — تاريخ الختم بإذن الله'+hifzDate(daysLeft)) : 'خلصت الخطة كلها ✓')+'</div>'+
+         '<button class="btn ghost" data-act="hfedit" style="margin-top:8px">تعديل الخطة</button></div>';
+      if(!today.length){
+        h+='<div class="card" style="text-align:center"><div class="at" style="font-size:18px">خلصت الخطة كلها ✓</div><div class="note">ربنا يثبّت اللي حفظته.</div></div>';
+      }else{
+        h+='<div class="card"><div class="card-h"><span class="dot"></span>هدف النهاردة</div><div id="hft"><div class="loader"><div class="spin"></div><div>لحظة…</div></div></div></div>';
+      }
+      h+=QUIET;
+      appEl.innerHTML=h;
+      if(!today.length) return;
+      var need={}, surahs=[], k;
+      for(i=0;i<today.length;i++){ if(!need[today[i].s]){ need[today[i].s]=1; surahs.push(today[i].s); } }
+      Promise.all(surahs.map(function(s){ return surahText(s).then(function(a){ return {s:s,t:a}; }); })).then(function(res){
+        var txt={}; for(i=0;i<res.length;i++) txt[res[i].s]=res[i].t;
+        var box=document.getElementById('hft'); if(!box) return;
+        var hh='';
+        for(i=0;i<today.length;i++){
+          var it=today[i], key=it.s+':'+it.a, rep=(P.rep&&P.rep[key])||0;
+          hh+='<div class="hf" id="hf-'+it.s+'-'+it.a+'">'+
+            '<div class="hfa" data-act="hfshow" data-k="'+key+'">'+esc((txt[it.s]||[])[it.a-1]||'')+' <span class="an">'+arNum(it.a)+'</span></div>'+
+            '<div class="hfb">'+
+              '<button class="btn ghost" data-act="hfdone" data-k="'+key+'">حفظتها ✓</button>'+
+              '<button class="btn ghost" data-act="hfrep" data-k="'+key+'"><span id="hfr-'+it.s+'-'+it.a+'">كرر '+arNum(rep)+'/'+arNum(5)+'</span></button>'+
+              '<button class="btn ghost" data-act="hfhide" data-k="'+key+'">سمّعني</button>'+
+            '</div></div>';
+        }
+        box.innerHTML=hh;
+      }).catch(function(){ var b=document.getElementById('hft'); if(b) b.innerHTML='<div class="empty">مش قادر أحمّل الآيات دلوقتي.</div>'; });
+    });
+  }).catch(function(){ fail(); });
+}
+function hifzDate(daysLeft){
+  var d=new Date(Date.now()+Math.max(0,daysLeft-1)*86400000);
+  var months=['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
+  return ' '+arNum(d.getDate())+' '+months[d.getMonth()];
+}
+function hifzDone(k){
+  var P=hifzGet(); if(!P) return;
+  P.done[k]=1;
+  delete P.rep[k];
+  hifzSet(P);
+  haptic(14);
+  viewHifz();
+}
+function hifzRep(k){
+  var P=hifzGet(); if(!P) return;
+  var n=(P.rep[k]||0);
+  if(n>=5){ toast('كفاية ٥ مرات ✓'); return; }
+  P.rep[k]=n+1; hifzSet(P); haptic(10);
+  var el=document.getElementById('hfr-'+k.replace(':','-'));
+  if(el) el.textContent='كرر '+arNum(n+1)+'/'+arNum(5);
+  if(n+1>=5) toast('تمّ التكرار ٥ مرات ✓');
+}
+
 /* ============================ الراوتر ============================ */
 var timers=[];
 function stopTimers(){ for(var i=0;i<timers.length;i++) clearInterval(timers[i]); timers=[]; }
@@ -2536,6 +2675,7 @@ function route(){
   if(r==='more') return viewMore();
   if(r==='daily') return viewDaily();
   if(r==='track' || r==='muhasaba') return viewMuhasaba();
+  if(r==='hifz') return viewHifz();
   if(r==='quran') return a?viewSurah(a):viewQuran();
   if(r==='adhkar') return a?viewDoor(a):viewAdhkar();
   if(r==='tasbih') return viewTasbih();
@@ -2707,6 +2847,17 @@ document.addEventListener('click',function(e){
     if(act==='trk'){ muhToggle(trackDay(new Date()),t.getAttribute('data-k')); return; }
     if(act==='muh'){ muhToggle(t.getAttribute('data-d'),t.getAttribute('data-k')); return; }
     if(act==='muhday'){ muhDaySheet(t.getAttribute('data-d')); return; }
+    if(act==='hfpre'){ var hi=+t.getAttribute('data-i'), hp=HIFZ_PRESETS[hi];
+      HIFZ_SEL={s1:hp[1],a1:1,s2:hp[2],a2:0,per:(HIFZ_SEL&&HIFZ_SEL.per)||5}; hifzSetup(); return; }
+    if(act==='hfper'){ HIFZ_SEL=HIFZ_SEL||{s1:78,a1:1,s2:114,a2:0,per:5}; HIFZ_SEL.per=+t.getAttribute('data-n'); hifzSetup(); return; }
+    if(act==='hfstart'){ var hs=HIFZ_SEL||{s1:78,a1:1,s2:114,a2:0,per:5};
+      hifzSet({s1:hs.s1,a1:hs.a1||1,s2:hs.s2,a2:hs.a2||0,per:hs.per||5,done:{},rep:{},start:trackDay(new Date())});
+      HIFZ_SEL=null; viewHifz(); toast('بدأت الخطة ✓'); return; }
+    if(act==='hfedit'){ HIFZ_SEL=null; hifzSetup(); return; }
+    if(act==='hfdone'){ hifzDone(t.getAttribute('data-k')); return; }
+    if(act==='hfrep'){ hifzRep(t.getAttribute('data-k')); return; }
+    if(act==='hfhide'){ var hk=t.getAttribute('data-k'), hb=document.getElementById('hf-'+hk.replace(':','-')); if(hb) hb.classList.add('hid'); return; }
+    if(act==='hfshow'){ var hk2=t.getAttribute('data-k'), hb2=document.getElementById('hf-'+hk2.replace(':','-')); if(hb2) hb2.classList.remove('hid'); return; }
     if(act==='adpick'){ adhanStopPreview(); S.adhanPick=t.getAttribute('data-k'); saveS(); viewSettings(); toast('الأذان: '+adhanName(S.adhanPick)); return; }
     if(act==='adhtog'){
       S.adhan=(S.adhan===false); saveS();
