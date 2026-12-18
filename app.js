@@ -22,7 +22,15 @@ function toast(msg){
   toastEl.innerHTML='<span>'+esc(msg)+'</span>'; toastEl.hidden=false;
   clearTimeout(toast._t); toast._t=setTimeout(function(){ toastEl.hidden=true; }, 2100);
 }
-function haptic(ms){ try{ if(navigator.vibrate) navigator.vibrate(ms||12); }catch(e){} }
+function haptic(ms){
+  try{
+    if(typeof S!=='undefined' && S.haptic===false) return;
+    if(!navigator.vibrate) return;
+    if(ms && ms.length!==undefined){ navigator.vibrate(ms); return; }
+    var d=Math.max(20, Math.round(ms||12));
+    navigator.vibrate([d,28,d]);
+  }catch(e){}
+}
 
 /* ============================ حالة ============================ */
 var S = store.get('deenna.settings', { theme:'light', qsize:26, city:'assiut', intro:true });
@@ -1570,13 +1578,22 @@ function viewRuqya(){
 
 function viewTasbih(){
   navBar('adhkar');
-  var presets=[['سبحان الله',33],['الحمد لله',33],['الله أكبر',34],['لا إله إلا الله',100],['أستغفر الله',100]];
+  var base=[['سبحان الله',33],['الحمد لله',33],['الله أكبر',34],['لا إله إلا الله',100],['أستغفر الله',100]];
+  var custom=store.get('deenna.tbc',[]);
+  var presets=base.concat(custom.map(function(c){return [c.t,c.n];}));
   var cur=store.get('deenna.tb',{p:0,n:0});
+  if(cur.p>=presets.length){ cur.p=0; cur.n=0; store.set('deenna.tb',cur); }
   var h=topbar('المسبحة','عدّاد تسبيح',{back:true});
   h+='<div class="tasbih"><div class="presets" id="pres">';
   for(var i=0;i<presets.length;i++){
-    h+='<button data-act="tbpreset" data-i="'+i+'" class="'+(cur.p===i?'on':'')+'">'+presets[i][0]+'</button>';
+    if(i<base.length){
+      h+='<button data-act="tbpreset" data-i="'+i+'" class="'+(cur.p===i?'on':'')+'">'+esc(presets[i][0])+'</button>';
+    }else{
+      h+='<span class="cchip"><button data-act="tbpreset" data-i="'+i+'" class="'+(cur.p===i?'on':'')+'">'+esc(presets[i][0])+'</button>'+
+         '<button class="cdel" data-act="tbdel" data-i="'+(i-base.length)+'" aria-label="حذف الذكر">✕</button></span>';
+    }
   }
+  h+='<button class="cadd" data-act="tbadd">+ إضافة ذكر</button>';
   h+='</div><div class="tb-ring" id="ring"><div><div class="n" id="tbn">'+arNum(cur.n)+'</div><div class="l" id="tbl">'+presets[cur.p][0]+' · من '+arNum(presets[cur.p][1])+'</div></div></div>';
   h+='<div style="display:flex;gap:8px;justify-content:center"><button class="btn ghost" data-act="tbreset">تصفير</button></div>';
   h+='<div class="note">العدّاد محفوظ على جهازك ويشتغل من غير إنترنت.</div></div>';
@@ -2034,6 +2051,8 @@ function viewSettings(){
      '<button class="btn ghost" style="margin-inline-start:auto" data-act="intro">'+((S.intro===false)?'مقفول':'مفتوح')+'</button></div>'+
      '<div class="row"><span><span class="t">صوت الإجابات</span><br><span class="s">«جزاكم الله خيرًا» و«الله يعلمك» — في المسابقات وأسئلة الدروس</span></span>'+
      '<button class="btn ghost" style="margin-inline-start:auto" data-act="qsnd">'+((S.qsnd===false)?'مقفول':'مفتوح')+'</button></div>'+
+     '<div class="row"><span><span class="t">اهتزاز عند اللمس</span><br><span class="s">اهتزاز محسوس مع كل ذكر أو عدّة (مش متاح على آيفون)</span></span>'+
+     '<button class="btn ghost" style="margin-inline-start:auto" data-act="hap">'+((S.haptic===false)?'مقفول':'مفتوح')+'</button></div>'+
      '<div class="row"><span><span class="t">تذكير سورة الكهف</span><br><span class="s">بطاقة سورة الكهف في الرئيسية كل يوم جمعة</span></span>'+
      '<button class="btn ghost" style="margin-inline-start:auto" data-act="kahf">'+(kahfOn()?'مفتوح':'مقفول')+'</button></div>'+
      '<div class="row"><span><span class="t">حجم خط القرآن</span><br><span class="s">'+arNum(S.qsize)+' بكسل</span></span>'+
@@ -3192,6 +3211,7 @@ document.addEventListener('click',function(e){
     if(act==='qptoggle'){ qaToggle(QA.sid); return; }
     if(act==='qpstop'){ qaStop(); return; }
     if(act==='qpseek'){ qaSeek(e); return; }
+    if(act==='hap'){ S.haptic=(S.haptic===false)?true:false; saveS(); toast(S.haptic?'الاهتزاز مفتوح':'الاهتزاز مقفول'); if(S.haptic) haptic(30); viewSettings(); return; }
     if(act==='kahf'){
       var kv=!kahfOn();
       try{ localStorage.setItem('deenna.kahf', kv?'1':'0'); }catch(e){}
@@ -3223,6 +3243,27 @@ document.addEventListener('click',function(e){
     if(act==='dhikr'){ dhikrTap(+t.getAttribute('data-door'),+t.getAttribute('data-idx'),+t.getAttribute('data-c')); return; }
     if(act==='exitok'){ EXIT_OK=true; closeSheet(); location.hash=(t.getAttribute('data-href')||'#/home'); return; }
     if(act==='tbpreset'){ return; }
+    if(act==='tbadd'){
+      var txt=prompt('اكتب الذكر اللي عايز تضيفه');
+      if(txt===null) return;
+      txt=(txt||'').trim(); if(!txt) return;
+      var num=prompt('العدد المطلوب؟ (مثلاً 33 أو 100)', '33');
+      if(num===null) return;
+      var cnt=parseInt(num,10); if(!cnt||cnt<1) cnt=33; if(cnt>1000) cnt=1000;
+      var arr=store.get('deenna.tbc',[]);
+      if(arr.length>=8){ toast('الحد الأقصى ٨ أذكار'); return; }
+      arr.push({t:txt.slice(0,80),n:cnt});
+      store.set('deenna.tbc',arr);
+      var c2=store.get('deenna.tb',{p:0,n:0}); c2.p=5+arr.length-1; c2.n=0; store.set('deenna.tb',c2);
+      viewTasbih(); return;
+    }
+    if(act==='tbdel'){
+      var j=+t.getAttribute('data-i');
+      var arr2=store.get('deenna.tbc',[]);
+      arr2.splice(j,1); store.set('deenna.tbc',arr2);
+      var c3=store.get('deenna.tb',{p:0,n:0}); c3.p=0; c3.n=0; store.set('deenna.tb',c3);
+      viewTasbih(); return;
+    }
     if(act==='tbreset'){ store.set('deenna.tb',{p:store.get('deenna.tb',{p:0}).p,n:0}); viewTasbih(); return; }
     if(act==='vplay'){
       var box=document.getElementById('vbox'); if(!box) return;

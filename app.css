@@ -398,6 +398,11 @@ html[data-theme='dark'] .sheet-x{background:rgba(245,241,232,.08)}
 .presets{display:flex;gap:7px;flex-wrap:wrap;justify-content:center;margin:var(--sp-4) 0}
 .presets button{padding:8px 12px;border-radius:999px;border:1px solid var(--line-2);background:var(--surface);font-size:var(--fs-12)}
 .presets button.on{background:var(--emerald);color:var(--ivory);border-color:var(--emerald)}
+.presets .cchip{display:inline-flex;align-items:center;gap:2px;border:1px solid var(--line-2);border-radius:999px;background:var(--surface);padding-inline-end:4px}
+.presets .cchip button{border:0;background:transparent;padding:8px 6px 8px 12px}
+.presets .cchip button.on{background:transparent;color:var(--emerald-ink);font-weight:700}
+.presets .cchip .cdel{border:0;background:transparent;color:var(--ink-3);font-size:var(--fs-11);padding:4px 6px;line-height:1}
+.presets .cadd{border-style:dashed;color:var(--emerald-ink)}
 
 /* prayer */
 .pt{display:grid;grid-template-columns:1fr 1fr;gap:var(--sp-3);margin-top:var(--sp-4)}
