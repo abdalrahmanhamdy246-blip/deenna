@@ -438,6 +438,7 @@ var IC = {
   wake:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="13" r="5"/><path d="M12 2.8v2.4M4.6 6.2l1.7 1.7M19.4 6.2l-1.7 1.7M2.5 13H4M20 13h1.5M7 20.5l1.6-1.6M17 20.5l-1.6-1.6" stroke-linecap="round"/></svg>',
   beads:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="7.2" stroke-dasharray="2.4 2.6"/><circle cx="12" cy="3.4" r="1.6"/></svg>',
   shield:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 3.2 5.4 6v5.4c0 4.2 2.8 7.6 6.6 9.4 3.8-1.8 6.6-5.2 6.6-9.4V6z" stroke-linejoin="round"/><path d="M9.3 12.1l2 2 3.5-3.6" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+  nafs:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 20.2c-4.2-2.6-7.2-5.6-7.2-9A4.4 4.4 0 0 1 12 8.4a4.4 4.4 0 0 1 7.2 2.8c0 3.4-3 6.4-7.2 9z" stroke-linejoin="round"/><path d="M12 8.4V5.2" stroke-linecap="round"/></svg>',
   share:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="17.5" cy="6" r="2.6"/><circle cx="6.5" cy="12" r="2.6"/><circle cx="17.5" cy="18" r="2.6"/><path d="M8.9 10.7l6.3-3.4M8.9 13.3l6.3 3.4" stroke-linecap="round"/></svg>',
   book2:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H19v15H6.5A2.5 2.5 0 0 0 4 20.5z" stroke-linejoin="round"/><path d="M8.2 7h7.2M8.2 10.4h5" stroke-linecap="round"/></svg>'
 };
@@ -600,12 +601,36 @@ var MORE_GROUPS=[
     ['#/arbaeen','book2','الأربعون النووية','٤٢ حديثاً بنصها وشرحها'],
     ['#/ruqya','shield','الرقية الشرعية','آيات وأدعية بمراجعها'],
     ['#/fasting','prayer','الصيام','أيام الصيام وفضلها ومواعيدها'],
-    ['#/tasbih','beads','المسبحة','عدّاد تسبيح يشتغل أوفلاين']
+    ['#/tasbih','beads','المسبحة','عدّاد تسبيح يشتغل أوفلاين'],
+    ['#/nafs','nafs','الجانب النفسي','دورات مختارة بروابطها']
   ]],
   ['إعدادات',[
     ['#/settings','more','الإعدادات','الشكل والمكان والبيانات']
   ]]
 ];
+function viewNafs(){
+  navBar('more');
+  loader('بجلب الدورات…');
+  data('nafs').then(function(list){
+    var items=(list&&list.items)?list.items:(Array.isArray(list)?list:[]);
+    var h=topbar('الجانب النفسي','',{back:true});
+    if(!items.length){
+      h+='<div class="card"><div class="card-h"><span class="dot"></span>الدورات</div>'+
+         '<div class="small">المحتوى هنا لسه بيُضاف. كل دورة هتظهر بكارت: عنوانها، سطر وصف، وزرار يفتح رابطها.</div></div>';
+    }else{
+      for(var i=0;i<items.length;i++){
+        var it=items[i]||{};
+        h+='<div class="card" style="margin-bottom:12px">'+
+           '<div style="font-weight:700;font-size:var(--fs-17);margin-bottom:5px">'+esc(it.title||'')+'</div>'+
+           (it.desc?'<div style="color:var(--ink-3);font-size:var(--fs-13);line-height:1.75;margin-bottom:11px">'+esc(it.desc)+'</div>':'')+
+           (it.url?'<a class="btn wide" style="display:block;text-align:center;text-decoration:none" href="'+esc(it.url)+'" target="_blank" rel="noopener">افتح</a>':'')+
+           '</div>';
+      }
+    }
+    h+='<div class="note">الروابط بتفتح في تاب جديد. المحتوى من مصدره زي ما هو.</div>';
+    appEl.innerHTML=h;
+  }).catch(fail);
+}
 function viewMore(){
   navBar('more');
   var h=topbar('المزيد','كل الأقسام والإعدادات'), g, i;
@@ -2994,6 +3019,7 @@ function route(){
   if(r==='stats') return viewStats();
   if(r==='ramadan') return viewRamadan();
   if(r==='wird') return viewWird();
+  if(r==='nafs') return viewNafs();
   if(r==='quran') return a?viewSurah(a):viewQuran();
   if(r==='adhkar') return a?viewDoor(a):viewAdhkar();
   if(r==='tasbih') return viewTasbih();
