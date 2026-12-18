@@ -438,10 +438,12 @@ var IC = {
   wake:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="13" r="5"/><path d="M12 2.8v2.4M4.6 6.2l1.7 1.7M19.4 6.2l-1.7 1.7M2.5 13H4M20 13h1.5M7 20.5l1.6-1.6M17 20.5l-1.6-1.6" stroke-linecap="round"/></svg>',
   beads:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="7.2" stroke-dasharray="2.4 2.6"/><circle cx="12" cy="3.4" r="1.6"/></svg>',
   shield:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 3.2 5.4 6v5.4c0 4.2 2.8 7.6 6.6 9.4 3.8-1.8 6.6-5.2 6.6-9.4V6z" stroke-linejoin="round"/><path d="M9.3 12.1l2 2 3.5-3.6" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+  share:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="17.5" cy="6" r="2.6"/><circle cx="6.5" cy="12" r="2.6"/><circle cx="17.5" cy="18" r="2.6"/><path d="M8.9 10.7l6.3-3.4M8.9 13.3l6.3 3.4" stroke-linecap="round"/></svg>',
   book2:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H19v15H6.5A2.5 2.5 0 0 0 4 20.5z" stroke-linejoin="round"/><path d="M8.2 7h7.2M8.2 10.4h5" stroke-linecap="round"/></svg>'
 };
 
 /* ============================ إطار الصفحة ============================ */
+var FQ=(function(){ try{ var v=getComputedStyle(document.documentElement).getPropertyValue('--font-quran').trim(); return v||'serif'; }catch(e){ return 'serif'; } })();
 var LOGO='data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMTAyNCIgaGVpZ2h0PSIxMDI0IiB2aWV3Qm94PSIwIDAgMTAyNCAxMDI0IiB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciPgo8ZGVmcz4KICA8bGluZWFyR3JhZGllbnQgaWQ9ImJnYSIgeDE9IjAiIHkxPSIwIiB4Mj0iMSIgeTI9IjEiPgogICAgPHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSIjMUM1RjREIi8+PHN0b3Agb2Zmc2V0PSIuNDUiIHN0b3AtY29sb3I9IiMxMjNGMzUiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiMwQjI0MjIiLz4KICA8L2xpbmVhckdyYWRpZW50PgogIDxsaW5lYXJHcmFkaWVudCBpZD0iZ2RhIiB4MT0iMCIgeTE9IjAiIHgyPSIwIiB5Mj0iMSI+CiAgICA8c3RvcCBvZmZzZXQ9IjAiIHN0b3AtY29sb3I9IiNFQkQzQTMiLz48c3RvcCBvZmZzZXQ9Ii41IiBzdG9wLWNvbG9yPSIjRDRBRjcwIi8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjQjk4RjRDIi8+CiAgPC9saW5lYXJHcmFkaWVudD4KICA8bGluZWFyR3JhZGllbnQgaWQ9InBnYSIgeDE9IjAiIHkxPSIwIiB4Mj0iMCIgeTI9IjEiPgogICAgPHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSIjRkZGRkZGIi8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjRUZFOURDIi8+CiAgPC9saW5lYXJHcmFkaWVudD4KICA8cmFkaWFsR3JhZGllbnQgaWQ9ImdsYSIgY3g9Ii41IiBjeT0iLjUiIHI9Ii41Ij4KICAgIDxzdG9wIG9mZnNldD0iMCIgc3RvcC1jb2xvcj0iI0Q0QUY3MCIgc3RvcC1vcGFjaXR5PSIuMzQiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiNENEFGNzAiIHN0b3Atb3BhY2l0eT0iMCIvPgogIDwvcmFkaWFsR3JhZGllbnQ+CiAgPHBhdHRlcm4gaWQ9InBhdGEiIHdpZHRoPSIyNTYiIGhlaWdodD0iMjU2IiBwYXR0ZXJuVW5pdHM9InVzZXJTcGFjZU9uVXNlIj4KICAgIDxnIGZpbGw9Im5vbmUiIHN0cm9rZT0iI0Q0QUY3MCIgc3Ryb2tlLXdpZHRoPSIyLjIiIG9wYWNpdHk9Ii4xMyI+CiAgICAgIDxyZWN0IHg9IjQ4IiB5PSI0OCIgd2lkdGg9IjE2MCIgaGVpZ2h0PSIxNjAiLz4KICAgICAgPHJlY3QgeD0iNDgiIHk9IjQ4IiB3aWR0aD0iMTYwIiBoZWlnaHQ9IjE2MCIgdHJhbnNmb3JtPSJyb3RhdGUoNDUgMTI4IDEyOCkiLz4KICAgIDwvZz4KICA8L3BhdHRlcm4+CiAgPG1hc2sgaWQ9ImNyYSI+CiAgICA8cmVjdCB3aWR0aD0iMTAyNCIgaGVpZ2h0PSIxMDI0IiBmaWxsPSIjMDAwIi8+CiAgICA8Y2lyY2xlIGN4PSI1MTIiIGN5PSIzNjgiIHI9Ijg0IiBmaWxsPSIjZmZmIi8+CiAgICA8Y2lyY2xlIGN4PSI1MzQiIGN5PSIzNDgiIHI9IjcwIiBmaWxsPSIjMDAwIi8+CiAgPC9tYXNrPgo8L2RlZnM+CjxyZWN0IHdpZHRoPSIxMDI0IiBoZWlnaHQ9IjEwMjQiIHJ4PSIyMjgiIGZpbGw9InVybCgjYmdhKSIvPgo8cmVjdCB3aWR0aD0iMTAyNCIgaGVpZ2h0PSIxMDI0IiByeD0iMjI4IiBmaWxsPSJ1cmwoI3BhdGEpIi8+CjxjaXJjbGUgY3g9IjMwMCIgY3k9IjI0MCIgcj0iMzMwIiBmaWxsPSJ1cmwoI2dsYSkiLz4KPGc+CiAgPHJlY3Qgd2lkdGg9IjEwMjQiIGhlaWdodD0iMTAyNCIgZmlsbD0idXJsKCNnZGEpIiBtYXNrPSJ1cmwoI2NyYSkiLz4KICA8cGF0aCBkPSJNNTEyIDYwNCBDIDQ0OCA1NzAgMzUwIDU1OCAyNTAgNTY2IEwyNTAgNzMwIEMgMzUwIDcyMiA0NDggNzQwIDUxMiA3ODYgWiIgZmlsbD0idXJsKCNwZ2EpIi8+CiAgPHBhdGggZD0iTTUxMiA2MDQgQyA1NzYgNTcwIDY3NCA1NTggNzc0IDU2NiBMNzc0IDczMCBDIDY3NCA3MjIgNTc2IDc0MCA1MTIgNzg2IFoiIGZpbGw9InVybCgjcGdhKSIvPgogIDxwYXRoIGQ9Ik01MTIgNjA0IFYgNzg2IiBzdHJva2U9InVybCgjZ2RhKSIgc3Ryb2tlLXdpZHRoPSIxMCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+CiAgPHBhdGggZD0iTTI5MiA2MDYgQyAzNTIgNTk4IDQyNCA2MDYgNDY2IDYyNCIgc3Ryb2tlPSIjMTIzRjM1IiBzdHJva2Utb3BhY2l0eT0iLjE0IiBzdHJva2Utd2lkdGg9IjciIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgZmlsbD0ibm9uZSIvPgogIDxwYXRoIGQ9Ik03MzIgNjA2IEMgNjcyIDU5OCA2MDAgNjA2IDU1OCA2MjQiIHN0cm9rZT0iIzEyM0YzNSIgc3Ryb2tlLW9wYWNpdHk9Ii4xNCIgc3Ryb2tlLXdpZHRoPSI3IiBzdHJva2UtbGluZWNhcD0icm91bmQiIGZpbGw9Im5vbmUiLz4KPC9nPgo8L3N2Zz4=';
 function topbar(title, sub, opts){
   opts = opts||{};
@@ -487,7 +489,7 @@ function viewHome(){
       '<span><span class="qt">سورة الكهف</span><span class="qs">جمعة مباركة — اقرأ سورة الكهف</span></span><span class="chev">‹</span></a>');
   }
   q.push('<a class="qrow" href="#/adhkar"><span class="ic">'+IC.adhkar+'</span>'+
-    '<span><span class="qt">أذكار الصباح والمساء</span><span class="qs">الصباح لوحده والمساء لوحده</span></span><span class="chev">‹</span></a>');
+    '<span><span class="qt">الأذكار</span><span class="qs">صباح ومساء وأذكار المسلم</span></span><span class="chev">‹</span></a>');
   q.push('<a class="qrow" href="#/muhasaba"><span class="ic">'+IC.prayer+'</span>'+
     '<span><span class="qt">محاسبة النفس</span><span class="qs">صلواتك وصيامك وورد أذكارك</span></span><span class="chev">‹</span></a>');
   q.push('<a class="qrow" href="#/quiz/daily"><span class="ic">'+IC.quiz+'</span>'+
@@ -1258,6 +1260,74 @@ function setDhikr(doorId,idx,v){
   saveP();
 }
 var curDoor=null, EXIT_OK=false, SKIP_HASH=null;
+/* ============================ مشاركة الذكر كصورة ============================ */
+function wrapLines(ctx,text,maxW){
+  var words=text.split(/\s+/), lines=[], line='';
+  for(var i=0;i<words.length;i++){
+    if(!words[i]) continue;
+    var t=line?line+' '+words[i]:words[i];
+    if(ctx.measureText(t).width>maxW && line){ lines.push(line); line=words[i]; }
+    else line=t;
+  }
+  if(line) lines.push(line);
+  return lines;
+}
+function shareDhikr(doorId,idx){
+  data('adhkar').then(function(A){
+    var d=null,i,j,it=null;
+    for(i=0;i<A.length;i++) if(A[i].id===doorId) d=A[i];
+    if(!d) return;
+    for(j=0;j<d.items.length;j++) if(j===idx) it=d.items[j];
+    if(!it) return;
+    var W=1080,H=1350;
+    var c=document.createElement('canvas'); c.width=W; c.height=H;
+    var x=c.getContext('2d');
+    var g=x.createLinearGradient(0,0,W,H);
+    g.addColorStop(0,'#132234'); g.addColorStop(.55,'#101C2B'); g.addColorStop(1,'#0B1520');
+    x.fillStyle=g; x.fillRect(0,0,W,H);
+    /* إطار ذهبي مزدوج */
+    x.strokeStyle='#D4AF70';
+    x.globalAlpha=.30; x.lineWidth=2; x.strokeRect(34,34,W-68,H-68);
+    x.globalAlpha=.55; x.lineWidth=1.6; x.strokeRect(52,52,W-104,H-104);
+    x.globalAlpha=1;
+    /* معين ذهبي أعلى */
+    x.save(); x.translate(W/2,150); x.rotate(Math.PI/4);
+    x.strokeStyle='#D4AF70'; x.lineWidth=2.4; x.strokeRect(-13,-13,26,26);
+    x.restore();
+    x.fillStyle='#D4AF70'; x.textAlign='center'; x.textBaseline='middle';
+    x.font='600 34px '+FQ;
+    x.fillText(d.title||'ذكر', W/2, 240);
+    /* النص */
+    var maxW=W-240, fs=48, lines, lh;
+    do{
+      x.font='400 '+fs+'px '+FQ;
+      lines=wrapLines(x,it.t,maxW);
+      lh=Math.round(fs*1.95);
+    } while(lines.length*lh > 780 && fs>26 && (fs-=3)>26);
+    var startY=Math.round(H/2 - (lines.length*lh)/2 + lh/2) - 10;
+    x.fillStyle='#F5F1E8'; x.textAlign='center'; x.textBaseline='middle';
+    for(i=0;i<lines.length;i++) x.fillText(lines[i], W/2, startY+i*lh);
+    /* التذييل */
+    x.fillStyle='#D4AF70'; x.font='600 32px '+FQ; x.fillText('ديننا', W/2, H-190);
+    x.fillStyle='rgba(245,241,232,.62)'; x.font='400 24px '+FQ;
+    x.fillText('أذكار من «حصن المسلم»', W/2, H-145);
+    if(it.c>1){ x.fillStyle='rgba(245,241,232,.5)'; x.font='400 22px '+FQ; x.fillText('تُقال '+arNum(it.c)+' مرات', W/2, H-108); }
+    c.toBlob(function(b){
+      if(!b){ toast('مقدرتش أجهز الصورة'); return; }
+      var name='deenna-dhikr-'+doorId+'-'+idx+'.png';
+      var f=null;
+      try{ f=new File([b],name,{type:'image/png'}); }catch(e){}
+      if(f && navigator.canShare && navigator.canShare({files:[f]})){
+        navigator.share({files:[f],title:'ذكر من ديننا'}).catch(function(){});
+        return;
+      }
+      var u=URL.createObjectURL(b), a2=document.createElement('a');
+      a2.href=u; a2.download=name; document.body.appendChild(a2); a2.click();
+      setTimeout(function(){ URL.revokeObjectURL(u); a2.remove(); },1500);
+      toast('الصورة نزلت — تقدر تبعتها');
+    },'image/png');
+  }).catch(fail);
+}
 function viewDoor(id){
   navBar('adhkar');
   id=+id;
@@ -1278,6 +1348,7 @@ function viewDoor(id){
       h+='<div class="dh'+(done?' done':'')+'" data-door="'+id+'" data-idx="'+jj+'" data-c="'+it.c+'">'+
         '<div class="txt">'+esc(it.t)+'</div>'+
         '<div class="ft"><span class="pill">'+arNum(it.c)+(it.c>1?' مرات':' مرة')+'</span>'+
+        '<button class="dhshare" type="button" data-act="share" data-door="'+id+'" data-idx="'+jj+'" aria-label="مشاركة الذكر كصورة">'+IC.share+'</button>'+
         '<button class="dhring'+(done?' on':'')+'" type="button" data-act="dhikr" data-door="'+id+'" data-idx="'+jj+'" data-c="'+it.c+'" aria-label="عدّ الذكر">'+
           '<svg viewBox="0 0 44 44" aria-hidden="true"><circle class="rb" cx="22" cy="22" r="19"/>'+
           '<circle class="rf" id="dr-'+id+'-'+jj+'" cx="22" cy="22" r="19" style="stroke-dasharray:119.4;stroke-dashoffset:'+off+'"/></svg>'+
@@ -2997,6 +3068,7 @@ document.addEventListener('click',function(e){
       if(location.hash.indexOf('settings')>-1) viewSettings(); return; }
     if(act==='retry'){ route(); return; }
     if(act==='name'){ openName(t.getAttribute('data-i')); return; }
+    if(act==='share'){ shareDhikr(+t.getAttribute('data-door'),+t.getAttribute('data-idx')); return; }
     if(act==='dhikr'){ dhikrTap(+t.getAttribute('data-door'),+t.getAttribute('data-idx'),+t.getAttribute('data-c')); return; }
     if(act==='exitok'){ EXIT_OK=true; closeSheet(); location.hash=(t.getAttribute('data-href')||'#/home'); return; }
     if(act==='tbpreset'){ return; }
