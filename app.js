@@ -440,6 +440,7 @@ var IC = {
   wake:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="13" r="5"/><path d="M12 2.8v2.4M4.6 6.2l1.7 1.7M19.4 6.2l-1.7 1.7M2.5 13H4M20 13h1.5M7 20.5l1.6-1.6M17 20.5l-1.6-1.6" stroke-linecap="round"/></svg>',
   beads:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="7.2" stroke-dasharray="2.4 2.6"/><circle cx="12" cy="3.4" r="1.6"/></svg>',
   shield:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 3.2 5.4 6v5.4c0 4.2 2.8 7.6 6.6 9.4 3.8-1.8 6.6-5.2 6.6-9.4V6z" stroke-linejoin="round"/><path d="M9.3 12.1l2 2 3.5-3.6" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+  dua:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M8 13.5V6.2a1.4 1.4 0 0 1 2.8 0v5.1" stroke-linecap="round"/><path d="M10.8 11V5.4a1.4 1.4 0 0 1 2.8 0v5.6" stroke-linecap="round"/><path d="M13.6 11V6.6a1.4 1.4 0 0 1 2.8 0V13" stroke-linecap="round"/><path d="M16.4 9.8a1.4 1.4 0 0 1 2.8 0v3.6c0 4.1-2.9 7.1-7 7.1s-6.2-2.4-6.2-5.4v-2.2" stroke-linecap="round"/></svg>',
   nafs:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 20.2c-4.2-2.6-7.2-5.6-7.2-9A4.4 4.4 0 0 1 12 8.4a4.4 4.4 0 0 1 7.2 2.8c0 3.4-3 6.4-7.2 9z" stroke-linejoin="round"/><path d="M12 8.4V5.2" stroke-linecap="round"/></svg>',
   share:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="17.5" cy="6" r="2.6"/><circle cx="6.5" cy="12" r="2.6"/><circle cx="17.5" cy="18" r="2.6"/><path d="M8.9 10.7l6.3-3.4M8.9 13.3l6.3 3.4" stroke-linecap="round"/></svg>',
   book2:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H19v15H6.5A2.5 2.5 0 0 0 4 20.5z" stroke-linejoin="round"/><path d="M8.2 7h7.2M8.2 10.4h5" stroke-linecap="round"/></svg>'
@@ -604,12 +605,34 @@ var MORE_GROUPS=[
     ['#/ruqya','shield','الرقية الشرعية','آيات وأدعية بمراجعها'],
     ['#/fasting','prayer','الصيام','أيام الصيام وفضلها ومواعيدها'],
     ['#/tasbih','beads','المسبحة','عدّاد تسبيح يشتغل أوفلاين'],
-    ['#/nafs','nafs','الجانب النفسي','دورات مختارة بروابطها']
+    ['#/nafs','nafs','الجانب النفسي','دورات مختارة بروابطها'],
+    ['#/dua','dua','الأدعية','أدعية القرآن والسنة مرتبة بالحاجة']
   ]],
   ['إعدادات',[
     ['#/settings','more','الإعدادات','الشكل والمكان والبيانات']
   ]]
 ];
+function viewDua(){
+  navBar('more');
+  loader('بجلب الأدعية…');
+  data('dua').then(function(groups){
+    var h=topbar('الأدعية','مرتبة بالحاجة',{back:true});
+    var i,j,g;
+    for(i=0;i<groups.length;i++){
+      g=groups[i];
+      h+='<div class="section"><h3>'+esc(g.need)+'</h3></div>';
+      for(j=0;j<g.items.length;j++){
+        var it=g.items[j];
+        h+='<div class="card" style="margin-bottom:10px">'+
+           '<div style="font-family:var(--font-quran);font-size:var(--dhsize,19px);line-height:2.6;margin-bottom:8px">'+esc(it.t)+'</div>'+
+           '<div style="font-size:var(--fs-11);color:var(--gold-ink)">'+esc(it.s)+'</div>'+
+           '</div>';
+      }
+    }
+    h+='<div class="note">الأدعية من القرآن الكريم بنصها ومن كتاب «حصن المسلم» للشيخ سعيد بن علي بن وهف القحطاني (hisnmuslim.com)، وكل دعاء مكتوب مصدره تحته.</div>';
+    appEl.innerHTML=h;
+  }).catch(fail);
+}
 function viewNafs(){
   navBar('more');
   loader('بجلب الدورات…');
@@ -3026,6 +3049,7 @@ function route(){
   if(r==='ramadan') return viewRamadan();
   if(r==='wird') return viewWird();
   if(r==='nafs') return viewNafs();
+  if(r==='dua') return viewDua();
   if(r==='quran') return a?viewSurah(a):viewQuran();
   if(r==='adhkar') return a?viewDoor(a):viewAdhkar();
   if(r==='tasbih') return viewTasbih();
