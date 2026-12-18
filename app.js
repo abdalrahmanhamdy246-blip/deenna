@@ -1244,6 +1244,66 @@ function drawSurahList(Q){
   }
   list.innerHTML = rows || '<div class="empty">مفيش سورة بالاسم ده</div>';
 }
+/* ============================ وضع المصحف ============================ */
+/* تقسيم الصفحات هو تقسيم مصحف المدينة الحقيقي (٦٠٤ صفحة)، لكن التخطيط هنا
+   ستايل قراءة: علامات آيات مزخرفة وعناوين سور وأرقام صفحات — مش الصفحة
+   المطبوعة سطر بسطر. */
+var MSH=null;
+function mushafMeta(){ return MSH?Promise.resolve(MSH):data('mushaf').then(function(j){ MSH=j; return j; }); }
+function juzOfVerse(s,a){
+  var out={juz:1,hizb:1}, i;
+  if(!MSH) return out;
+  for(i=0;i<MSH.juz.length;i++){ var j=MSH.juz[i]; if(j[0]<s||(j[0]===s&&j[1]<=a)) out.juz=j[2]; }
+  for(i=0;i<MSH.hizb.length;i++){ var hz=MSH.hizb[i]; if(hz[0]<s||(hz[0]===s&&hz[1]<=a)) out.hizb=hz[2]; }
+  return out;
+}
+function pageOfSurah(s){
+  return data('pages').then(function(PG){
+    for(var i=0;i<PG.length;i++){ if(PG[i][1]<=s&&s<=PG[i][3]) return PG[i][0]; }
+    return 1;
+  });
+}
+function viewMushaf(arg){
+  navBar('quran');
+  loader('بجلب الصفحة…');
+  Promise.all([data('pages'),mushafMeta(),qmeta()]).then(function(R){
+    var PG=R[0], Q=R[2];
+    var page=+arg||1;
+    if(!(page>=1&&page<=PG.length)){
+      return pageOfSurah(+arg||1).then(function(pp){ location.hash='#/mushaf/'+pp; });
+    }
+    var row=PG[page-1], s1=row[1], a1=row[2], s2=row[3], a2=row[4];
+    var starts=juzOfVerse(s1,a1);
+    var jobs=[], s;
+    for(s=s1;s<=s2;s++) jobs.push(surahText(s));
+    Promise.all(jobs).then(function(texts){
+      var h=topbar('المصحف','الجزء '+arNum(starts.juz)+' · الحزب '+arNum(starts.hizb),{back:true});
+      h+='<div class="msh">';
+      for(s=s1;s<=s2;s++){
+        var ay=texts[s-s1], from=(s===s1?a1:1), to=(s===s2?a2:Q.meta[s-1].count), i;
+        if(from===1){
+          h+='<div class="msh-sh"><div class="msh-sn">سورة '+esc(Q.meta[s-1].name)+'</div>'+
+             '<div class="msh-sm">'+esc(Q.meta[s-1].type)+' · '+arNum(Q.meta[s-1].count)+' آية</div></div>';
+          if(s!==1&&s!==9) h+='<div class="bism">بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ</div>';
+        }
+        h+='<div class="qtext msh-t" style="font-size:'+S.qsize+'px">';
+        for(i=from-1;i<to;i++){
+          h+='<span class="ayah" data-sid="'+s+'" data-i="'+(i+1)+'">'+wordSpans(ay[i],s,i+1)+
+             '<span class="an mo" data-sid="'+s+'" data-i="'+(i+1)+'">'+arNum(i+1)+'</span></span> ';
+        }
+        h+='</div>';
+      }
+      h+='<div class="msh-ft"><span>صفحة '+arNum(page)+' من '+arNum(PG.length)+'</span></div>';
+      h+='<div class="msh-nav">'+
+         (page>1?'<a class="btn ghost" href="#/mushaf/'+(page-1)+'">الصفحة السابقة</a>':'<span></span>')+
+         (page<PG.length?'<a class="btn ghost" href="#/mushaf/'+(page+1)+'">الصفحة التالية</a>':'<span></span>')+
+         '</div>';
+      h+='<div class="note">وضع المصحف: تقسيم الصفحات هو تقسيم مصحف المدينة (٦٠٤ صفحة)، لكن ده <b>ستايل قراءة</b> — علامات آيات وعناوين سور وأرقام صفحات — مش تخطيط الصفحة المطبوعة سطر بسطر. دوس على أي كلمة تسمع نطقها، وعلى رقم الآية تفتح تفسيرها.</div>';
+      appEl.innerHTML=h;
+      window.scrollTo(0,0);
+    }).catch(fail);
+  }).catch(fail);
+}
 function viewSurah(n){
   navBar('quran');
   n=+n||1;
@@ -1253,6 +1313,7 @@ function viewSurah(n){
     return surahText(n).then(function(ay){
     var h=topbar('سورة '+m.name, m.type+' · '+arNum(m.count)+' آية',{back:true});
     h+='<div class="readerbar"><div class="b">'+
+       '<a class="btn ghost" href="#/mushaf/'+n+'" style="padding:6px 10px;font-size:var(--fs-12);text-decoration:none">وضع المصحف</a>'+
        '<button data-act="qsize" data-d="1" aria-label="تكبير">أ+</button>'+
        '<button data-act="qsize" data-d="-1" aria-label="تصغير">أ−</button></div>'+
        '<div class="tiny muted">كلمة = نطقها · رقم الآية = التفسير</div></div>';
@@ -3166,6 +3227,7 @@ function route(){
   if(r==='nafs') return viewNafs();
   if(r==='dua') return viewDua();
   if(r==='quran') return a?viewSurah(a):viewQuran();
+  if(r==='mushaf') return viewMushaf(a);
   if(r==='adhkar') return a?viewDoor(a):viewAdhkar();
   if(r==='tasbih') return viewTasbih();
   if(r==='prayer') return viewPrayer();

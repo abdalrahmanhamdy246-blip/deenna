@@ -834,3 +834,21 @@ html[data-theme='dark'] #splash .spl-n{color:var(--gold)}
 .hf .hfplay.on{background:var(--emerald);color:var(--ivory);border-color:var(--emerald)}
 html[data-theme='dark'] .hf .hfplay{color:var(--gold)}
 html[data-theme='dark'] .hf .hfplay.on{background:var(--gold);color:#0C1725;border-color:var(--gold)}
+
+/* ============================ وضع المصحف ============================ */
+.msh{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-card);
+  padding:14px 14px 10px;margin-bottom:12px}
+.msh-sh{text-align:center;margin:10px 0 8px;padding:8px 6px;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.msh-sh:first-child{margin-top:0;border-top:0}
+.msh-sn{font-family:var(--font-quran);font-size:var(--fs-21);color:var(--emerald-ink);font-weight:700}
+html[data-theme='dark'] .msh-sn{color:var(--gold)}
+.msh-sm{font-size:var(--fs-11);color:var(--ink-3);margin-top:2px}
+.msh-t{text-align:justify;text-align-last:center}
+.msh .an.mo{display:inline-flex;align-items:center;justify-content:center;width:1.75em;height:1.75em;
+  vertical-align:middle;margin:0 .22em;border-radius:50%;border:1px solid rgba(212,175,112,.75);
+  background:radial-gradient(circle at 50% 35%,rgba(212,175,112,.22),rgba(212,175,112,.04) 70%);
+  font-family:var(--font-num);font-size:.52em;color:var(--gold-ink);font-weight:700;line-height:1}
+.msh-ft{text-align:center;font-family:var(--font-num);font-size:var(--fs-11);color:var(--ink-3);
+  margin:10px 0 4px;padding-top:8px;border-top:1px solid var(--line)}
+.msh-nav{display:flex;gap:8px;justify-content:space-between;margin-bottom:12px}
+.msh-nav .btn{flex:1;text-align:center;text-decoration:none}
