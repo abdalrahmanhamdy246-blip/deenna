@@ -858,6 +858,7 @@ html[data-theme='dark'] .msh-sn{color:var(--gold)}
 .msh-ln{display:block;text-align:justify;text-align-last:justify;
   white-space:normal;font-family:var(--font-quran);
   font-size:calc(var(--qsize,26px) * .88);line-height:2.5;padding:2px 0}
+.msh-ln.short{text-align-last:center}
 .msh-ln .w{cursor:pointer}
 .msh-ln .msh-mk{color:var(--gold-ink);font-size:.8em}
 .msh-ln .an.mo{width:1.6em;height:1.6em;font-size:.46em;margin:0 .1em}

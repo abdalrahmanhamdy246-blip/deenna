@@ -1284,7 +1284,8 @@ function renderMushafPage(page,PG,Q){
            '<div class="msh-sm">'+esc(Q.meta[ss-1].type)+' · '+arNum(Q.meta[ss-1].count)+' آية</div></div>';
         if(ss!==1&&ss!==9) h+='<div class="bism">بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ</div>';
       }
-      h+='<div class="msh-ln">';
+      var wc=0; for(j=0;j<line.length;j++) wc+=(line[j][3]-line[j][2]+1);
+      h+='<div class="msh-ln'+(wc<6?' short':'')+'">';
       for(j=0;j<line.length;j++){
         var r=line[j], s=r[0], ay=r[1], w1=r[2], w2=r[3];
         var toks=String((T[s]||[])[ay-1]||'').split(/\s+/).filter(function(x){return x;});
