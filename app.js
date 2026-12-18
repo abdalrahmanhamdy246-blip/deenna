@@ -30,7 +30,8 @@ var P = store.get('deenna.progress', { lastRead:null, tasbih:{}, dhikr:{}, quiz:
 function saveS(){ store.set('deenna.settings', S); }
 function saveP(){ store.set('deenna.progress', P); }
 function applyTheme(){ document.documentElement.setAttribute('data-theme', S.theme==='dark'?'dark':'light');
-  var m=document.querySelector('meta[name="theme-color"]'); if(m) m.setAttribute('content', S.theme==='dark'?'#0a1310':'#0f4635'); }
+  var m=document.querySelector('meta[name="theme-color"]'); if(m) m.setAttribute('content', S.theme==='dark'?'#0a1310':'#0f4635');
+  try{ document.documentElement.style.setProperty('--dhsize',(S.dhsize||19)+'px'); }catch(e){} }
 
 
 /* ============================ صوت الافتتاح ============================ */
@@ -1878,7 +1879,11 @@ function viewSettings(){
      '<div class="row"><span><span class="t">صوت الإجابات</span><br><span class="s">«جزاكم الله خيرًا» و«الله يعلمك» — في المسابقات وأسئلة الدروس</span></span>'+
      '<button class="btn ghost" style="margin-inline-start:auto" data-act="qsnd">'+((S.qsnd===false)?'مقفول':'مفتوح')+'</button></div>'+
      '<div class="row"><span><span class="t">حجم خط القرآن</span><br><span class="s">'+arNum(S.qsize)+' بكسل</span></span>'+
-     '<span style="margin-inline-start:auto;display:flex;gap:6px"><button class="iconbtn" data-act="qsize" data-d="1">+</button><button class="iconbtn" data-act="qsize" data-d="-1">−</button></span></div></div>';
+     '<span style="margin-inline-start:auto;display:flex;gap:6px"><button class="iconbtn" data-act="qsize" data-d="1">+</button><button class="iconbtn" data-act="qsize" data-d="-1">−</button></span></div>'+
+     '<div style="font-family:var(--font-quran);font-size:'+S.qsize+'px;line-height:2.4;padding:10px 12px;border-radius:12px;background:var(--surface-2);margin:2px 0 12px">سُبْحَانَ اللَّهِ وَبِحَمْدِهِ، سُبْحَانَ اللَّهِ الْعَظِيمِ</div>'+
+     '<div class="row"><span><span class="t">حجم خط الأذكار</span><br><span class="s">'+arNum(S.dhsize||19)+' بكسل</span></span>'+
+     '<span style="margin-inline-start:auto;display:flex;gap:6px"><button class="iconbtn" data-act="dhsize" data-d="1">+</button><button class="iconbtn" data-act="dhsize" data-d="-1">−</button></span></div>'+
+     '<div style="font-family:var(--font-quran);font-size:'+(S.dhsize||19)+'px;line-height:2.4;padding:10px 12px;border-radius:12px;background:var(--surface-2);margin:2px 0 4px">أَعُوذُ بِاللَّهِ مِنَ الشَّيْطَانِ الرَّجِيمِ</div></div>';
   h+='<div class="card"><div class="card-h"><span class="dot"></span>صوت الأذان</div>'+
      '<div class="small">أذان كامل بصوت مؤذن حقيقي، محفوظ جوه التطبيق. بيتشغّل لما يدخل الوقت والتطبيق مفتوح.</div>'+
      '<div class="row"><span><span class="t">الأذان وقت الصلاة</span><br><span class="s">بيتشغّل أول ما يدخل الوقت</span></span>'+
@@ -2490,7 +2495,7 @@ function viewMuhasaba(){
   h+='<div class="card"><div class="card-h"><span class="dot"></span>آخر ٣٠ يوم</div><div class="muhgrid">'+cells+'</div>'+
      '<div class="note">كل مربع يوم، وكل ما يغمق يبقى اليوم أكمل. اضغط على أي يوم تشوفه أو تعلّم فيه.</div></div>';
   h+='<div class="card"><div class="card-h"><span class="dot"></span>حساب آخر ٣٠ يوم</div>'+
-     '<div class="muhstat"><span>الصلوات</span><b>'+arNum(p30)+' من '+arNum(150)+'</b></div>'+
+     '<div class="muhstat"><span>الصلوات</span><b>'+arNum(p30)+' / '+arNum(150)+'</b></div>'+
      '<div class="muhstat"><span>أيام صيام</span><b>'+arNum(f30)+'</b></div>'+
      '<div class="muhstat"><span>أيام فيها ورد أذكار</span><b>'+arNum(d30)+'</b></div>'+
      '<div class="muhstat"><span>أيام كاملة '+arNum(MUH_MAX)+'/'+arNum(MUH_MAX)+'</span><b>'+arNum(full)+'</b></div></div>';
@@ -2673,7 +2678,7 @@ function viewStats(){
   var st=trackStreak(T);
   var h=topbar('إحصائياتي','كل حاجة بتتابعها في مكان واحد');
   h+='<div class="card"><div class="card-h"><span class="dot"></span>الصلاة</div>'+
-     '<div class="muhstat"><span>صلوات آخر ٣٠ يوم</span><b>'+arNum(p30)+' من '+arNum(150)+'</b></div>'+
+     '<div class="muhstat"><span>صلوات آخر ٣٠ يوم</span><b>'+arNum(p30)+' / '+arNum(150)+'</b></div>'+
      '<div class="muhstat"><span>أيام كاملة متتابعة</span><b>'+(st?arNum(st)+' يوم':'—')+'</b></div>'+
      '<a class="btn ghost wide" href="#/muhasaba" style="margin-top:8px">افتح محاسبة النفس</a></div>';
   h+='<div class="card"><div class="card-h"><span class="dot"></span>الصيام والأذكار</div>'+
@@ -2818,6 +2823,8 @@ document.addEventListener('click',function(e){
     if(act==='qptoggle'){ qaToggle(QA.sid); return; }
     if(act==='qpstop'){ qaStop(); return; }
     if(act==='qpseek'){ qaSeek(e); return; }
+    if(act==='dhsize'){ S.dhsize=Math.min(28,Math.max(15,(S.dhsize||19)+(+t.getAttribute('data-d')))); saveS(); applyTheme();
+      if(location.hash.indexOf('settings')>-1) viewSettings(); else if(location.hash.indexOf('adhkar')>-1) route(); return; }
     if(act==='qsize'){ S.qsize=Math.min(34,Math.max(19,S.qsize+(+t.getAttribute('data-d'))*2)); saveS();
       var qt=document.getElementById('qt'); if(qt) qt.style.fontSize=S.qsize+'px'; else toast('حجم الخط: '+arNum(S.qsize));
       if(location.hash.indexOf('settings')>-1) viewSettings(); return; }
