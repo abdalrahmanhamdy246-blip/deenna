@@ -4,6 +4,17 @@
 
 /* ============================ أدوات ============================ */
 var appEl = document.getElementById('app');
+/* شاشة الافتتاح: مرة واحدة في الفتح البارد بس، ومابتلمسش أي حاجة بعدها */
+(function(){
+  var sp=document.getElementById('splash');
+  if(!sp) return;
+  var seen=false;
+  try{ seen=sessionStorage.getItem('deenna.splash')==='1'; }catch(e){}
+  if(seen){ sp.parentNode.removeChild(sp); return; }
+  try{ sessionStorage.setItem('deenna.splash','1'); }catch(e){}
+  setTimeout(function(){ sp.className='gone'; }, 620);
+  setTimeout(function(){ if(sp.parentNode) sp.parentNode.removeChild(sp); }, 980);
+})();
 var navEl = document.getElementById('nav');
 var sheetEl = document.getElementById('sheet');
 var toastEl = document.getElementById('toast');
@@ -2948,7 +2959,8 @@ function ramStore(){
   var v=store.get('deenna.ramadan',{});
   if(!v||typeof v!=='object') v={};
   if(!v.done||typeof v.done!=='object') v.done={};
-  if(!v.mode) v.mode='khatm';
+  if(!v.mode) v.mode='none';
+  if(!v.per) v.per={pages:20,ayahs:20};
   return v;
 }
 function ramSave(o){ store.set('deenna.ramadan',o); }
@@ -2968,6 +2980,16 @@ function ramDateTxt(){
   var d=ramDay(RAM_START);
   return arNum(d.getDate())+' '+RAM_MONTHS[d.getMonth()]+' '+arNum(d.getFullYear());
 }
+function ramPerBox(D){
+  var unit=(D.mode==='pages')?'صفحة':'آية';
+  var total=(D.mode==='pages')?604:6236;
+  var per=(D.per&&D.per[D.mode])||20;
+  var days=Math.ceil(total/per);
+  return '<div class="row" style="margin-top:6px"><span><span class="t">'+esc(unit)+' كل يوم</span><br><span class="s">'+arNum(per)+' '+esc(unit)+' — تخلص في حوالي '+arNum(days)+' يوم</span></span>'+
+    '<span style="margin-inline-start:auto;display:flex;gap:6px">'+
+    '<button class="iconbtn" data-act="ramper" data-d="1">+</button>'+
+    '<button class="iconbtn" data-act="ramper" data-d="-1">−</button></span></div>';
+}
 function viewRamadan(){
   navBar('more');
   var R=ramInfo(), D=ramStore(), h=topbar('خطة رمضان','١ رمضان ١٤٤٨ — '+ramDateTxt(),{back:true});
@@ -2976,13 +2998,19 @@ function viewRamadan(){
        '<div style="font-size:30px;font-weight:700;color:var(--emerald-ink);line-height:1.3">'+arNum(R.days)+'</div>'+
        '<div class="note" style="margin-top:2px">يوم على رمضان</div>'+
        '<div class="tiny" style="margin-top:8px">يبدأ بإذن الله '+ramDateTxt()+' — البداية الرسمية بتتعلن برؤية الهلال، فممكن تفرق يوم.</div></div>';
-    h+='<div class="card"><div class="card-h"><span class="dot"></span>هدفك في رمضان</div><div class="chips wrap">'+
-       '<button class="chip'+(D.mode==='khatm'?' on':'')+'" data-act="rammode" data-m="khatm">ختم القرآن — جزء كل يوم</button>'+
+    h+='<div class="card"><div class="card-h"><span class="dot"></span>هدفك في رمضان</div>'+
+       '<div class="tiny" style="margin-bottom:8px">مفيش هدف مفروض عليك — اختار اللي يناسبك، ولو مفيش اختيار يبقى مفيش خطة.</div>'+
+       '<div class="chips wrap">'+
+       '<button class="chip'+(D.mode==='none'?' on':'')+'" data-act="rammode" data-m="none">بدون خطة</button>'+
+       '<button class="chip'+(D.mode==='khatm'?' on':'')+'" data-act="rammode" data-m="khatm">ختم — جزء كل يوم</button>'+
+       '<button class="chip'+(D.mode==='pages'?' on':'')+'" data-act="rammode" data-m="pages">صفحات في اليوم</button>'+
+       '<button class="chip'+(D.mode==='ayahs'?' on':'')+'" data-act="rammode" data-m="ayahs">آيات في اليوم</button>'+
        '<button class="chip'+(D.mode==='hifz'?' on':'')+'" data-act="rammode" data-m="hifz">حفظ جزء أو سورة</button>'+
-       '</div><div class="note">'+(D.mode==='khatm'
-          ? 'كل يوم في رمضان بيبقى معاك جزء، والعدّاد بيوريك وصلت فين من ٣٠.'
-          : 'بنستخدم خطة الحفظ اللي عملتها: بنقسم اللي فاضل على أيام رمضان، وهدفك اليومي يبقى واضح.')+'</div>'+
-       (D.mode==='hifz' ? '<a class="btn ghost wide" href="#/hifz" style="margin-top:8px">افتح خطة الحفظ</a>' : '')+
+       '</div>'+
+       (D.mode==='none' ? '<div class="note">مفيش خطة محددة، ومفيش حاجة محسوبة عليك. اختار من فوق وقت ما تحب.</div>' : '')+
+       (D.mode==='khatm' ? '<div class="note">جزء كل يوم — ٣٠ جزء على ٣٠ يوم، والعدّاد بيوريك وصلت فين.</div>' : '')+
+       ((D.mode==='pages'||D.mode==='ayahs') ? ramPerBox(D) : '')+
+       (D.mode==='hifz' ? '<div class="note">بنستخدم خطة الحفظ اللي عملتها: بنقسم اللي فاضل على أيام رمضان.</div><a class="btn ghost wide" href="#/hifz" style="margin-top:8px">افتح خطة الحفظ</a>' : '')+
        '</div>';
     h+='<div class="card"><div class="note">الخطة بتفتح أول يوم رمضان، ومش هتلاقيها في الرئيسية قبل كده.</div></div>';
   }else if(R.phase==='in'){
@@ -3338,6 +3366,12 @@ document.addEventListener('click',function(e){
     if(act==='trk'){ muhToggle(trackDay(new Date()),t.getAttribute('data-k')); return; }
     if(act==='muh'){ muhToggle(t.getAttribute('data-d'),t.getAttribute('data-k')); return; }
     if(act==='muhday'){ muhDaySheet(t.getAttribute('data-d')); return; }
+    if(act==='ramper'){
+      var RP=ramStore(); var mm=RP.mode; var step=(mm==='pages')?1:5;
+      var cur=(RP.per&&RP.per[mm])||20;
+      cur=Math.max(step,Math.min(mm==='pages'?60:200,cur+(+t.getAttribute('data-d'))*step));
+      RP.per=RP.per||{}; RP.per[mm]=cur; ramSave(RP); viewRamadan(); return;
+    }
     if(act==='rammode'){ var RM=ramStore(); RM.mode=t.getAttribute('data-m'); ramSave(RM); viewRamadan(); return; }
     if(act==='ramdone'){ var RD=ramStore(); var rdi=ramInfo().day; if(RD.done[rdi]) delete RD.done[rdi]; else RD.done[rdi]=1;
       ramSave(RD); haptic(12); viewRamadan(); return; }

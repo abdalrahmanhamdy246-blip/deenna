@@ -815,3 +815,15 @@ html[data-theme='dark'] .muhbtn.on{background:var(--gold);border-color:var(--gol
 .hf.hid .hfa{filter:blur(7px);user-select:none}
 .hf .hfb{display:flex;gap:6px;margin-top:6px;flex-wrap:wrap}
 .hf .hfb .btn{padding:7px 10px;font-size:12px;flex:1;min-width:0}
+
+/* شاشة افتتاح قصيرة — تظهر مرة واحدة في الفتح البارد */
+#splash{position:fixed;inset:0;z-index:9999;display:grid;place-items:center;background:var(--bg);
+  transition:opacity .28s ease, visibility .28s ease;pointer-events:none}
+#splash.gone{opacity:0;visibility:hidden}
+#splash .spl-in{display:grid;justify-items:center;gap:10px;animation:splIn .42s ease both}
+#splash .spl-ic{width:88px;height:88px;border-radius:24px;box-shadow:0 8px 26px rgba(18,63,53,.18)}
+#splash .spl-n{font-family:var(--font-quran);font-size:26px;color:var(--emerald-ink);letter-spacing:.5px}
+html[data-theme='dark'] #splash .spl-n{color:var(--gold)}
+#splash .spl-t{font-size:var(--fs-12);color:var(--ink-3)}
+@keyframes splIn{from{opacity:0;transform:scale(.94)}to{opacity:1;transform:scale(1)}}
+@media (prefers-reduced-motion: reduce){#splash .spl-in{animation:none}}
