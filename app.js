@@ -1964,10 +1964,10 @@ function viewSettings(){
      '<button class="btn ghost" style="margin-inline-start:auto" data-act="kahf">'+(kahfOn()?'مفتوح':'مقفول')+'</button></div>'+
      '<div class="row"><span><span class="t">حجم خط القرآن</span><br><span class="s">'+arNum(S.qsize)+' بكسل</span></span>'+
      '<span style="margin-inline-start:auto;display:flex;gap:6px"><button class="iconbtn" data-act="qsize" data-d="1">+</button><button class="iconbtn" data-act="qsize" data-d="-1">−</button></span></div>'+
-     '<div style="font-family:var(--font-quran);font-size:'+S.qsize+'px;line-height:2.4;padding:10px 12px;border-radius:12px;background:var(--surface-2);margin:2px 0 12px">سُبْحَانَ اللَّهِ وَبِحَمْدِهِ، سُبْحَانَ اللَّهِ الْعَظِيمِ</div>'+
+     '<div style="font-family:var(--font-quran);font-size:'+S.qsize+'px;line-height:2.4;padding:10px 12px;border-radius:12px;background:var(--surface-2);margin:2px 0 12px;text-align:center">﴿وَقُل رَّبِّ زِدْنِي عِلْمًا﴾<div class="num" style="font-family:var(--font-ui);font-size:11px;color:var(--gold-ink);margin-top:2px">طه ١١٤</div></div>'+
      '<div class="row"><span><span class="t">حجم خط الأذكار</span><br><span class="s">'+arNum(S.dhsize||19)+' بكسل</span></span>'+
      '<span style="margin-inline-start:auto;display:flex;gap:6px"><button class="iconbtn" data-act="dhsize" data-d="1">+</button><button class="iconbtn" data-act="dhsize" data-d="-1">−</button></span></div>'+
-     '<div style="font-family:var(--font-quran);font-size:'+(S.dhsize||19)+'px;line-height:2.4;padding:10px 12px;border-radius:12px;background:var(--surface-2);margin:2px 0 4px">أَعُوذُ بِاللَّهِ مِنَ الشَّيْطَانِ الرَّجِيمِ</div></div>';
+     '<div style="font-family:var(--font-quran);font-size:'+(S.dhsize||19)+'px;line-height:2.6;padding:10px 12px;border-radius:12px;background:var(--surface-2);margin:2px 0 4px">سُبْحَانَ اللَّهِ وَبِحَمْدِهِ، سُبْحَانَ اللَّهِ الْعَظِيمِ<div style="font-family:var(--font-ui);font-size:11px;color:var(--ink-3);margin-top:2px">متفق عليه</div></div></div>';
   h+='<div class="card"><div class="card-h"><span class="dot"></span>صوت الأذان</div>'+
      '<div class="small">أذان كامل بصوت مؤذن حقيقي، محفوظ جوه التطبيق. بيتشغّل لما يدخل الوقت والتطبيق مفتوح.</div>'+
      '<div class="row"><span><span class="t">الأذان وقت الصلاة</span><br><span class="s">بيتشغّل أول ما يدخل الوقت</span></span>'+
