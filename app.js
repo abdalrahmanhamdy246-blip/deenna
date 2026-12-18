@@ -563,6 +563,7 @@ function viewMore(){
     ['#/muhasaba','prayer','محاسبة النفس','صلواتك وصيامك وورد أذكارك'],
     ['#/hifz','quran','خطة الحفظ','هدف يومي وتاريخ ختم'],
     ['#/stats','more','إحصائياتي','قرآنك وأذكارك وصلواتك في مكان واحد'],
+    ['#/ramadan','prayer','خطة رمضان','ختم القرآن أو حفظ جزء في الشهر'],
     ['#/sheikhs','stories','الدعاة والمشايخ','مواقعهم وقنواتهم الرسمية'],
     ['#/ask','learn','اسأل','بنوصلك لمصدر مفتوح'],
     ['#/course','learn','تعلم علوم شرعية','مسار: طهارة ← صلاة ← فقه'],
@@ -2707,6 +2708,84 @@ function viewStats(){
   }
 }
 
+/* ============================ خطة رمضان ============================ */
+/* ١ رمضان ١٤٤٨ = الاثنين ٨ فبراير ٢٠٢٧ (حساب فلكي: تحرّي الهلال مساء الأحد ٧ فبراير).
+   البداية الرسمية بتعلنها دار الإفتاء بعد الرؤية، فممكن تفرق يوم. */
+var RAM_START='2027-02-08', RAM_DAYS=30;
+var RAM_MONTHS=['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
+function ramStore(){
+  var v=store.get('deenna.ramadan',{});
+  if(!v||typeof v!=='object') v={};
+  if(!v.done||typeof v.done!=='object') v.done={};
+  if(!v.mode) v.mode='khatm';
+  return v;
+}
+function ramSave(o){ store.set('deenna.ramadan',o); }
+function ramDay(iso){
+  var p=String(iso).split('-');
+  return new Date(+p[0], +p[1]-1, +p[2]);
+}
+function ramInfo(){
+  var today=trackDay(new Date()), s=ramDay(RAM_START);
+  var e=new Date(s.getTime()); e.setDate(e.getDate()+RAM_DAYS-1);
+  var endKey=trackDay(e);
+  if(today<RAM_START) return {phase:'before', days:Math.round((s-ramDay(today))/86400000)};
+  if(today<=endKey) return {phase:'in', day:Math.round((ramDay(today)-s)/86400000)+1};
+  return {phase:'after'};
+}
+function ramDateTxt(){
+  var d=ramDay(RAM_START);
+  return arNum(d.getDate())+' '+RAM_MONTHS[d.getMonth()]+' '+arNum(d.getFullYear());
+}
+function viewRamadan(){
+  navBar('more');
+  var R=ramInfo(), D=ramStore(), h=topbar('خطة رمضان','١ رمضان ١٤٤٨ — '+ramDateTxt(),{back:true});
+  if(R.phase==='before'){
+    h+='<div class="card" style="text-align:center"><div class="card-h" style="justify-content:center"><span class="dot"></span>العد التنازلي</div>'+
+       '<div style="font-size:30px;font-weight:700;color:var(--emerald-ink);line-height:1.3">'+arNum(R.days)+'</div>'+
+       '<div class="note" style="margin-top:2px">يوم على رمضان</div>'+
+       '<div class="tiny" style="margin-top:8px">يبدأ بإذن الله '+ramDateTxt()+' — البداية الرسمية بتتعلن برؤية الهلال، فممكن تفرق يوم.</div></div>';
+    h+='<div class="card"><div class="card-h"><span class="dot"></span>هدفك في رمضان</div><div class="chips wrap">'+
+       '<button class="chip'+(D.mode==='khatm'?' on':'')+'" data-act="rammode" data-m="khatm">ختم القرآن — جزء كل يوم</button>'+
+       '<button class="chip'+(D.mode==='hifz'?' on':'')+'" data-act="rammode" data-m="hifz">حفظ جزء أو سورة</button>'+
+       '</div><div class="note">'+(D.mode==='khatm'
+          ? 'كل يوم في رمضان بيبقى معاك جزء، والعدّاد بيوريك وصلت فين من ٣٠.'
+          : 'بنستخدم خطة الحفظ اللي عملتها: بنقسم اللي فاضل على أيام رمضان، وهدفك اليومي يبقى واضح.')+'</div>'+
+       (D.mode==='hifz' ? '<a class="btn ghost wide" href="#/hifz" style="margin-top:8px">افتح خطة الحفظ</a>' : '')+
+       '</div>';
+    h+='<div class="card"><div class="note">الخطة بتفتح أول يوم رمضان، ومش هتلاقيها في الرئيسية قبل كده.</div></div>';
+  }else if(R.phase==='in'){
+    h+='<div class="card"><div class="card-h"><span class="dot"></span>يوم '+arNum(R.day)+' من رمضان</div>'+
+       '<div class="muhbar"><span style="width:'+Math.round(R.day/RAM_DAYS*100)+'%"></span></div>'+
+       '<div class="note">فاضل '+arNum(RAM_DAYS-R.day+1)+' يوم في الشهر</div></div>';
+    if(D.mode==='khatm'){
+      var done=Object.keys(D.done).length, isDone=!!D.done[R.day];
+      h+='<div class="card"><div class="card-h"><span class="dot"></span>جزء النهاردة</div>'+
+         '<div class="muhstat"><span>الجزء</span><b>'+arNum(R.day)+' من '+arNum(RAM_DAYS)+'</b></div>'+
+         '<div class="muhstat"><span>اللي خلصته</span><b>'+arNum(done)+' / '+arNum(RAM_DAYS)+'</b></div>'+
+         '<button class="btn '+(isDone?'':'ghost')+' wide" data-act="ramdone" style="margin-top:10px">'+(isDone?'✓ خلصت جزء النهاردة':'علّم إنك خلصت الجزء')+'</button>'+
+         '<div class="note">لو فاتك يوم، تقدر تعلّمه بعد كده من الشهر — العدد الكلي هو اللي بيفرق.</div></div>';
+    }else{
+      hifzList(hifzGet()||{s1:78,a1:1,s2:114,a2:0,per:5}).then(function(all){
+        var HG=hifzGet(), dn=HG?HG.done:{}, rem=0, i;
+        for(i=0;i<all.length;i++){ if(!dn[all[i].s+':'+all[i].a]) rem++; }
+        var left=Math.max(1,RAM_DAYS-R.day+1), per=Math.ceil(rem/left);
+        var box=document.getElementById('ramhifz');
+        if(box) box.innerHTML='<div class="muhstat"><span>فاضل من خطتك</span><b>'+arNum(rem)+' آية</b></div>'+
+          '<div class="muhstat"><span>هدفك اليومي لحد آخر الشهر</span><b>'+arNum(per)+' آية</b></div>'+
+          '<a class="btn wide" href="#/hifz" style="margin-top:10px">افتح خطة الحفظ</a>';
+      }).catch(function(){});
+      h+='<div class="card"><div class="card-h"><span class="dot"></span>حفظك في رمضان</div><div id="ramhifz"><div class="loader"><div class="spin"></div><div>لحظة…</div></div></div></div>';
+    }
+  }else{
+    h+='<div class="card" style="text-align:center"><div class="at" style="font-size:18px">رمضان '+arNum(1448)+' خلص</div>'+
+       '<div class="note">تقبّل الله. تقدر تفتح خطة الحفظ وتكمل عليها.</div>'+
+       '<a class="btn ghost wide" href="#/hifz" style="margin-top:10px">خطة الحفظ</a></div>';
+  }
+  h+='<div class="note">الخطة محفوظة على جهازك.</div>'+QUIET;
+  appEl.innerHTML=h;
+}
+
 /* ============================ الراوتر ============================ */
 var timers=[];
 function stopTimers(){ for(var i=0;i<timers.length;i++) clearInterval(timers[i]); timers=[]; }
@@ -2734,6 +2813,7 @@ function route(){
   if(r==='track' || r==='muhasaba') return viewMuhasaba();
   if(r==='hifz') return viewHifz();
   if(r==='stats') return viewStats();
+  if(r==='ramadan') return viewRamadan();
   if(r==='quran') return a?viewSurah(a):viewQuran();
   if(r==='adhkar') return a?viewDoor(a):viewAdhkar();
   if(r==='tasbih') return viewTasbih();
@@ -2907,6 +2987,9 @@ document.addEventListener('click',function(e){
     if(act==='trk'){ muhToggle(trackDay(new Date()),t.getAttribute('data-k')); return; }
     if(act==='muh'){ muhToggle(t.getAttribute('data-d'),t.getAttribute('data-k')); return; }
     if(act==='muhday'){ muhDaySheet(t.getAttribute('data-d')); return; }
+    if(act==='rammode'){ var RM=ramStore(); RM.mode=t.getAttribute('data-m'); ramSave(RM); viewRamadan(); return; }
+    if(act==='ramdone'){ var RD=ramStore(); var rdi=ramInfo().day; if(RD.done[rdi]) delete RD.done[rdi]; else RD.done[rdi]=1;
+      ramSave(RD); haptic(12); viewRamadan(); return; }
     if(act==='hfpre'){ var hi=+t.getAttribute('data-i'), hp=HIFZ_PRESETS[hi];
       HIFZ_SEL={s1:hp[1],a1:1,s2:hp[2],a2:0,per:(HIFZ_SEL&&HIFZ_SEL.per)||5}; hifzSetup(); return; }
     if(act==='hfper'){ HIFZ_SEL=HIFZ_SEL||{s1:78,a1:1,s2:114,a2:0,per:5}; HIFZ_SEL.per=+t.getAttribute('data-n'); hifzSetup(); return; }
