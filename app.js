@@ -1293,11 +1293,11 @@ function renderMushafPage(page,PG,Q){
         var upto=(ay===((PG[page-1][4]&&s===PG[page-1][3])?PG[page-1][4]:0));
         for(k=w1;k<=w2;k++){
           var tok=wordsOnly[k-1]; if(!tok) continue;
-          if(isMarkTok(tok)) h+='<span class="msh-mk">'+esc(tok)+'</span>';
-          else h+='<span class="w" data-sid="'+s+'" data-i="'+ay+'" data-w="'+k+'">'+esc(tok)+'</span>';
+          if(isMarkTok(tok)) h+='<span class="msh-mk">'+esc(tok)+'</span> ';
+          else h+='<span class="w" data-sid="'+s+'" data-i="'+ay+'" data-w="'+k+'">'+esc(tok)+'</span> ';
         }
         var isVerseEnd=(r[3]===lastWordOf(T[s],ay));
-        if(isVerseEnd) h+='<span class="an mo" data-sid="'+s+'" data-i="'+ay+'">'+arNum(ay)+'</span>';
+        if(isVerseEnd) h+=' <span class="an mo" data-sid="'+s+'" data-i="'+ay+'">'+arNum(ay)+'</span> ';
       }
       h+='</div>';
     }
