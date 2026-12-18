@@ -1250,6 +1250,10 @@ function drawSurahList(Q){
    المطبوعة سطر بسطر. */
 var MSH=null;
 function mushafMeta(){ return MSH?Promise.resolve(MSH):data('mushaf').then(function(j){ MSH=j; return j; }); }
+function juzOfPage(page){
+  var pj=PAGEJUZ&&PAGEJUZ[String(page)];
+  return pj?{juz:pj[0],hizb:pj[1]}:{juz:1,hizb:1};
+}
 function juzOfVerse(s,a){
   var out={juz:1,hizb:1}, i;
   if(!MSH) return out;
@@ -1263,11 +1267,11 @@ function pageOfSurah(s){
     return 1;
   });
 }
-var MSHLINES=null;
+var MSHLINES=null, PAGEJUZ=null;
 function mshLines(){ return MSHLINES?Promise.resolve(MSHLINES):data('lines').then(function(j){ MSHLINES=j; return j; }); }
 function renderMushafPage(page,PG,Q){
   var L=MSHLINES[String(page)]||[];
-  var starts=juzOfVerse(PG[page-1][1],PG[page-1][2]);
+  var starts=juzOfPage(page);
   var need={}, i, j;
   for(i=0;i<L.length;i++) for(j=0;j<L[i].length;j++) need[L[i][j][0]]=1;
   var sids=Object.keys(need);
@@ -1298,7 +1302,7 @@ function renderMushafPage(page,PG,Q){
           else h+='<span class="w" data-sid="'+s+'" data-i="'+ay+'" data-w="'+k+'">'+esc(tok)+'</span> ';
         }
         var isVerseEnd=(r[3]===lastWordOf(ay,(T[s]||[])[ay-1]));
-        if(isVerseEnd) h+=' <span class="an mo" data-sid="'+s+'" data-i="'+ay+'">'+arNum(ay)+'</span> ';
+        if(isVerseEnd) h+=' <span class="an mo ayah" data-sid="'+s+'" data-i="'+ay+'">'+arNum(ay)+'</span> ';
       }
       h+='</div>';
     }
@@ -1320,7 +1324,8 @@ function lastWordOf(ay,txt){
 function viewMushaf(arg){
   navBar('quran');
   loader('بجلب الصفحة…');
-  Promise.all([data('pages'),mushafMeta(),qmeta(),mshLines().catch(function(){return null;})]).then(function(R){
+  Promise.all([data('pages'),mushafMeta(),qmeta(),mshLines().catch(function(){return null;}),
+    (PAGEJUZ?Promise.resolve(PAGEJUZ):data('pagejuz').then(function(j){PAGEJUZ=j;return j;}).catch(function(){return null;}))]).then(function(R){
     var PG=R[0], Q=R[2];
     var page=+arg||1;
     if(!(page>=1&&page<=PG.length)){
@@ -1328,7 +1333,7 @@ function viewMushaf(arg){
     }
     var row=PG[page-1], s1=row[1], a1=row[2], s2=row[3], a2=row[4];
     if(MSHLINES && MSHLINES[String(page)]) return renderMushafPage(page,PG,Q);
-    var starts=juzOfVerse(s1,a1);
+    var starts=juzOfPage(page);
     var jobs=[], s;
     for(s=s1;s<=s2;s++) jobs.push(surahText(s));
     Promise.all(jobs).then(function(texts){
@@ -1344,7 +1349,7 @@ function viewMushaf(arg){
         h+='<div class="qtext msh-t" style="font-size:'+S.qsize+'px">';
         for(i=from-1;i<to;i++){
           h+='<span class="ayah" data-sid="'+s+'" data-i="'+(i+1)+'">'+wordSpans(ay[i],s,i+1)+
-             '<span class="an mo" data-sid="'+s+'" data-i="'+(i+1)+'">'+arNum(i+1)+'</span></span> ';
+             '<span class="an mo ayah" data-sid="'+s+'" data-i="'+(i+1)+'">'+arNum(i+1)+'</span></span> ';
         }
         h+='</div>';
       }
@@ -3564,7 +3569,7 @@ document.addEventListener('click',function(e){
     if(act==='clear'){ if(confirm('متأكد إنك عايز تمسح المحفوظات؟')){ P={lastRead:null,tasbih:{},dhikr:{},quiz:{}}; saveP(); store.set('deenna.tb',{p:0,n:0}); store.set('deenna.silsila',{}); toast('اتمسحت'); } return; }
     return;
   }
-  var wd=e.target.closest('.qtext .w');
+  var wd=e.target.closest('.qtext .w, .msh-ln .w');
   if(wd){ waPlay(+wd.getAttribute('data-sid'),+wd.getAttribute('data-i'),+wd.getAttribute('data-w'),wd); return; }
   var ay=e.target.closest('.ayah');
   if(ay){ openAyah(+ay.getAttribute('data-sid'),+ay.getAttribute('data-i')); }
