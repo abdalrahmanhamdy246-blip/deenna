@@ -2063,8 +2063,8 @@ function viewSettings(){
      '<a class="btn ghost" style="margin-inline-start:auto" href="#/prayer">تغيير</a></div></div>';
   h+='<div class="card"><div class="card-h"><span class="dot"></span>التثبيت</div>'+
      '<div class="small">ديننا بيشتغل من المتصفح وبيتثبّت على الشاشة الرئيسية زي أي تطبيق.</div>'+
-     '<div class="src">أندرويد (كروم): القائمة ⋮ ← «التثبيت وإنشاء اختصار» ← «تثبيت».<br>آيفون (سفاري): زرار المشاركة ← «إضافة إلى الشاشة الرئيسية».</div>'+
-     (deferredPrompt?'<div style="margin-top:10px"><button class="btn wide" data-act="install">ثبّت التطبيق دلوقتي</button></div>':'')+'</div>';
+     '<div class="src">أندرويد (كروم): ⋮ ← «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية».<br>آيفون (سفاري): زرار المشاركة ← «إضافة إلى الشاشة الرئيسية».</div>'+
+     '<div style="margin-top:10px"><button class="btn wide" data-act="install">ثبّت التطبيق دلوقتي</button></div></div>';
   h+='<div class="card"><div class="card-h"><span class="dot"></span>تواصل</div>'+
      '<div class="row"><span><span class="t">اقتراح أو شكوى</span><br><span class="s">اكتبلنا رأيك أو مشكلة واجهتك</span></span>'+
      '<a class="btn ghost" style="margin-inline-start:auto;text-decoration:none" href="'+FEEDBACK_URL+'" target="_blank" rel="noopener">افتح</a></div>'+
@@ -3000,9 +3000,39 @@ function viewRamadan(){
 
 /* ============================ وردي ============================ */
 /* مدخل واحد لكل الجديد: خطة الحفظ، خطة رمضان، الورد اليومي، الإحصائيات. */
+function viewWirdToday(){
+  navBar('more');
+  loader('بجلب الورد…');
+  data('wird').then(function(list){
+    var tk=todayKey();
+    if(P.wirdDate!==tk){ P.wirdDate=tk; P.wirdDay={}; saveP(); }
+    var day=P.wirdDay||{};
+    var h=topbar('الورد اليومي','',{back:true});
+    var i,done=0,total=list.length;
+    for(i=0;i<list.length;i++){ if((day[list[i].k]||0)>=list[i].n) done++; }
+    var pct=total?Math.round(done*100/total):0;
+    h+='<div class="card"><div class="row"><span><span class="t">'+arNum(done)+' / '+arNum(total)+' النهاردة</span>'+
+       '<br><span class="s">'+DOW(new Date().getDay())+' '+arNum(new Date().getDate())+'/'+arNum(new Date().getMonth()+1)+'</span></span>'+
+       '<span style="margin-inline-start:auto;font-family:var(--font-num);font-weight:700;color:var(--gold-ink)">'+arNum(pct)+'%</span></div>'+
+       '<div style="height:8px;border-radius:99px;background:rgba(18,63,53,.10);overflow:hidden;margin-top:8px">'+
+       '<div style="height:100%;width:'+pct+'%;background:var(--emerald);border-radius:99px"></div></div></div>';
+    for(i=0;i<list.length;i++){
+      var it=list[i], v=day[it.k]||0, full=v>=it.n;
+      h+='<div class="dh'+(full?' done':'')+'" data-k="'+it.k+'">'+
+         '<div class="txt" style="font-family:var(--font-ui);font-size:var(--fs-17);line-height:1.6">'+esc(it.t)+'</div>'+
+         '<div class="ft"><span class="pill">'+esc(it.g)+'</span>'+
+         '<span class="cnt">'+arNum(v)+' / '+arNum(it.n)+'</span>'+
+         '<button class="dhring'+(full?' on':'')+'" type="button" data-act="wirdtap" data-k="'+it.k+'" data-n="'+it.n+'" aria-label="عدّ">'+
+           '<span class="n">'+(full?'✓':arNum(v))+'</span></button></div></div>';
+    }
+    h+='<div class="note">الورد بيتصفّر كل يوم لوحده. اضغط الدايرة تحت كل بند عشان تعدّه.</div>';
+    appEl.innerHTML=h;
+  }).catch(fail);
+}
 function viewWird(){
   navBar('more');
   var rows=[
+    ['#/wird/today','beads','الورد اليومي','سبع حاجات كل يوم وعدّاد لكل واحدة'],
     ['#/hifz','quran','خطة الحفظ','هدف يومي وتاريخ ختم'],
     ['#/ramadan','prayer','خطة رمضان','ختم القرآن أو حفظ جزء'],
     ['#/stats','book2','إحصائياتي','قرآنك وأذكارك وصلواتك في مكان واحد']
@@ -3047,7 +3077,7 @@ function route(){
   if(r==='hifz') return viewHifz();
   if(r==='stats') return viewStats();
   if(r==='ramadan') return viewRamadan();
-  if(r==='wird') return viewWird();
+  if(r==='wird') return a==='today'?viewWirdToday():viewWird();
   if(r==='nafs') return viewNafs();
   if(r==='dua') return viewDua();
   if(r==='quran') return a?viewSurah(a):viewQuran();
@@ -3113,6 +3143,29 @@ function showSetDone(title){
     '<button class="btn" data-act="closesheet" style="width:100%;margin-top:16px">تمام</button></div>';
 }
 /* خروج من مجموعة لسه ما خلصتش */
+function installSteps(){
+  var ua=navigator.userAgent||'';
+  var ios=/iPad|iPhone|iPod/.test(ua)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+  if(ios) return ['افتح الصفحة في متصفح سفاري (مش من جوه كروم ولا فيسبوك).',
+                  'اضغط زرار المشاركة (المربع اللي فيه سهم لفوق) في شريط سفاري تحت.',
+                  'اختار «إضافة إلى الشاشة الرئيسية» وبعدين «إضافة».'];
+  if(/Android/i.test(ua)) return ['افتح الصفحة في كروم.',
+                  'اضغط قائمة النقط الثلاث ⋮ فوق على اليمين.',
+                  'اختار «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية»، وبعدين «تثبيت».'];
+  return ['في كروم على الكمبيوتر: اضغط أيقونة التثبيت الصغيرة في شريط العنوان.',
+          'لو مش ظاهرة: القائمة ⋮ ← «حفظ ومشاركة» ← «تثبيت الصفحة».'];
+}
+function installHelp(){
+  var s=installSteps(), out='';
+  for(var i=0;i<s.length;i++) out+=arNum(i+1)+'. '+esc(s[i])+'<br>';
+  sheetEl.hidden=false;
+  sheetEl.innerHTML='<div class="sheet-in">'+
+    '<div class="dd-t">تثبيت ديننا على الشاشة الرئيسية</div>'+
+    '<div class="dd-s">'+out+'</div>'+
+    '<div style="display:flex;gap:8px;margin-top:16px"><button class="btn" data-act="closesheet" style="flex:1">تمام</button></div>'+
+    '</div>';
+}
+try{ window.__deennaInstall={help:installHelp,steps:installSteps,hasPrompt:function(){return !!deferredPrompt;}}; }catch(e){}
 function askExit(target){
   sheetEl.hidden=false;
   sheetEl.innerHTML='<div class="sheet-in">'+
@@ -3145,6 +3198,14 @@ document.addEventListener('click',function(e){
       try{ if(window.DeennaPush && window.DeennaPush.sync) window.DeennaPush.sync(); }catch(e){}
       toast(kv?'تذكير الكهف مفتوح':'تذكير الكهف مقفول');
       viewSettings(); return;
+    }
+    if(act==='wirdtap'){
+      var k=t.getAttribute('data-k'), nn=+t.getAttribute('data-n');
+      var d=P.wirdDay||{}; var vv=(d[k]||0);
+      vv=(vv+1>nn)?0:vv+1;
+      d[k]=vv;
+      P.wirdDay=d; saveP();
+      viewWirdToday(); return;
     }
     if(act==='qline'){ var v=(S.qline||3)+(+t.getAttribute('data-d'))*0.2; S.qline=Math.min(4,Math.max(2.2,Math.round(v*10)/10)); saveS(); applyTheme();
       if(location.hash.indexOf('settings')>-1) viewSettings(); return; }
@@ -3264,7 +3325,10 @@ document.addEventListener('click',function(e){
       toast(S.qsnd!==false?'صوت الإجابات مفتوح':'صوت الإجابات مقفول');
       viewSettings(); return;
     }
-    if(act==='install'){ if(deferredPrompt){ deferredPrompt.prompt(); deferredPrompt=null; } return; }
+    if(act==='install'){
+      if(deferredPrompt){ try{ deferredPrompt.prompt(); }catch(e){} deferredPrompt=null; return; }
+      installHelp(); return;
+    }
     if(act==='clear'){ if(confirm('متأكد إنك عايز تمسح المحفوظات؟')){ P={lastRead:null,tasbih:{},dhikr:{},quiz:{}}; saveP(); store.set('deenna.tb',{p:0,n:0}); store.set('deenna.silsila',{}); toast('اتمسحت'); } return; }
     return;
   }
@@ -3273,7 +3337,9 @@ document.addEventListener('click',function(e){
   var ay=e.target.closest('.ayah');
   if(ay){ openAyah(+ay.getAttribute('data-sid'),+ay.getAttribute('data-i')); }
 });
-window.addEventListener('beforeinstallprompt',function(e){ e.preventDefault(); deferredPrompt=e; });
+window.addEventListener('beforeinstallprompt',function(e){ e.preventDefault(); deferredPrompt=e;
+  if(location.hash.indexOf('settings')>-1){ try{ viewSettings(); }catch(e2){} } });
+window.addEventListener('appinstalled',function(){ deferredPrompt=null; try{ toast('ديننا اتثبت على الشاشة الرئيسية'); }catch(e){} });
 window.addEventListener('online',function(){ toast('رجع الاتصال ✓'); });
 window.addEventListener('offline',function(){ toast('مفيش إنترنت — التطبيق شغال من المحفوظ'); });
 applyTheme();
