@@ -796,6 +796,35 @@ function qaEl(){
   QA.el=el;
   return el;
 }
+/* صوت آية-آية: بس للقراء اللي تسجيلهم على Quran.com متطابق مع اللي في التطبيق.
+   أي قارئ مش متحقق، الزرار بيبقى «اسمع السورة» بدل ما يشغّل حاجة غلط. */
+var AYAH_AUDIO={
+  abdulbasit:{base:'https://verses.quran.com/AbdulBaset/Murattal/mp3/'},
+  sudais:{base:'https://verses.quran.com/Sudais/mp3/'},
+  minshawi:{base:'https://verses.quran.com/Minshawi/Murattal/mp3/'},
+  shuraim:{base:'https://verses.quran.com/Shuraym/mp3/'},
+  husary:{base:'https://mirrors.quranicaudio.com/everyayah/Husary_64kbps/'}
+};
+var HF_AUD=null, HF_KEY=null;
+function ayahAudioUrl(rid,s,a){
+  var m=AYAH_AUDIO[rid]; if(!m) return null;
+  return m.base+p3(s)+p3(a)+'.mp3';
+}
+function hfPlay(s,a,btn){
+  var rid=reciter().id, url=ayahAudioUrl(rid,s,a);
+  if(!url){ return; }
+  var key=s+':'+a;
+  if(HF_AUD && HF_KEY===key){ try{ HF_AUD.pause(); }catch(e){} HF_AUD=null; HF_KEY=null; if(btn) btn.classList.remove('on'); return; }
+  if(HF_AUD){ try{ HF_AUD.pause(); }catch(e){} }
+  var prev=document.querySelector('.hfplay.on'); if(prev) prev.classList.remove('on');
+  HF_AUD=new Audio(url); HF_KEY=key;
+  if(btn) btn.classList.add('on');
+  HF_AUD.onended=function(){ if(btn) btn.classList.remove('on'); HF_AUD=null; HF_KEY=null; };
+  HF_AUD.onerror=function(){ if(btn) btn.classList.remove('on'); toast('الصوت مش راضي يشتغل دلوقتي'); HF_AUD=null; HF_KEY=null; };
+  var pr=HF_AUD.play();
+  if(pr&&pr.catch) pr.catch(function(){ if(btn) btn.classList.remove('on'); toast('دوس تاني عشان الصوت يشتغل'); });
+  haptic(10);
+}
 function qaPlay(sid,resume){
   var el=qaEl(), r=reciter();
   clearTimeout(QA.tmo);
@@ -2874,6 +2903,10 @@ function viewHifz(){
               '<button class="btn ghost" data-act="hfdone" data-k="'+key+'">حفظتها ✓</button>'+
               '<button class="btn ghost" data-act="hfrep" data-k="'+key+'"><span id="hfr-'+it.s+'-'+it.a+'">كرر '+arNum(rep)+'/'+arNum(5)+'</span></button>'+
               '<button class="btn ghost" data-act="hfhide" data-k="'+key+'">سمّعني</button>'+
+            '</div>'+
+            '<div class="hfx">'+(AYAH_AUDIO[reciter().id]
+              ? '<button class="hfplay" data-act="hfplay" data-s="'+it.s+'" data-a="'+it.a+'">▶ اسمع الآية</button>'
+              : '<button class="hfplay" data-act="hfsurah" data-s="'+it.s+'">▶ اسمع السورة</button>')+
             '</div></div>';
         }
         box.innerHTML=hh;
@@ -3388,6 +3421,8 @@ document.addEventListener('click',function(e){
       hifzSet({s1:hs.s1,a1:hs.a1||1,s2:hs.s2,a2:hs.a2||0,per:hs.per||5,unit:hs.unit||'ayah',done:{},rep:{},start:trackDay(new Date())});
       HIFZ_SEL=null; viewHifz(); toast('بدأت الخطة ✓'); return; }
     if(act==='hfedit'){ HIFZ_SEL=null; hifzSetup(); return; }
+    if(act==='hfplay'){ hfPlay(+t.getAttribute('data-s'),+t.getAttribute('data-a'),t); return; }
+    if(act==='hfsurah'){ location.hash='#/quran/'+t.getAttribute('data-s'); return; }
     if(act==='hfdone'){ hifzDone(t.getAttribute('data-k')); return; }
     if(act==='hfrep'){ hifzRep(t.getAttribute('data-k')); return; }
     if(act==='hfhide'){ var hk=t.getAttribute('data-k'), hb=document.getElementById('hf-'+hk.replace(':','-')); if(hb) hb.classList.add('hid'); return; }
