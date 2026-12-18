@@ -1263,16 +1263,70 @@ function pageOfSurah(s){
     return 1;
   });
 }
+var MSHLINES=null;
+function mshLines(){ return MSHLINES?Promise.resolve(MSHLINES):data('lines').then(function(j){ MSHLINES=j; return j; }); }
+function renderMushafPage(page,PG,Q){
+  var L=MSHLINES[String(page)]||[];
+  var starts=juzOfVerse(PG[page-1][1],PG[page-1][2]);
+  var need={}, i, j;
+  for(i=0;i<L.length;i++) for(j=0;j<L[i].length;j++) need[L[i][j][0]]=1;
+  var sids=Object.keys(need);
+  var jobs=sids.map(function(s){ return surahText(+s); });
+  Promise.all(jobs).then(function(texts){
+    var T={}; for(i=0;i<sids.length;i++) T[sids[i]]=texts[i];
+    var h=topbar('المصحف','الجزء '+arNum(starts.juz)+' · الحزب '+arNum(starts.hizb),{back:true});
+    h+='<div class="msh"><div class="msh-pg">';
+    for(i=0;i<L.length;i++){
+      var line=L[i];
+      if(line.length&&line[0][0]&&line[0][2]===1&&line[0][3]===1){
+        var ss=line[0][0];
+        h+='<div class="msh-sh"><div class="msh-sn">سورة '+esc(Q.meta[ss-1].name)+'</div>'+
+           '<div class="msh-sm">'+esc(Q.meta[ss-1].type)+' · '+arNum(Q.meta[ss-1].count)+' آية</div></div>';
+        if(ss!==1&&ss!==9) h+='<div class="bism">بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ</div>';
+      }
+      h+='<div class="msh-ln">';
+      for(j=0;j<line.length;j++){
+        var r=line[j], s=r[0], ay=r[1], w1=r[2], w2=r[3];
+        var toks=String((T[s]||[])[ay-1]||'').split(/\s+/).filter(function(x){return x;});
+        var wordsOnly=[], k;
+        for(k=0;k<toks.length;k++) wordsOnly.push(toks[k]);
+        var upto=(ay===((PG[page-1][4]&&s===PG[page-1][3])?PG[page-1][4]:0));
+        for(k=w1;k<=w2;k++){
+          var tok=wordsOnly[k-1]; if(!tok) continue;
+          if(isMarkTok(tok)) h+='<span class="msh-mk">'+esc(tok)+'</span>';
+          else h+='<span class="w" data-sid="'+s+'" data-i="'+ay+'" data-w="'+k+'">'+esc(tok)+'</span>';
+        }
+        var isVerseEnd=(r[3]===lastWordOf(T[s],ay));
+        if(isVerseEnd) h+='<span class="an mo" data-sid="'+s+'" data-i="'+ay+'">'+arNum(ay)+'</span>';
+      }
+      h+='</div>';
+    }
+    h+='</div>';
+    h+='<div class="msh-ft"><span>صفحة '+arNum(page)+' من '+arNum(PG.length)+'</span></div>';
+    h+='<div class="msh-nav">'+
+       (page>1?'<a class="btn ghost" href="#/mushaf/'+(page-1)+'">الصفحة السابقة</a>':'<span></span>')+
+       (page<PG.length?'<a class="btn ghost" href="#/mushaf/'+(page+1)+'">الصفحة التالية</a>':'<span></span>')+
+       '</div>';
+    h+='<div class="note">ده تقسيم الصفحات والسطور بتاع مصحف المدينة (٦٠٤ صفحة، ١٥ سطر للصفحة). لو سطر طال شوية على شاشتك، صغّر «حجم خط القرآن» من الإعدادات. دوس على أي كلمة تسمع نطقها، وعلى رقم الآية تفتح تفسيرها.</div>';
+    appEl.innerHTML=h;
+    window.scrollTo(0,0);
+  }).catch(fail);
+}
+function lastWordOf(ay,txt){
+  var toks=String(txt||'').split(/\s+/).filter(function(x){return x&&!isMarkTok(x);});
+  return toks.length;
+}
 function viewMushaf(arg){
   navBar('quran');
   loader('بجلب الصفحة…');
-  Promise.all([data('pages'),mushafMeta(),qmeta()]).then(function(R){
+  Promise.all([data('pages'),mushafMeta(),qmeta(),mshLines().catch(function(){return null;})]).then(function(R){
     var PG=R[0], Q=R[2];
     var page=+arg||1;
     if(!(page>=1&&page<=PG.length)){
       return pageOfSurah(+arg||1).then(function(pp){ location.hash='#/mushaf/'+pp; });
     }
     var row=PG[page-1], s1=row[1], a1=row[2], s2=row[3], a2=row[4];
+    if(MSHLINES && MSHLINES[String(page)]) return renderMushafPage(page,PG,Q);
     var starts=juzOfVerse(s1,a1);
     var jobs=[], s;
     for(s=s1;s<=s2;s++) jobs.push(surahText(s));
