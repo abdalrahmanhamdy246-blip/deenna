@@ -481,8 +481,8 @@ function viewHome(){
   var _fr=fastRow(); if(_fr) q.unshift(_fr);
   q.unshift('<a class="qrow" href="#/daily"><span class="ic">'+IC.quran+'</span>'+
     '<span><span class="qt">آية اليوم وحديث اليوم</span><span class="qs">تتغيّر كل يوم</span></span><span class="chev">‹</span></a>');
-  q.push('<a class="qrow" href="#/adhkar/27"><span class="ic">'+IC.adhkar+'</span>'+
-    '<span><span class="qt">أذكار الصباح والمساء</span><span class="qs">ورد اليوم من حصن المسلم</span></span><span class="chev">‹</span></a>');
+  q.push('<a class="qrow" href="#/adhkar"><span class="ic">'+IC.adhkar+'</span>'+
+    '<span><span class="qt">أذكار الصباح والمساء</span><span class="qs">الصباح لوحده والمساء لوحده</span></span><span class="chev">‹</span></a>');
   q.push('<a class="qrow" href="#/muhasaba"><span class="ic">'+IC.prayer+'</span>'+
     '<span><span class="qt">محاسبة النفس</span><span class="qs">صلواتك وصيامك وورد أذكارك</span></span><span class="chev">‹</span></a>');
   q.push('<a class="qrow" href="#/quiz/daily"><span class="ic">'+IC.quiz+'</span>'+
@@ -1276,7 +1276,8 @@ function viewDoor(id){
 }
 /* ============================ اختصارات الأذكار ============================ */
 var SHORTCUTS=[
-  ['#/adhkar/27','الصباح والمساء','sun'],
+  ['#/adhkar/29','أذكار الصباح','sun'],
+  ['#/adhkar/30','أذكار المساء','moon'],
   ['#/adhkar/28','أذكار النوم','moon'],
   ['#/adhkar/1','الاستيقاظ','wake'],
   ['#/adhkar/25','بعد الصلاة','prayer'],
@@ -2470,7 +2471,7 @@ function viewMuhasaba(){
   h+='<div class="muhsep">ورد الأذكار</div>'+muhWirdRow(tk);
   h+=muhBar(done);
   h+='<div class="note">'+arNum(done)+' من '+arNum(MUH_MAX)+' النهاردة'+(done>=MUH_MAX?' — يوم كامل ✓':'')+
-     ' · <a href="#/adhkar/27">افتح أذكار الصباح والمساء</a></div></div>';
+     ' · <a href="#/adhkar/29">أذكار الصباح</a> · <a href="#/adhkar/30">أذكار المساء</a></div></div>';
   var p30=0,f30=0,d30=0,full=0;
   for(i=29;i>=0;i--){
     d=new Date(now.getTime()); d.setDate(d.getDate()-i);
