@@ -1296,7 +1296,7 @@ function renderMushafPage(page,PG,Q){
           if(isMarkTok(tok)) h+='<span class="msh-mk">'+esc(tok)+'</span> ';
           else h+='<span class="w" data-sid="'+s+'" data-i="'+ay+'" data-w="'+k+'">'+esc(tok)+'</span> ';
         }
-        var isVerseEnd=(r[3]===lastWordOf(T[s],ay));
+        var isVerseEnd=(r[3]===lastWordOf(ay,(T[s]||[])[ay-1]));
         if(isVerseEnd) h+=' <span class="an mo" data-sid="'+s+'" data-i="'+ay+'">'+arNum(ay)+'</span> ';
       }
       h+='</div>';
