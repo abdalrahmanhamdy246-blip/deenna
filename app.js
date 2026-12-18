@@ -484,8 +484,6 @@ function viewHome(){
     '<span><span class="qt">آية اليوم وحديث اليوم</span><span class="qs">تتغيّر كل يوم</span></span><span class="chev">‹</span></a>');
   q.push('<a class="qrow" href="#/adhkar"><span class="ic">'+IC.adhkar+'</span>'+
     '<span><span class="qt">أذكار الصباح والمساء</span><span class="qs">الصباح لوحده والمساء لوحده</span></span><span class="chev">‹</span></a>');
-  q.push('<a class="qrow" href="#/hifz"><span class="ic">'+IC.quran+'</span>'+
-    '<span><span class="qt">خطة الحفظ</span><span class="qs">هدف النهاردة وتاريخ الختم</span></span><span class="chev">‹</span></a>');
   q.push('<a class="qrow" href="#/muhasaba"><span class="ic">'+IC.prayer+'</span>'+
     '<span><span class="qt">محاسبة النفس</span><span class="qs">صلواتك وصيامك وورد أذكارك</span></span><span class="chev">‹</span></a>');
   q.push('<a class="qrow" href="#/quiz/daily"><span class="ic">'+IC.quiz+'</span>'+
@@ -554,35 +552,42 @@ function renderHero(t){
       '<span class="muted" style="color:rgba(245,241,232,.75)">'+hj.day+' '+hj.month+' '+hj.year+' هـ</span></div></div>';
   });
 }
-function viewMore(){
-  navBar('more');
-  var rows=[
-    ['#/learn','learn','تعلّم','الفقه والدروس'],
-    ['#/stories','stories','القصص والسيرة','قصص القرآن ومحطات السيرة'],
-    ['#/fasting','prayer','الصيام','أيام الصيام وفضلها ومواعيدها'],
-    ['#/muhasaba','prayer','محاسبة النفس','صلواتك وصيامك وورد أذكارك'],
-    ['#/hifz','quran','خطة الحفظ','هدف يومي وتاريخ ختم'],
-    ['#/stats','more','إحصائياتي','قرآنك وأذكارك وصلواتك في مكان واحد'],
-    ['#/ramadan','prayer','خطة رمضان','ختم القرآن أو حفظ جزء في الشهر'],
-    ['#/sheikhs','stories','الدعاة والمشايخ','مواقعهم وقنواتهم الرسمية'],
-    ['#/ask','learn','اسأل','بنوصلك لمصدر مفتوح'],
+var MORE_GROUPS=[
+  ['وردي',[
+    ['#/wird','adhkar','وردي','خطة الحفظ ورمضان والإحصائيات']
+  ]],
+  ['تعلّم',[
     ['#/course','learn','تعلم علوم شرعية','مسار: طهارة ← صلاة ← فقه'],
     ['#/silsila','learn','الدروس المسجّلة','أصول الإيمان وربع المهلكات'],
+    ['#/sheikhs','stories','الدعاة والمشايخ','مواقعهم وقنواتهم الرسمية'],
+    ['#/ask','learn','اسأل','بنوصلك لمصدر مفتوح'],
+    ['#/sources','learn','المصادر','كل مصدر ومحتواه']
+  ]],
+  ['محتوى',[
+    ['#/stories','stories','القصص والسيرة','قصص القرآن ومحطات السيرة'],
     ['#/quiz','quiz','المسابقات','تحديات وأسئلة بمراجعها'],
-    ['#/tasbih','adhkar','المسبحة','عدّاد تسبيح يشتغل أوفلاين'],
     ['#/names','sun','أسماء الله الحسنى','اسم كل يوم بمعناه'],
     ['#/arbaeen','book2','الأربعون النووية','٤٢ حديثاً بنصها وشرحها'],
     ['#/ruqya','shield','الرقية الشرعية','آيات وأدعية بمراجعها'],
-    ['#/sources','learn','المصادر','كل مصدر ومحتواه'],
+    ['#/fasting','prayer','الصيام','أيام الصيام وفضلها ومواعيدها'],
+    ['#/tasbih','beads','المسبحة','عدّاد تسبيح يشتغل أوفلاين']
+  ]],
+  ['إعدادات',[
     ['#/settings','more','الإعدادات','الشكل والمكان والبيانات']
-  ];
-  var h=topbar('المزيد','كل الأقسام والإعدادات');
-  h+='<div class="card">';
-  for(var i=0;i<rows.length;i++){
-    h+='<a class="row" href="'+rows[i][0]+'"><span class="ic">'+IC[rows[i][1]]+'</span>'+
-       '<span><span class="t">'+rows[i][2]+'</span><span class="s">'+rows[i][3]+'</span></span><span class="chev">‹</span></a>';
+  ]]
+];
+function viewMore(){
+  navBar('more');
+  var h=topbar('المزيد','كل الأقسام والإعدادات'), g, i;
+  for(g=0;g<MORE_GROUPS.length;g++){
+    h+='<div class="section"><h3>'+esc(MORE_GROUPS[g][0])+'</h3></div><div class="card">';
+    var rows=MORE_GROUPS[g][1];
+    for(i=0;i<rows.length;i++){
+      h+='<a class="row" href="'+rows[i][0]+'"><span class="ic">'+IC[rows[i][1]]+'</span>'+
+         '<span><span class="t">'+rows[i][2]+'</span><span class="s">'+rows[i][3]+'</span></span><span class="chev">‹</span></a>';
+    }
+    h+='</div>';
   }
-  h+='</div>';
   h+=QUIET;
   h+='<div class="foot">ديننا · نسخة ١</div>';
   appEl.innerHTML=h;
@@ -2786,6 +2791,27 @@ function viewRamadan(){
   appEl.innerHTML=h;
 }
 
+/* ============================ وردي ============================ */
+/* مدخل واحد لكل الجديد: خطة الحفظ، خطة رمضان، الورد اليومي، الإحصائيات. */
+function viewWird(){
+  navBar('more');
+  var rows=[
+    ['#/hifz','quran','خطة الحفظ','هدف يومي وتاريخ ختم'],
+    ['#/ramadan','prayer','خطة رمضان','ختم القرآن أو حفظ جزء'],
+    ['#/stats','book2','إحصائياتي','قرآنك وأذكارك وصلواتك في مكان واحد']
+  ];
+  var h=topbar('وردي','خططك ووردك اليومي في مكان واحد'), i;
+  h+='<div class="card">';
+  for(i=0;i<rows.length;i++){
+    h+='<a class="row" href="'+rows[i][0]+'"><span class="ic">'+IC[rows[i][1]]+'</span>'+
+       '<span><span class="t">'+rows[i][2]+'</span><span class="s">'+rows[i][3]+'</span></span><span class="chev">‹</span></a>';
+  }
+  h+='</div>';
+  h+='<div class="note">كل اللي تحت هنا محفوظ على جهازك، وبيتفتح من مكان واحد بدل ما الأقسام تتكرر.</div>';
+  h+=QUIET;
+  appEl.innerHTML=h;
+}
+
 /* ============================ الراوتر ============================ */
 var timers=[];
 function stopTimers(){ for(var i=0;i<timers.length;i++) clearInterval(timers[i]); timers=[]; }
@@ -2814,6 +2840,7 @@ function route(){
   if(r==='hifz') return viewHifz();
   if(r==='stats') return viewStats();
   if(r==='ramadan') return viewRamadan();
+  if(r==='wird') return viewWird();
   if(r==='quran') return a?viewSurah(a):viewQuran();
   if(r==='adhkar') return a?viewDoor(a):viewAdhkar();
   if(r==='tasbih') return viewTasbih();
