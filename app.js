@@ -561,6 +561,7 @@ function viewMore(){
     ['#/fasting','prayer','الصيام','أيام الصيام وفضلها ومواعيدها'],
     ['#/muhasaba','prayer','محاسبة النفس','صلواتك وصيامك وورد أذكارك'],
     ['#/hifz','quran','خطة الحفظ','هدف يومي وتاريخ ختم'],
+    ['#/stats','more','إحصائياتي','قرآنك وأذكارك وصلواتك في مكان واحد'],
     ['#/sheikhs','stories','الدعاة والمشايخ','مواقعهم وقنواتهم الرسمية'],
     ['#/ask','learn','اسأل','بنوصلك لمصدر مفتوح'],
     ['#/course','learn','تعلم علوم شرعية','مسار: طهارة ← صلاة ← فقه'],
@@ -2650,6 +2651,57 @@ function hifzRep(k){
   if(n+1>=5) toast('تمّ التكرار ٥ مرات ✓');
 }
 
+/* ============================ إحصائياتي ============================ */
+/* صفحة واحدة بتجمع كل حاجة التطبيق بيتابعها، وكلها من المحفوظ على الجهاز. */
+function viewStats(){
+  navBar('more');
+  var now=new Date(), T=trackAll(), M=muhAll(), i, d, k, p30=0, f30=0, a30=0;
+  for(i=29;i>=0;i--){
+    d=new Date(now.getTime()); d.setDate(d.getDate()-i); k=trackDay(d);
+    p30+=trackDone(T[k]||{});
+    if(M.fast[k]) f30++;
+    if(M.dhikr[k] && (M.dhikr[k].am||M.dhikr[k].pm)) a30++;
+  }
+  var taps=0, dk, kk;
+  for(dk in (P.dhikr||{})){ for(kk in P.dhikr[dk]) taps+=(P.dhikr[dk][kk]||0); }
+  var H=hifzGet(), hDone=H?Object.keys(H.done||{}).length:0;
+  var qb=0, qk, qr;
+  for(qk in (P.quiz||{})){ qr=P.quiz[qk]; if(qr && qr.best>qb) qb=qr.best; }
+  var cDone=Object.keys(courseDone()).length;
+  var sd=silDone(), sN=0, t, v;
+  for(t in sd){ for(v in sd[t]){ sN++; } }
+  var st=trackStreak(T);
+  var h=topbar('إحصائياتي','كل حاجة بتتابعها في مكان واحد');
+  h+='<div class="card"><div class="card-h"><span class="dot"></span>الصلاة</div>'+
+     '<div class="muhstat"><span>صلوات آخر ٣٠ يوم</span><b>'+arNum(p30)+' من '+arNum(150)+'</b></div>'+
+     '<div class="muhstat"><span>أيام كاملة متتابعة</span><b>'+(st?arNum(st)+' يوم':'—')+'</b></div>'+
+     '<a class="btn ghost wide" href="#/muhasaba" style="margin-top:8px">افتح محاسبة النفس</a></div>';
+  h+='<div class="card"><div class="card-h"><span class="dot"></span>الصيام والأذكار</div>'+
+     '<div class="muhstat"><span>أيام صيام (٣٠ يوم)</span><b>'+arNum(f30)+'</b></div>'+
+     '<div class="muhstat"><span>أيام فيها ورد أذكار</span><b>'+arNum(a30)+'</b></div>'+
+     '<div class="muhstat"><span>إجمالي الأذكار اللي عدّيتها</span><b>'+arNum(taps)+'</b></div></div>';
+  h+='<div class="card"><div class="card-h"><span class="dot"></span>القرآن</div>'+
+     '<div class="muhstat"><span>آيات حفظتها في الخطة</span><b>'+arNum(hDone)+'</b></div>'+
+     '<div class="muhstat"><span>آخر قراءة</span><b id="stLR">—</b></div>'+
+     '<a class="btn ghost wide" href="#/hifz" style="margin-top:8px">خطة الحفظ</a></div>';
+  h+='<div class="card"><div class="card-h"><span class="dot"></span>الدروس والمسابقات</div>'+
+     '<div class="muhstat"><span>دروس المسار</span><b>'+arNum(cDone)+'</b></div>'+
+     '<div class="muhstat"><span>دروس السلاسل</span><b>'+arNum(sN)+'</b></div>'+
+     '<div class="muhstat"><span>أفضل نتيجة في المسابقات</span><b>'+(qb?arNum(qb):'—')+'</b></div></div>';
+  h+='<div class="note">كل الأرقام دي من المحفوظ على جهازك، ومفيش أي حاجة بتطلع بره الجهاز.</div>';
+  h+=QUIET;
+  appEl.innerHTML=h;
+  var lr=document.getElementById('stLR');
+  if(lr){
+    if(P.lastRead && P.lastRead.s){
+      qmeta().then(function(Q){
+        var nm=(Q.meta[P.lastRead.s-1]||{}).name||'';
+        lr.textContent='سورة '+nm+' — آية '+arNum(P.lastRead.a||1);
+      }).catch(function(){ lr.textContent='سورة رقم '+arNum(P.lastRead.s); });
+    } else lr.textContent='—';
+  }
+}
+
 /* ============================ الراوتر ============================ */
 var timers=[];
 function stopTimers(){ for(var i=0;i<timers.length;i++) clearInterval(timers[i]); timers=[]; }
@@ -2676,6 +2728,7 @@ function route(){
   if(r==='daily') return viewDaily();
   if(r==='track' || r==='muhasaba') return viewMuhasaba();
   if(r==='hifz') return viewHifz();
+  if(r==='stats') return viewStats();
   if(r==='quran') return a?viewSurah(a):viewQuran();
   if(r==='adhkar') return a?viewDoor(a):viewAdhkar();
   if(r==='tasbih') return viewTasbih();
