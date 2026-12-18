@@ -2557,6 +2557,30 @@ function hifzName(P){
     return (P.s1===P.s2)? ('سورة '+n1) : ('من '+n1+' إلى '+n2);
   });
 }
+/* صفحات المصحف المدني الحقيقية: [رقم الصفحة, سورة البداية, آية البداية, سورة النهاية, آية النهاية] */
+function pgRange(PG, p){
+  for(var i=0;i<PG.length;i++) if(PG[i][0]===p) return PG[i];
+  return null;
+}
+function pgOf(PG, s, a){
+  for(var i=0;i<PG.length;i++){
+    var p=PG[i];
+    if((s>p[1] || (s===p[1] && a>=p[2])) && (s<p[3] || (s===p[3] && a<=p[4]))) return p[0];
+  }
+  return null;
+}
+function ayahSeq(Q, s1, a1, s2, a2){
+  var out=[], s, a, n;
+  for(s=s1;s<=s2;s++){
+    n=Q.meta[s-1].count;
+    for(a=(s===s1?a1:1); a<=(s===s2?a2:n); a++) out.push({s:s,a:a});
+  }
+  return out;
+}
+function pgAyahs(PG, Q, p){
+  var r=pgRange(PG,p); if(!r) return [];
+  return ayahSeq(Q, r[1], r[2], r[3], r[4]);
+}
 function hifzSetup(){
   var P=HIFZ_SEL||{s1:78,a1:1,s2:114,a2:0,per:5};
   var h=topbar('خطة الحفظ','اختار النطاق والكمية',{back:true});
@@ -2576,10 +2600,12 @@ function hifzSetup(){
   });
   h+='</select></div>';
   h+='<div class="card"><div class="card-h"><span class="dot"></span>كام آية في اليوم؟</div><div class="chips wrap">';
-  var pers=[3,5,10,15];
+  var pers=[3,5,10,15], unit=P.unit||'ayah';
   for(var j=0;j<pers.length;j++){
-    h+='<button class="chip'+(P.per===pers[j]?' on':'')+'" data-act="hfper" data-n="'+pers[j]+'">'+arNum(pers[j])+' آيات</button>';
+    h+='<button class="chip'+((unit==='ayah'&&P.per===pers[j])?' on':'')+'" data-act="hfper" data-n="'+pers[j]+'" data-u="ayah">'+arNum(pers[j])+' آيات</button>';
   }
+  h+='<button class="chip'+((unit==='page'&&P.per===1)?' on':'')+'" data-act="hfper" data-n="1" data-u="page">صفحة</button>';
+  h+='<button class="chip'+((unit==='page'&&P.per===2)?' on':'')+'" data-act="hfper" data-n="2" data-u="page">صفحتين</button>';
   h+='</div></div>';
   h+='<div class="card"><button class="btn wide" data-act="hfstart">ابدأ الخطة</button>'+
      '<div class="note" style="margin-top:10px">الخطة بتتحفظ على جهازك، وتقدر توقفها وتعدّلها في أي وقت.</div></div>';
@@ -2598,16 +2624,36 @@ function viewHifz(){
   navBar('more');
   var P=hifzGet();
   if(!P) return hifzSetup();
-  hifzList(P).then(function(all){
+  var isPage=(P.unit==='page');
+  var planP = isPage ? data('pages').then(function(PG){ return PG; }) : Promise.resolve(null);
+  Promise.all([hifzList(P), planP, qmeta()]).then(function(res){
+    var all=res[0], PG=res[1], Q=res[2];
     return hifzName(P).then(function(nm){
       var done=P.done||{}, rem=[], i;
       for(i=0;i<all.length;i++){ if(!done[all[i].s+':'+all[i].a]) rem.push(all[i]); }
-      var per=P.per||5, today=rem.slice(0,per), daysLeft=rem.length?Math.ceil(rem.length/per):0;
+      var per=P.per||5, today, daysLeft, perTxt;
+      if(isPage){
+        /* بالصفحات: الهدف = صفحات كاملة من أول آية لسه ما اتحفظتش، ولو البداية في نص صفحة نبدأ من أول الصفحة اللي بعدها */
+        today=rem.slice(0,1);
+        if(rem.length && PG){
+          var p0=pgOf(PG, rem[0].s, rem[0].a), r0=pgRange(PG,p0);
+          if(r0 && !(rem[0].s===r0[1] && rem[0].a===r0[2])) p0=p0+1;
+          var lastP=pgOf(PG, P.s2, P.a2||9999) || PG.length;
+          var target=[], p;
+          for(p=p0;p<=Math.min(lastP,p0+per-1);p++) target=target.concat(pgAyahs(PG, Q, p));
+          today=target.filter(function(x){ return !done[x.s+':'+x.a]; });
+          var remPages=Math.max(0, lastP-p0+1);
+          daysLeft=remPages?Math.ceil(remPages/per):0;
+          perTxt=arNum(per)+' صفحة في اليوم';
+        }else{ today=rem.slice(0,per); daysLeft=0; perTxt=arNum(per)+' صفحة في اليوم'; }
+      }else{
+        today=rem.slice(0,per); daysLeft=rem.length?Math.ceil(rem.length/per):0; perTxt=arNum(per)+' آيات في اليوم';
+      }
       var h=topbar('خطة الحفظ',nm,{back:true});
       var pct=all.length?Math.round((all.length-rem.length)*100/all.length):0;
       h+='<div class="card"><div class="card-h"><span class="dot"></span>الخطة</div>'+
          '<div class="muhbar"><span style="width:'+pct+'%"></span></div>'+
-         '<div class="note">حفظت '+arNum(all.length-rem.length)+' من '+arNum(all.length)+' آية · هدفك '+arNum(per)+' آيات في اليوم</div>'+
+         '<div class="note">حفظت '+arNum(all.length-rem.length)+' من '+arNum(all.length)+' آية · هدفك '+perTxt+'</div>'+
          '<div class="note">'+(daysLeft? ('باقي '+arNum(daysLeft)+' يوم — تاريخ الختم بإذن الله'+hifzDate(daysLeft)) : 'خلصت الخطة كلها ✓')+'</div>'+
          '<button class="btn ghost" data-act="hfedit" style="margin-top:8px">تعديل الخطة</button></div>';
       if(!today.length){
@@ -3018,10 +3064,11 @@ document.addEventListener('click',function(e){
     if(act==='ramdone'){ var RD=ramStore(); var rdi=ramInfo().day; if(RD.done[rdi]) delete RD.done[rdi]; else RD.done[rdi]=1;
       ramSave(RD); haptic(12); viewRamadan(); return; }
     if(act==='hfpre'){ var hi=+t.getAttribute('data-i'), hp=HIFZ_PRESETS[hi];
-      HIFZ_SEL={s1:hp[1],a1:1,s2:hp[2],a2:0,per:(HIFZ_SEL&&HIFZ_SEL.per)||5}; hifzSetup(); return; }
-    if(act==='hfper'){ HIFZ_SEL=HIFZ_SEL||{s1:78,a1:1,s2:114,a2:0,per:5}; HIFZ_SEL.per=+t.getAttribute('data-n'); hifzSetup(); return; }
+      HIFZ_SEL={s1:hp[1],a1:1,s2:hp[2],a2:0,per:(HIFZ_SEL&&HIFZ_SEL.per)||5,unit:(HIFZ_SEL&&HIFZ_SEL.unit)||'ayah'}; hifzSetup(); return; }
+    if(act==='hfper'){ HIFZ_SEL=HIFZ_SEL||{s1:78,a1:1,s2:114,a2:0,per:5};
+      HIFZ_SEL.per=+t.getAttribute('data-n'); HIFZ_SEL.unit=t.getAttribute('data-u')||'ayah'; hifzSetup(); return; }
     if(act==='hfstart'){ var hs=HIFZ_SEL||{s1:78,a1:1,s2:114,a2:0,per:5};
-      hifzSet({s1:hs.s1,a1:hs.a1||1,s2:hs.s2,a2:hs.a2||0,per:hs.per||5,done:{},rep:{},start:trackDay(new Date())});
+      hifzSet({s1:hs.s1,a1:hs.a1||1,s2:hs.s2,a2:hs.a2||0,per:hs.per||5,unit:hs.unit||'ayah',done:{},rep:{},start:trackDay(new Date())});
       HIFZ_SEL=null; viewHifz(); toast('بدأت الخطة ✓'); return; }
     if(act==='hfedit'){ HIFZ_SEL=null; hifzSetup(); return; }
     if(act==='hfdone'){ hifzDone(t.getAttribute('data-k')); return; }
