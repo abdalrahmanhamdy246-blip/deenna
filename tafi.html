@@ -282,7 +282,7 @@ doc:'<path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4"/><path d="M9 12h6M9 16h6"/>
 function ic(k){return '<svg class="sic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">'+(ICO[k]||'')+'</svg>'}
 function viewNewCode(){
   return '<div class="lock"><div><div class="em">'+ic('lock')+'</div><h1>قسم خاص</h1>'+
-    '<p class="small">اختار كود سري من ٤ أرقام على الأقل. الكود ده بيفتح القسم، ومحدش يقدر يفتحه غيره.<br>الكود نفسه محفوظ مشفّر على جهازك بس.</p>'+
+    '<p class="small">اختار كود سري من ٤ أرقام على الأقل. الكود ده بيقفل القسم، يعني أي حد يفتح التطبيق على السريع مش هيوصله.<br>الكود نفسه محفوظ على جهازك كبصمة مش كنص. وخلي بالك: اللي بتكتبه جوه القسم متخزن عادي في المتصفح، مش مشفّر، فالأحسن متسيبش ملاحظات خاصة على جهاز مشترك أو مستعار.</p>'+
     '<input class="code" id="c1" type="password" inputmode="numeric" autocomplete="new-password" maxlength="12" placeholder="الكود">'+
     '<input class="code" id="c2" type="password" inputmode="numeric" autocomplete="new-password" maxlength="12" placeholder="تأكيد">'+
     '<div class="err" id="er">'+esc(MSG)+'</div>'+
@@ -323,7 +323,7 @@ function viewHome(){
      row('sources',ic('src'),'المصادر','الآيات والأحاديث والفتاوى بمراجعها')+
      row('settings',ic('gear'),'إعدادات القسم','الكود والإظهار والبيانات')+
      '</div>';
-  h+='<div class="note">كل حاجة هنا متخزنة على جهازك انت بس، مفيش حاجة بتتبعت لأي مكان. لو مسحت بيانات المتصفح هتتمسح معاها، فخد بالك.</div>';
+  h+='<div class="note">كل حاجة هنا متخزنة على جهازك انت بس، مفيش حاجة بتتبعت لأي مكان. بس البيانات مش مشفّرة، فخلي بالك لو حد تاني بيستخدم الجهاز. ولو مسحت بيانات المتصفح هتتمسح معاها.</div>';
   h+='<div class="foot">ديننا</div>';
   return h;
 }
@@ -489,7 +489,7 @@ function viewSettings(){
      '<div class="small">افتراضياً القسم بيظهر باسم «قسم خاص» وبيفتح بكود. لو فعّلت الخيار ده هيظهر باسمه الواضح.</div>'+
      '<button class="btn '+(showPlain()?'gold':'ghost')+' wide" data-a="showtoggle" style="margin-top:10px">'+(showPlain()?'ظاهر باسمه — اضغط للرجوع للإخفاء':'مخفي باسم «قسم خاص» — اضغط للإظهار')+'</button></div>';
   h+='<div class="sec"><h3>البيانات</h3></div><div class="card">'+
-     '<div class="small">كل حاجة متخزنة على جهازك في المتصفح بس. مفيش سيرفر ولا حساب، ومحدش بيشوف حاجة.</div>'+
+     '<div class="small">كل حاجة متخزنة على جهازك في المتصفح بس. مفيش سيرفر ولا حساب. البيانات مش مشفّرة، فالأحسن متسيبش حاجة خاصة على جهاز مشترك أو مستعار.</div>'+
      '<button class="btn ghost wide" data-a="wipe" style="margin-top:10px;color:#B3452F;border-color:rgba(179,69,47,.35)">امسح كل بيانات القسم</button></div>';
   h+='<div class="foot">ديننا</div>';
   return h;
