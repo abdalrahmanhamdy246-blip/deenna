@@ -627,6 +627,9 @@ var MORE_GROUPS=[
     ['#/nafs','nafs','الجانب النفسي','دورات مختارة بروابطها'],
     ['#/dua','dua','الأدعية','أدعية القرآن والسنة مرتبة بالحاجة']
   ]],
+  ['خاص',[
+    ['tafi.html','shield','برنامج التعافي','برنامج ٩٠ يوم — على جهازك']
+  ]],
   ['إعدادات',[
     ['#/settings','more','الإعدادات','الشكل والمكان والبيانات']
   ]]
@@ -682,8 +685,11 @@ function viewMore(){
     h+='<div class="section"><h3>'+esc(MORE_GROUPS[g][0])+'</h3></div><div class="card">';
     var rows=MORE_GROUPS[g][1];
     for(i=0;i<rows.length;i++){
+      var _rt=rows[i][2], _rs=rows[i][3];
+      /* القسم الخاص: مخفي باسمه ورا كود، إلا لو اتظبط على الإظهار من إعدادات القسم */
+      if(rows[i][0]==='tafi.html' && store.get('deenna.tafi.show','0')!=='1'){ _rt='قسم خاص'; _rs='بكود سري'; }
       h+='<a class="row" href="'+rows[i][0]+'"><span class="ic">'+IC[rows[i][1]]+'</span>'+
-         '<span><span class="t">'+rows[i][2]+'</span><span class="s">'+rows[i][3]+'</span></span><span class="chev">‹</span></a>';
+         '<span><span class="t">'+_rt+'</span><span class="s">'+_rs+'</span></span><span class="chev">‹</span></a>';
     }
     h+='</div>';
   }
