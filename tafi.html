@@ -287,7 +287,7 @@ function viewNewCode(){
     '<input class="code" id="c2" type="password" inputmode="numeric" autocomplete="new-password" maxlength="12" placeholder="تأكيد">'+
     '<div class="err" id="er">'+esc(MSG)+'</div>'+
     '<button class="btn gold wide" data-a="setcode" style="max-width:220px;margin:8px auto 0">ابدأ</button>'+
-    '<p class="small" style="margin-top:14px;color:var(--ink-3);font-size:11px">لو نسيت الكود، البيانات مش هتتمسح، بس هتحتاج تبدأ القسم من جديد.</p>'+
+    '<p class="small" style="margin-top:14px;color:var(--ink-3);font-size:11px">الكود مش محفوظ في مكان تاني غير جهازك، فاختار رقم تفتكره.</p>'+
     '<a class="backapp" href="index.html#/more">رجوع للتطبيق</a>'+
     '</div></div>';
 }
@@ -297,6 +297,7 @@ function viewLock(){
     '<input class="code" id="c1" type="password" inputmode="numeric" autocomplete="current-password" maxlength="12" placeholder="الكود">'+
     '<div class="err" id="er">'+esc(MSG)+'</div>'+
     '<button class="btn gold wide" data-a="unlock" style="max-width:220px;margin:8px auto 0">افتح</button>'+
+    '<button class="backapp" data-a="forgot" style="display:block;margin:16px auto 0;background:none;border:0;text-decoration:underline;color:var(--ink-3);font-size:var(--fs-12)">نسيت الكود؟</button>'+
     '<a class="backapp" href="index.html#/more">رجوع للتطبيق</a>'+
     '</div></div>';
 }
@@ -698,6 +699,12 @@ document.addEventListener('click',function(e){
     try{localStorage.setItem(SK,now?'0':'1')}catch(e){}
     render(); flash(now?'القسم هيظهر باسم «قسم خاص»':'القسم هيظهر باسمه');
     return;
+  }
+  if(a==='forgot'){
+    if(!confirm('لو مسحت بيانات القسم، هتتمسح الأيام والانتكاسات والأسباب والخطط، ومفيش رجوع. تكمل؟'))return;
+    if(!confirm('تأكيد أخير: امسح بيانات القسم وأبدأ بكود جديد؟'))return;
+    try{localStorage.removeItem(K)}catch(e){}
+    D=def();unlocked=false;MSG='';render();return;
   }
   if(a==='wipe'){
     if(!confirm('هتمسح كل بيانات القسم من الجهاز: الأيام والانتكاسات والأسباب. مفيش رجوع. متأكد؟'))return;
