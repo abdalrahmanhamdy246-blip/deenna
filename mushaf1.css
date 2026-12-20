@@ -63,5 +63,5 @@ html[data-theme='dark'] .msh.paper .bism,html[data-theme='dark'] .msh-read.paper
 @media (max-width:400px){.msh.paper .pg-frame,.msh-read.paper .pg-frame{padding:32px 13px 14px}.pg-sura{font-size:15px;padding:2px 18px}}
 
 /* في وضع الصفحة عنوان السورة فوق الصفحة كفاية، فبنخفي أول عنوان جوّه النص */
-.msh.paper .msh-sh:first-of-type{display:none}
+.msh.paper .pg-body > .msh-sh:first-child{display:none}
 .msh-read.paper .pg-body .bism{margin:0 0 6px}
