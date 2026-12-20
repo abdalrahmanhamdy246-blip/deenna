@@ -35,3 +35,40 @@ html[data-theme='dark'] .hc-rose .hcico { background: rgba(200,110,130,.18); col
 .hall { display: flex; align-items: center; justify-content: space-between; margin-top: 16px;
   padding: 14px 16px; border-radius: 16px; border: 1px dashed var(--line-2);
   color: var(--ink-2); font-size: var(--fs-13); font-weight: 600; }
+
+/* أقسام «المزيد»: كل كارت بلون وظيفته (تدوير ثابت على الشبكة) */
+.secgrid .seccard:nth-child(4n+1) .sico { background: rgba(22,122,82,.14); color: var(--emerald-ink); }
+.secgrid .seccard:nth-child(4n+2) .sico { background: rgba(226,181,90,.18); color: var(--gold-ink); }
+.secgrid .seccard:nth-child(4n+3) .sico { background: rgba(19,34,52,.12); color: #2A4A6B; }
+.secgrid .seccard:nth-child(4n)   .sico { background: rgba(180,90,110,.16); color: #A64A63; }
+.secgrid .seccard:nth-child(4n+2) { border-color: rgba(226,181,90,.45); }
+.secgrid .seccard:nth-child(4n)   { border-color: rgba(180,90,110,.35); }
+html[data-theme='dark'] .secgrid .seccard:nth-child(4n+1) .sico { background: rgba(22,122,82,.24); color: #6FD3A2; }
+html[data-theme='dark'] .secgrid .seccard:nth-child(4n+3) .sico { background: rgba(120,160,210,.18); color: #9CC2E8; }
+html[data-theme='dark'] .secgrid .seccard:nth-child(4n)   .sico { background: rgba(200,110,130,.2); color: #E39BAE; }
+
+/* زر إغلاق واضح لمشغّل الصوت + رفعه عن شريط التابات */
+.qplayer{bottom:calc(var(--nav-h) + var(--safe-bottom) + 6px);padding-inline-end:14px}
+.qpx{width:40px;height:40px;background:rgba(179,64,47,.12);color:#B3402F;border:1px solid rgba(179,64,47,.28)}
+html[data-theme='dark'] .qpx{background:rgba(240,140,120,.14);color:#F0A08C;border-color:rgba(240,140,120,.30)}
+.qpx svg{width:17px;height:17px}
+
+/* أيقونات الكروت في الليلي: تفتيح الألوان الغامقة عشان كلها تبان بنفس السطوع */
+html[data-theme='dark'] .sico svg [fill="#123F35"],
+html[data-theme='dark'] .hcico svg [fill="#123F35"],
+html[data-theme='dark'] .ic svg [fill="#123F35"]{fill:#C6DFD2}
+html[data-theme='dark'] .sico svg [stroke="#123F35"],
+html[data-theme='dark'] .hcico svg [stroke="#123F35"],
+html[data-theme='dark'] .ic svg [stroke="#123F35"]{stroke:#C6DFD2}
+html[data-theme='dark'] .sico svg [fill="#D4AF70"],
+html[data-theme='dark'] .hcico svg [fill="#D4AF70"],
+html[data-theme='dark'] .ic svg [fill="#D4AF70"]{fill:#F2CE86}
+html[data-theme='dark'] .sico svg [stroke="#D4AF70"],
+html[data-theme='dark'] .hcico svg [stroke="#D4AF70"],
+html[data-theme='dark'] .ic svg [stroke="#D4AF70"]{stroke:#F2CE86}
+html[data-theme='dark'] .sico svg [fill="#F5F1E8"],
+html[data-theme='dark'] .hcico svg [fill="#F5F1E8"],
+html[data-theme='dark'] .ic svg [fill="#F5F1E8"]{fill:#FFFFFF}
+html[data-theme='dark'] .sico svg rect[fill-opacity=".07"],
+html[data-theme='dark'] .sico svg rect[fill-opacity=".08"]{fill-opacity:.16}
+html[data-theme='dark'] .sico svg rect[fill-opacity=".18"]{fill-opacity:.26}
