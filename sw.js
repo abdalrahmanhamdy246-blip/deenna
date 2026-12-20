@@ -1,10 +1,10 @@
 /* ديننا — service worker */
-const V='deenna-v136';
-const SHELL=['./','index.html','deenna-icon-192.png','deenna-icon-512.png','deenna-icon-maskable-512.png','deenna-touch-180.png','app.css','home119.css','mushaf1.css','app134.js','tafi.html','fonts.js','deenna-manifest.webmanifest',
+const V='deenna-v137';
+const SHELL=['./','index.html','deenna-icon-192.png','deenna-icon-512.png','deenna-icon-maskable-512.png','deenna-touch-180.png','app.css','home119.css','mushaf1.css','app135.js','tafi.html','fonts.js','deenna-manifest.webmanifest',
   'learn.json','fasting.json','hadith.json','daily.json','sheikhs.json','course.json','silsila.json','stories.json','seerah.json','quiz.json','adhkar.json','qmeta.json','qnav.json','pages.json','nafs.json','dua.json','wird.json','mushaf.json','lines.json','pagejuz.json','t1.json','t2.json','q1.json','q2.json','q3.json','q4.json','q5.json','q6.json','q7.json','q8.json','places.json','arbaeen.json','ruqya.json','names.json','prayer.js','deenna-push.js','seerah-series.js','learn-refs.js','audio/salli-ala-nabi.mp3','audio/salli-ala-nabi.ogg','audio/sounds.js','audio/ad/naqsh-1.js','audio/ad/naqsh-2.js','audio/ad/naqsh-3.js','audio/ad/naqsh-4.js','audio/ad/haram-1.js','audio/ad/haram-2.js','audio/ad/haram-3.js','audio/ad/haram-4.js','audio/ad/haram-5.js','audio/ad/haram-6.js','audio/ad/haram-7.js','audio/ad/madinah-1.js','audio/ad/madinah-2.js','audio/ad/madinah-3.js','audio/ad/qatami-1.js','audio/ad/qatami-2.js','audio/ad/qatami-3.js','audio/ad/qatami-4.js','audio/ad/refaat-1.js','audio/ad/refaat-2.js','audio/ad/refaat-3.js','audio/ad/refaat-4.js','audio/ad/refaat-5.js','audio/ad/jazi-1.js','audio/ad/jazi-2.js','audio/ad/jazi-3.js','audio/ad/jazi-4.js','audio/ad/jazi-5.js','audio/ad/jazi-6.js'];
 
 /* الملفات اللي من غيرها التطبيق مش بيفتح خالص — لو دي ناقصة يبقى الكاش مش جاهز */
-const CORE=['./','index.html','deenna-icon-192.png','deenna-icon-512.png','deenna-icon-maskable-512.png','deenna-touch-180.png','app.css','app134.js','fonts.js','prayer.js'];
+const CORE=['./','index.html','deenna-icon-192.png','deenna-icon-512.png','deenna-icon-maskable-512.png','deenna-touch-180.png','app.css','app135.js','fonts.js','prayer.js'];
 
 /* نحمّل قايمة ملفات لكاش واحد. بنرجّع اللي فشل بدل ما نبلعه،
    عشان نقدر نصلّح الناقص بعد كده بدل ما التطبيق يفضل مكسور أوفلاين. */
