@@ -161,6 +161,17 @@
   function test() { return post('/test', { id: deviceId() }); }
 
   /* ====== كارت الواجهة ====== */
+  /* جوه غلاف الأندرويد (WebView) مفيش Web Push، فمنعرضش أي رسالة عن المتصفح.
+     بنكتشف الغلاف من UA (كل WebView فيه "; wv") أو من جسر جافاسكريبت لو موجود. */
+  function isNativeApp() {
+    try {
+      var ua = navigator.userAgent || '';
+      if (/;\s*wv\)/.test(ua)) return true;
+      if (window.DeennaAndroid || window.DeennaNative || window.AndroidBridge) return true;
+      if (location.search.indexOf('app=1') > -1) return true;
+    } catch (e) {}
+    return false;
+  }
   function state() {
     if (!supported()) return 'unsupported';
     if (isIOS() && !standalone()) return 'ios-install';
@@ -191,9 +202,11 @@
 
   function card() {
     var st = state(), body;
-    if (st === 'unsupported') {
-      body = '<div class="note">المتصفح ده مش بيدعم التنبيهات. جرّب من كروم على أندرويد.</div>';
-    } else if (st === 'ios-install') {
+    /* في نسخة الأندرويد الإشعارات بقت أصلية جوه التطبيق — مفيش كارت هنا خالص */
+    if (isNativeApp()) return '';
+    /* متصفح مش بيدعم: منعرضش رسالة رفض، بنسيب المكان فاضي */
+    if (st === 'unsupported') return '';
+    if (st === 'ios-install') {
       body = '<div class="note">على الآيفون التنبيهات بتشتغل بس بعد ما تضيف التطبيق للشاشة الرئيسية: دوس زر المشاركة في سفاري ← «إضافة إلى الشاشة الرئيسية»، وبعدها افتحه من هناك وشغّل التنبيهات.</div>';
     } else if (st === 'denied') {
       body = '<div class="note">التنبيهات مقفولة من إعدادات المتصفح. افتح إعدادات الموقع (علامة القفل جنب العنوان) واسمح بالإشعارات، وبعدها ارجع هنا.</div>';
