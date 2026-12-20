@@ -61,3 +61,7 @@ html[data-theme='dark'] .msh.paper .msh-ln .an.mo,html[data-theme='dark'] .msh-r
   box-shadow:0 0 0 2px #0D1A15,0 0 0 3px rgba(226,181,90,.3)}
 html[data-theme='dark'] .msh.paper .bism,html[data-theme='dark'] .msh-read.paper .bism{color:#E2B55A}
 @media (max-width:400px){.msh.paper .pg-frame,.msh-read.paper .pg-frame{padding:32px 13px 14px}.pg-sura{font-size:15px;padding:2px 18px}}
+
+/* في وضع الصفحة عنوان السورة فوق الصفحة كفاية، فبنخفي أول عنوان جوّه النص */
+.msh.paper .msh-sh:first-of-type{display:none}
+.msh-read.paper .pg-body .bism{margin:0 0 6px}
