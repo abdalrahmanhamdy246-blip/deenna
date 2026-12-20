@@ -125,7 +125,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 <div class="tw" id="app"></div>
 <div class="sos" id="sos"><div class="sos-in" id="sosIn"></div></div>
 <script>
-(function(){try{var s=JSON.parse(localStorage.getItem('deenna.settings')||'{}')||{};var m=s.theme||'light';var d=(m==='dark')||(m==='system'&&window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches);document.documentElement.setAttribute('data-theme',d?'dark':'light');}catch(e){}})();
+(function(){try{var s=JSON.parse(localStorage.getItem('deenna.settings')||'{}')||{};if(!s.theme){s.theme='dark';try{localStorage.setItem('deenna.settings',JSON.stringify(s));}catch(e){}}var m=s.theme||'dark';var d=(m==='dark')||(m==='system'&&window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches);document.documentElement.setAttribute('data-theme',d?'dark':'light');}catch(e){}})();
 </script>
 <script>
 var T=[
