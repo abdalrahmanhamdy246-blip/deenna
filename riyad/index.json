@@ -1,0 +1,99 @@
+{
+ "book": "رياض الصالحين",
+ "author": "النووي (ت ٦٧٦هـ)",
+ "chapters": 369,
+ "hadiths": 1910,
+ "chunk": 25,
+ "files": [
+  {
+   "f": "riyad-01.json",
+   "from": 1,
+   "to": 25,
+   "kb": 264
+  },
+  {
+   "f": "riyad-02.json",
+   "from": 26,
+   "to": 50,
+   "kb": 216
+  },
+  {
+   "f": "riyad-03.json",
+   "from": 51,
+   "to": 76,
+   "kb": 229
+  },
+  {
+   "f": "riyad-04.json",
+   "from": 77,
+   "to": 103,
+   "kb": 92
+  },
+  {
+   "f": "riyad-05.json",
+   "from": 104,
+   "to": 128,
+   "kb": 59
+  },
+  {
+   "f": "riyad-06.json",
+   "from": 129,
+   "to": 153,
+   "kb": 73
+  },
+  {
+   "f": "riyad-07.json",
+   "from": 154,
+   "to": 178,
+   "kb": 54
+  },
+  {
+   "f": "riyad-08.json",
+   "from": 179,
+   "to": 203,
+   "kb": 94
+  },
+  {
+   "f": "riyad-09.json",
+   "from": 204,
+   "to": 228,
+   "kb": 88
+  },
+  {
+   "f": "riyad-10.json",
+   "from": 229,
+   "to": 253,
+   "kb": 201
+  },
+  {
+   "f": "riyad-11.json",
+   "from": 254,
+   "to": 278,
+   "kb": 77
+  },
+  {
+   "f": "riyad-12.json",
+   "from": 279,
+   "to": 303,
+   "kb": 77
+  },
+  {
+   "f": "riyad-13.json",
+   "from": 304,
+   "to": 328,
+   "kb": 47
+  },
+  {
+   "f": "riyad-14.json",
+   "from": 329,
+   "to": 353,
+   "kb": 26
+  },
+  {
+   "f": "riyad-15.json",
+   "from": 354,
+   "to": 372,
+   "kb": 132
+  }
+ ]
+}
