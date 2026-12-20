@@ -1,0 +1,63 @@
+/* ===== وضع «صفحة مصحف»: إطار مطبوع + خرطوش السورة + أرقام آيات بشكل ميدالية ===== */
+.msh.paper,.msh-read.paper{--pg-green:#0F452D;--pg-gold:#C6A15B;--pg-paper:#FDF9EE;
+  background:transparent;border:0;box-shadow:none;padding:0;border-radius:0}
+html[data-theme='dark'] .msh.paper,html[data-theme='dark'] .msh-read.paper{--pg-green:#2E8B62;--pg-gold:#E2B55A;--pg-paper:#0D1A15}
+.msh.paper .pg-frame,.msh-read.paper .pg-frame{
+  position:relative;padding:36px 18px 16px;border-radius:16px;
+  background:
+    url("data:image/svg+xml;charset=utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 2l2.6 4.2L19.5 4l-1.9 5 4.4 3-4.4 3 1.9 5-4.9-2.2L12 22l-2.6-4.2L4.5 20l1.9-5L2 12l4.4-3-1.9-5 4.9 2.2z' fill='%230F452D' fill-opacity='.55'/%3E%3Ccircle cx='12' cy='12' r='2.4' fill='%23C6A15B'/%3E%3C/svg%3E") 9px 9px/18px 18px no-repeat,
+    url("data:image/svg+xml;charset=utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 2l2.6 4.2L19.5 4l-1.9 5 4.4 3-4.4 3 1.9 5-4.9-2.2L12 22l-2.6-4.2L4.5 20l1.9-5L2 12l4.4-3-1.9-5 4.9 2.2z' fill='%230F452D' fill-opacity='.55'/%3E%3Ccircle cx='12' cy='12' r='2.4' fill='%23C6A15B'/%3E%3C/svg%3E") right 9px top 9px/18px 18px no-repeat,
+    url("data:image/svg+xml;charset=utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 2l2.6 4.2L19.5 4l-1.9 5 4.4 3-4.4 3 1.9 5-4.9-2.2L12 22l-2.6-4.2L4.5 20l1.9-5L2 12l4.4-3-1.9-5 4.9 2.2z' fill='%230F452D' fill-opacity='.55'/%3E%3Ccircle cx='12' cy='12' r='2.4' fill='%23C6A15B'/%3E%3C/svg%3E") 9px bottom 9px/18px 18px no-repeat,
+    url("data:image/svg+xml;charset=utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 2l2.6 4.2L19.5 4l-1.9 5 4.4 3-4.4 3 1.9 5-4.9-2.2L12 22l-2.6-4.2L4.5 20l1.9-5L2 12l4.4-3-1.9-5 4.9 2.2z' fill='%230F452D' fill-opacity='.55'/%3E%3Ccircle cx='12' cy='12' r='2.4' fill='%23C6A15B'/%3E%3C/svg%3E") right 9px bottom 9px/18px 18px no-repeat,
+    radial-gradient(circle at 20% 10%,rgba(198,161,91,.12),transparent 45%),
+    radial-gradient(circle at 80% 92%,rgba(15,69,45,.08),transparent 48%),
+    linear-gradient(180deg,#FDF9EE 0%,#F8F1DE 58%,#F4EBD2 100%);
+  box-shadow:0 12px 34px rgba(18,32,38,.16),0 1px 0 rgba(255,255,255,.8) inset}
+.msh.paper .pg-frame::before,.msh-read.paper .pg-frame::before{
+  content:'';position:absolute;inset:5px;border-radius:12px;border:2.5px solid var(--pg-green);
+  box-shadow:0 0 0 1px rgba(198,161,91,.5) inset;pointer-events:none}
+.msh.paper .pg-frame::after,.msh-read.paper .pg-frame::after{
+  content:'';position:absolute;inset:13px;border-radius:8px;border:1px solid rgba(198,161,91,.85);pointer-events:none}
+.pg-head{display:flex;justify-content:center;margin:0 0 12px;position:relative;z-index:1}
+.pg-sura{display:inline-block;padding:3px 26px;border-radius:999px;border:1.5px solid var(--pg-gold);
+  background:linear-gradient(180deg,#FFFDF7,#F1E6C8);color:var(--pg-green);
+  font-family:var(--font-quran);font-weight:700;font-size:16px;line-height:1.7;
+  box-shadow:0 1px 2px rgba(18,32,38,.12),0 0 0 3px #FBF6E9,0 0 0 4px rgba(198,161,91,.45)}
+.pg-body{position:relative;z-index:1}
+.pg-foot{position:relative;z-index:1;display:flex;align-items:center;justify-content:space-between;gap:10px;
+  margin-top:14px;font-size:11px;color:var(--pg-green)}
+.pg-foot .pg-side{opacity:.9;font-family:var(--font-quran)}
+.pg-num{min-width:3em;text-align:center;padding:1px 12px;border-radius:999px;border:1px solid rgba(198,161,91,.85);
+  background:#FBF6E9;color:var(--pg-green);font-weight:700;font-family:var(--font-quran);font-size:12px}
+.msh.paper .msh-ln{color:#122026}
+.msh.paper .msh-sh{border:0;margin:12px 0 6px;padding:0 0 4px}
+.msh.paper .msh-sh:first-child{margin-top:0}
+.msh.paper .msh-sn{display:inline-block;padding:1px 20px;border-radius:999px;border:1px solid rgba(198,161,91,.9);
+  background:linear-gradient(180deg,#FFFDF7,#F3E9CF);font-family:var(--font-quran);font-size:15px;
+  color:var(--pg-green);box-shadow:0 0 0 2px #FBF6E9}
+.msh.paper .msh-sm{color:#6B7C74;margin-top:4px}
+.msh.paper .msh-ln .an.mo,.msh-read.paper .an.mo{width:1.75em;height:1.75em;font-size:.44em;
+  background:radial-gradient(circle at 50% 34%,#FFFDF7,#EFE2BE);border:1.2px solid var(--pg-gold);
+  color:var(--pg-green);box-shadow:0 0 0 2px #FBF6E9,0 0 0 3px rgba(198,161,91,.42)}
+.msh.paper .bism,.msh-read.paper .bism{color:#0F452D}
+html[data-theme='dark'] .msh.paper .pg-frame,html[data-theme='dark'] .msh-read.paper .pg-frame{
+  background:
+    radial-gradient(circle at 20% 10%,rgba(226,181,90,.10),transparent 45%),
+    radial-gradient(circle at 80% 92%,rgba(46,139,98,.12),transparent 48%),
+    linear-gradient(180deg,#0E1B16 0%,#0B1512 60%,#091110 100%);
+  box-shadow:0 12px 34px rgba(0,0,0,.5),0 0 0 1px rgba(226,181,90,.18) inset}
+html[data-theme='dark'] .msh.paper .pg-frame::before,html[data-theme='dark'] .msh-read.paper .pg-frame::before{
+  border-color:rgba(226,181,90,.55);box-shadow:0 0 0 1px rgba(46,139,98,.45) inset}
+html[data-theme='dark'] .msh.paper .pg-frame::after,html[data-theme='dark'] .msh-read.paper .pg-frame::after{border-color:rgba(46,139,98,.55)}
+html[data-theme='dark'] .pg-sura{background:linear-gradient(180deg,#16291F,#0F1D17);color:#E2B55A;border-color:rgba(226,181,90,.7);
+  box-shadow:0 0 0 3px #0D1A15,0 0 0 4px rgba(226,181,90,.28)}
+html[data-theme='dark'] .pg-num{background:#152720;color:#E2B55A;border-color:rgba(226,181,90,.6)}
+html[data-theme='dark'] .pg-foot{color:#E2B55A}
+html[data-theme='dark'] .msh.paper .msh-ln{color:#F2F6F7}
+html[data-theme='dark'] .msh.paper .msh-sn{background:linear-gradient(180deg,#16291F,#0F1D17);color:#E2B55A;border-color:rgba(226,181,90,.6);box-shadow:0 0 0 2px #0D1A15}
+html[data-theme='dark'] .msh.paper .msh-sm{color:#9BB0B9}
+html[data-theme='dark'] .msh.paper .msh-ln .an.mo,html[data-theme='dark'] .msh-read.paper .an.mo{
+  background:radial-gradient(circle at 50% 34%,#1B2F26,#12201A);border-color:rgba(226,181,90,.75);color:#E2B55A;
+  box-shadow:0 0 0 2px #0D1A15,0 0 0 3px rgba(226,181,90,.3)}
+html[data-theme='dark'] .msh.paper .bism,html[data-theme='dark'] .msh-read.paper .bism{color:#E2B55A}
+@media (max-width:400px){.msh.paper .pg-frame,.msh-read.paper .pg-frame{padding:32px 13px 14px}.pg-sura{font-size:15px;padding:2px 18px}}
