@@ -471,6 +471,7 @@ var IC = {
   beads:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="7.2" stroke-dasharray="2.4 2.6"/><circle cx="12" cy="3.4" r="1.6"/></svg>',
   shield:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 3.2 5.4 6v5.4c0 4.2 2.8 7.6 6.6 9.4 3.8-1.8 6.6-5.2 6.6-9.4V6z" stroke-linejoin="round"/><path d="M9.3 12.1l2 2 3.5-3.6" stroke-linecap="round" stroke-linejoin="round"/></svg>',
   dua:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M8 13.5V6.2a1.4 1.4 0 0 1 2.8 0v5.1" stroke-linecap="round"/><path d="M10.8 11V5.4a1.4 1.4 0 0 1 2.8 0v5.6" stroke-linecap="round"/><path d="M13.6 11V6.6a1.4 1.4 0 0 1 2.8 0V13" stroke-linecap="round"/><path d="M16.4 9.8a1.4 1.4 0 0 1 2.8 0v3.6c0 4.1-2.9 7.1-7 7.1s-6.2-2.4-6.2-5.4v-2.2" stroke-linecap="round"/></svg>',
+  ruqya:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M8 13.5V6.2a1.4 1.4 0 0 1 2.8 0v5.1" stroke-linecap="round"/><path d="M10.8 11V5.4a1.4 1.4 0 0 1 2.8 0v5.6" stroke-linecap="round"/><path d="M13.6 11V6.6a1.4 1.4 0 0 1 2.8 0V13" stroke-linecap="round"/><path d="M16.4 9.8a1.4 1.4 0 0 1 2.8 0v3.6c0 4.1-2.9 7.1-7 7.1s-6.2-2.4-6.2-5.4v-2.2" stroke-linecap="round"/><path d="M12 3.6V2M7.4 4.9 6.3 3.6M16.6 4.9l1.1-1.3" stroke-linecap="round" opacity=".6"/></svg>',
   nafs:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 20.2c-4.2-2.6-7.2-5.6-7.2-9A4.4 4.4 0 0 1 12 8.4a4.4 4.4 0 0 1 7.2 2.8c0 3.4-3 6.4-7.2 9z" stroke-linejoin="round"/><path d="M12 8.4V5.2" stroke-linecap="round"/></svg>',
   share:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="17.5" cy="6" r="2.6"/><circle cx="6.5" cy="12" r="2.6"/><circle cx="17.5" cy="18" r="2.6"/><path d="M8.9 10.7l6.3-3.4M8.9 13.3l6.3 3.4" stroke-linecap="round"/></svg>',
   book2:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H19v15H6.5A2.5 2.5 0 0 0 4 20.5z" stroke-linejoin="round"/><path d="M8.2 7h7.2M8.2 10.4h5" stroke-linecap="round"/></svg>'
@@ -541,6 +542,12 @@ var IL = {
     '<circle cx="24" cy="22.2" r="3.1" fill="none" stroke="#123F35" stroke-width="1.2" opacity=".45"/></svg>'+tile(TILE_G,'.18')+
     '<path d="M24 11l10 3.4v9c0 6.4-4.2 11.4-10 13.6-5.8-2.2-10-7.2-10-13.6v-9z" fill="#F5F1E8" stroke="#123F35" stroke-width="1.7" stroke-linejoin="round"/>'+
     '<path d="M24 18l1.8 3.9 4.2.5-3.1 2.9.8 4.1-3.7-2.1-3.7 2.1.8-4.1-3.1-2.9 4.2-.5z" fill="#D4AF70"/></svg>',
+  ruqya:'<svg viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg">'+tile('#0E6B63','.22')+
+    '<g stroke="#D4AF70" stroke-width="2" stroke-linecap="round" opacity=".55"><path d="M24 8.6V5.4"/><path d="M16.2 11.4l-2.2-2.2"/><path d="M31.8 11.4l2.2-2.2"/></g>'+
+    '<g transform="translate(24,25) scale(1.55) translate(-12,-12)" fill="none" stroke="#D4AF70" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">'+
+    '<path d="M8 13.5V6.2a1.4 1.4 0 0 1 2.8 0v5.1"/><path d="M10.8 11V5.4a1.4 1.4 0 0 1 2.8 0v5.6"/>'+
+    '<path d="M13.6 11V6.6a1.4 1.4 0 0 1 2.8 0V13"/>'+
+    '<path d="M16.4 9.8a1.4 1.4 0 0 1 2.8 0v3.6c0 4.1-2.9 7.1-7 7.1s-6.2-2.4-6.2-5.4v-2.2"/></g></svg>',
   home:'<svg viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg">'+tile(TILE_E,'.08')+
     '<path d="M12 24.5 24 14l12 10.5V35a1.5 1.5 0 0 1-1.5 1.5h-21A1.5 1.5 0 0 1 12 35z" fill="#F5F1E8" stroke="#123F35" stroke-width="1.7" stroke-linejoin="round"/>'+
     '<path d="M21 36.5v-7h6v7" fill="#D4AF70"/></svg>',
@@ -740,7 +747,7 @@ var MORE_GROUPS=[
     ['#/names','sun','أسماء الله الحسنى','اسم كل يوم بمعناه'],
     ['#/arbaeen','book2','الأربعون النووية','٤٢ حديثاً بنصها وشرحها'],
     ['#/riyad','quran','رياض الصالحين','٣٦٩ باباً — المتن كامل'],
-    ['#/ruqya','shield','الرقية الشرعية','آيات وأدعية بمراجعها'],
+    ['#/ruqya','ruqya','الرقية الشرعية','آيات وأدعية — بمراجعها وصوتها'],
     ['#/fasting','prayer','الصيام','أيام الصيام وفضلها ومواعيدها'],
     ['#/tasbih','beads','المسبحة','عدّاد تسبيح يشتغل أوفلاين'],
     ['#/nafs','nafs','الجانب النفسي','دورات مختارة بروابطها'],
@@ -1929,7 +1936,7 @@ var SHORTCUTS=[
   ['#/adhkar/1','الاستيقاظ','wake'],
   ['#/adhkar/25','بعد الصلاة','prayer'],
   ['#/tasbih','المسبحة','beads'],
-  ['#/ruqya','الرقية','shield'],
+  ['#/ruqya','الرقية','ruqya'],
   ['#/arbaeen','الأربعون','book2']
 ];
 function shortcutsRow(){
@@ -2104,20 +2111,206 @@ function viewHadith(n){
 }
 
 /* ============================ الرقية الشرعية ============================ */
+/* الصوت: تسجيلات حقيقية للقارئ مشاري راشد العفاسي — آية آية (64kbps).
+   بنود الأدعية مالهاش تسجيل، فبتتقرأ باللسان وده مكتوب في الصفحة. */
+var RQ_BASE='https://everyayah.com/data/Alafasy_64kbps/';
+var RQ_CACHE='deenna-ruqya-1';
+var RQ_OFF='deenna.ruqya.off';
+var RQ={el:null,list:[],cur:-1,ay:0,files:[],all:false,playing:false,obj:null};
+function rqP3(n){ return ('00'+n).slice(-3); }
+function rqUrl(su,ay){ return RQ_BASE+rqP3(su)+rqP3(ay)+'.mp3'; }
+function rqFiles(it){
+  var o=[],i,j;
+  if(!it||!it.ay) return o;
+  for(i=0;i<it.ay.length;i++){ for(j=it.ay[i][1];j<=it.ay[i][2];j++) o.push(rqUrl(it.ay[i][0],j)); }
+  return o;
+}
+function rqAllFiles(items){
+  var o=[],i,k,f;
+  for(i=0;i<items.length;i++){ f=rqFiles(items[i]); for(k=0;k<f.length;k++) o.push(f[k]); }
+  return o;
+}
+function rqFmt(t){ t=Math.max(0,Math.round(t||0)); var m=Math.floor(t/60), r=t%60; return arNum(m)+':'+(r<10?'0':'')+arNum(r); }
+function rqGet(){
+  if(RQ.el) return RQ.el;
+  var a=new Audio(); a.preload='auto'; a.setAttribute('playsinline','');
+  a.addEventListener('timeupdate',rqTick);
+  a.addEventListener('ended',rqNext);
+  a.addEventListener('play',function(){ RQ.playing=true; rqPaint(); });
+  a.addEventListener('pause',function(){ RQ.playing=false; rqPaint(); });
+  a.addEventListener('error',function(){ if(RQ.playing) setTimeout(rqNext,400); });
+  RQ.el=a; return a;
+}
+function rqSrc(url){
+  if(!window.caches||!window.fetch) return Promise.resolve(url);
+  return caches.open(RQ_CACHE).then(function(c){ return c.match(url); })
+    .then(function(r){ return r?r.blob():null; })
+    .then(function(b){ return b?URL.createObjectURL(b):url; })
+    .catch(function(){ return url; });
+}
+function rqLoad(){
+  var a=rqGet(), url=RQ.files[RQ.ay];
+  if(!url){ rqStop(); return; }
+  rqSrc(url).then(function(src){
+    if(RQ.obj){ try{ URL.revokeObjectURL(RQ.obj); }catch(e){} RQ.obj=null; }
+    if(src!==url) RQ.obj=src;
+    a.src=src;
+    var p=a.play(); if(p&&p.catch) p.catch(function(){});
+    rqPaint();
+  });
+}
+function rqStart(i,all){
+  var f=rqFiles(RQ.list[i]);
+  if(!f.length) return;
+  RQ.cur=i; RQ.ay=0; RQ.files=f; RQ.all=!!all;
+  rqLoad();
+}
+function rqToggle(i){
+  if(RQ.cur===i && RQ.el){
+    if(RQ.playing){ RQ.el.pause(); return; }
+    var p=RQ.el.play(); if(p&&p.catch) p.catch(function(){});
+    return;
+  }
+  rqStart(i,false);
+}
+function rqNext(){
+  if(RQ.ay<RQ.files.length-1){ RQ.ay++; rqLoad(); return; }
+  if(RQ.all){
+    var n=RQ.cur+1;
+    while(n<RQ.list.length && !rqFiles(RQ.list[n]).length) n++;
+    if(n<RQ.list.length){ rqStart(n,true); return; }
+  }
+  rqStop();
+}
+function rqStop(){
+  if(RQ.el){ try{ RQ.el.pause(); RQ.el.currentTime=0; }catch(e){} }
+  if(RQ.obj){ try{ URL.revokeObjectURL(RQ.obj); }catch(e){} RQ.obj=null; }
+  RQ.cur=-1; RQ.files=[]; RQ.all=false; RQ.playing=false;
+  rqPaint();
+}
+function rqBar(id,w){ var e=document.getElementById(id); if(e&&e.firstChild) e.firstChild.style.width=Math.max(0,Math.min(100,w))+'%'; }
+function rqPaint(){
+  var i,b,row;
+  for(i=0;i<RQ.list.length;i++){
+    b=document.getElementById('rqb'+i);
+    if(b) b.textContent=(RQ.cur===i&&RQ.playing)?'❚❚':'▶';
+    row=document.getElementById('rqa'+i);
+    if(row) row.className='rq-a'+(RQ.cur===i?' on':'');
+  }
+  var ab=document.getElementById('rqAllBtn');
+  if(ab) ab.textContent=(RQ.all&&RQ.playing)?'إيقاف':'شغّل الرقية كلها';
+}
+function rqTick(){
+  var a=RQ.el; if(!a||RQ.cur<0) return;
+  var d=isFinite(a.duration)?a.duration:0, t=a.currentTime||0;
+  rqBar('rqbar'+RQ.cur, d?(t/d*100):0);
+  var tm=document.getElementById('rqt'+RQ.cur);
+  if(tm) tm.textContent=rqFmt(t)+(d?' / '+rqFmt(d):'');
+  var c=document.getElementById('rqc'+RQ.cur);
+  if(c&&RQ.files.length>1) c.textContent=arNum(RQ.ay+1)+'/'+arNum(RQ.files.length);
+}
+function rqSeek(ev,i){
+  if(RQ.cur!==i||!RQ.el) return;
+  var bar=ev.currentTarget, r=bar.getBoundingClientRect();
+  var d=isFinite(RQ.el.duration)?RQ.el.duration:0;
+  if(!d||!r.width) return;
+  var f=(r.right-ev.clientX)/r.width;   /* الشريط من اليمين للشمال */
+  RQ.el.currentTime=Math.max(0,Math.min(d-0.2,f*d));
+}
+function rqDownload(){
+  var files=rqAllFiles(RQ.list), btn=document.getElementById('rqDl');
+  if(!window.caches||!window.fetch){ toast('التحميل للأوفلاين مش مدعوم في المتصفح ده'); return; }
+  if(!files.length) return;
+  if(btn){ btn.disabled=true; btn.textContent='بيحمّل… ٠ من '+arNum(files.length); }
+  var done=0, bad=0;
+  caches.open(RQ_CACHE).then(function(c){
+    var chain=Promise.resolve();
+    files.forEach(function(u){
+      chain=chain.then(function(){
+        return c.match(u).then(function(hit){
+          if(hit){ done++; return; }
+          return fetch(u,{mode:'cors'}).then(function(r){ if(r&&r.ok) return c.put(u,r); bad++; })
+            .catch(function(){ bad++; }).then(function(){ done++; });
+        }).then(function(){ if(btn) btn.textContent='بيحمّل… '+arNum(done)+' من '+arNum(files.length); });
+      });
+    });
+    return chain;
+  }).then(function(){
+    if(btn) btn.disabled=false;
+    if(!bad){
+      store.set(RQ_OFF,1);
+      if(btn) btn.textContent='متاح أوفلاين ✓';
+      toast('تم التحميل — الرقية شغالة من غير نت');
+    }else{
+      if(btn) btn.textContent='تحميل للاستماع أوفلاين';
+      toast('نزّل '+arNum(files.length-bad)+' من '+arNum(files.length)+' — جرّب تاني');
+    }
+  }).catch(function(){
+    if(btn){ btn.disabled=false; btn.textContent='تحميل للاستماع أوفلاين'; }
+    toast('مش قادر أحمّل دلوقتي — اتأكد من الاتصال');
+  });
+}
+window.addEventListener('hashchange',function(){ rqStop(); });
+var RQ_CSS='<style>'+
+  '.rq-a{display:flex;align-items:center;gap:9px;margin:11px 0 3px}'+
+  '.rq-b{width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:rgba(212,175,112,.16);color:var(--gold-ink);font-size:14px;display:flex;align-items:center;justify-content:center;flex:0 0 auto;cursor:pointer}'+
+  '.rq-a.on .rq-b{background:var(--gold);color:#123F35;border-color:var(--gold)}'+
+  '.rq-bar{flex:1;height:7px;border-radius:99px;background:rgba(18,63,53,.16);overflow:hidden;cursor:pointer}'+
+  '.rq-bar>i{display:block;height:100%;width:0;background:var(--gold);border-radius:99px;transition:width .18s linear}'+
+  '.rq-time{font-size:var(--fs-11);color:var(--ink-3);min-width:70px;text-align:left;font-variant-numeric:tabular-nums}'+
+  '.rq-ay{font-size:var(--fs-11);color:var(--ink-3);min-width:34px}'+
+  '.rq-np{font-size:var(--fs-11);color:var(--ink-3);margin:9px 0 2px}'+
+  '</style>';
 function viewRuqya(){
   navBar('adhkar');
   loader('بجيب الرقية…');
+  rqStop();
   data('ruqya').then(function(R){
-    var h=topbar('الرقية الشرعية','',{back:true});
-    for(var i=0;i<R.items.length;i++){
-      var it=R.items[i];
+    var items=R.items||[], i;
+    RQ.list=items;
+    var off=(String(store.get(RQ_OFF,0))==='1');
+    var h=topbar('الرقية الشرعية',(R.reciter?'بصوت '+R.reciter:''),{back:true});
+    h+=RQ_CSS;
+    h+='<div class="card"><div style="display:flex;gap:8px">'+
+       '<button class="btn" id="rqAllBtn" style="flex:1">شغّل الرقية كلها</button>'+
+       '<button class="btn ghost" id="rqDl">'+(off?'متاح أوفلاين ✓':'تحميل للاستماع أوفلاين')+'</button></div>'+
+       '<div class="note">الصوت تسجيل حقيقي للقارئ '+esc(R.reciter||'مشاري راشد العفاسي')+' — آية آية. بنود الدعاء مالهاش تسجيل، فبتتقرأ باللسان.</div></div>';
+    for(i=0;i<items.length;i++){
+      var it=items[i], f=rqFiles(it);
       h+='<div class="card rq"><div class="rq-h"><span class="rq-t">'+esc(it.t)+'</span>'+
-        (it.rep>1?'<span class="pill">'+arNum(it.rep)+' مرات</span>':'')+'</div>'+
-        '<div class="rq-x'+(it.k==='quran'?' q':'')+'">'+esc(it.txt)+'</div>'+
+        (it.rep>1?'<span class="pill">'+arNum(it.rep)+' مرات</span>':'')+'</div>';
+      if(f.length){
+        h+='<div class="rq-a" id="rqa'+i+'">'+
+           '<button class="rq-b" id="rqb'+i+'" aria-label="تشغيل">▶</button>'+
+           '<div class="rq-bar" id="rqbar'+i+'"><i></i></div>'+
+           '<span class="rq-time" id="rqt'+i+'">٠:٠٠</span>'+
+           '<span class="rq-ay" id="rqc'+i+'">'+(f.length>1?('١/'+arNum(f.length)):'')+'</span></div>';
+      }else{
+        h+='<div class="rq-np">دعاء — يُقرأ باللسان</div>';
+      }
+      h+='<div class="rq-x'+(it.k==='quran'?' q':'')+'">'+esc(it.txt)+'</div>'+
         '<div class="rq-s">'+esc(it.src)+'</div></div>';
     }
     h+='<div class="note">'+esc(R.src)+'</div>';
     appEl.innerHTML=h;
+    window.scrollTo(0,0);
+    for(i=0;i<items.length;i++){
+      (function(idx){
+        var b=document.getElementById('rqb'+idx);
+        if(b) b.addEventListener('click',function(){ rqToggle(idx); });
+        var bar=document.getElementById('rqbar'+idx);
+        if(bar) bar.addEventListener('click',function(ev){ rqSeek(ev,idx); });
+      })(i);
+    }
+    var ab=document.getElementById('rqAllBtn');
+    if(ab) ab.addEventListener('click',function(){
+      if(RQ.all&&RQ.playing){ rqStop(); return; }
+      var n=0;
+      while(n<items.length && !rqFiles(items[n]).length) n++;
+      if(n<items.length) rqStart(n,true);
+    });
+    var db=document.getElementById('rqDl');
+    if(db) db.addEventListener('click',rqDownload);
   }).catch(fail);
 }
 
