@@ -10,6 +10,7 @@
   var ON_KEY = 'deenna.push.on';
   var MORNING_KEY = 'deenna.push.morning';
   var EVENING_KEY = 'deenna.push.evening';
+  var PRE_KEY = 'deenna.push.pre';   // تنبيه قبل الصلاة بربع ساعة (مفتوح افتراضيًا)
   var DEFAULT_PLACE = { city: 'أسيوط', lat: 27.1809, lon: 31.1837 };
 
   function settings() {
@@ -103,6 +104,7 @@
       lat: s.lat, lon: s.lon, method: s.method, city: s.city,
       fasting: fastingList(60),
       adhkar: { morning: flagOn(MORNING_KEY), evening: flagOn(EVENING_KEY), offsetMin: 30 },
+      pre: flagOn(PRE_KEY), preMin: 15,
       friday: (function(){ try { return localStorage.getItem('deenna.kahf') !== '0'; } catch (e) { return true; } })(),
       fridayAt: 9,
     };
@@ -178,7 +180,7 @@
     if (window.Notification && Notification.permission === 'denied') return 'denied';
     return isOn() ? 'on' : 'off';
   }
-  var NOTE = 'هيوصلك تنبيه بوقت كل صلاة، وتنبيه بالصيام قبلها بيوم.';
+  var NOTE = 'هيوصلك تنبيه بوقت كل صلاة، وتنبيه قبلها بربع ساعة، وتنبيه بالصيام قبلها بيوم.';
   var flash = '';
   function adhkarRow(label, key, on) {
     return '<div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:10px">' +
@@ -188,12 +190,14 @@
   }
   function adhkarRows() {
     return '<div style="margin-top:12px;border-top:1px solid var(--line);padding-top:10px">' +
+      adhkarRow('تنبيه قبل الصلاة بربع ساعة', 'pre', flagOn(PRE_KEY)) +
       adhkarRow('أذكار الصباح — بعد الفجر بنص ساعة', 'morning', flagOn(MORNING_KEY)) +
       adhkarRow('أذكار المساء — بعد العصر بنص ساعة', 'evening', flagOn(EVENING_KEY)) +
       '</div>';
   }
   function toggleAdhkar(which) {
-    if (which === 'morning') setFlag(MORNING_KEY, !flagOn(MORNING_KEY));
+    if (which === 'pre') setFlag(PRE_KEY, !flagOn(PRE_KEY));
+    else if (which === 'morning') setFlag(MORNING_KEY, !flagOn(MORNING_KEY));
     else if (which === 'evening') setFlag(EVENING_KEY, !flagOn(EVENING_KEY));
     else return;
     render();
