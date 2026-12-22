@@ -1,0 +1,32 @@
+/* ديننا — تحسينات النسخة ٢ (معاينة) */
+:root{--font-num:"IBM Plex Sans Arabic","Noto Sans Arabic","Segoe UI",system-ui,sans-serif}
+.num,.num-tabular,.tb-ring .n,.dhring .n,.muhstat b,.hcico.num,.cal .cd .dn,.hero .time,.pt .v{font-family:var(--font-num)!important;font-variant-numeric:tabular-nums}
+.qtext,.quran-text{line-height:2.65!important;text-rendering:optimizeLegibility}
+.dh .txt{line-height:2.45!important;padding-block:4px}
+.bism{line-height:2.4!important}
+@media (min-width:700px){
+  .nav{left:50%!important;right:auto!important;transform:translateX(-50%);width:min(var(--shell-max),100%);border-inline:1px solid var(--line);border-radius:18px 18px 0 0}
+  .qplayer{left:50%!important;right:auto!important;transform:translateX(-50%);width:min(var(--shell-max),100%)}
+}
+.locchip{display:inline-flex;align-items:center;gap:6px;border:1px solid rgba(245,241,232,.45);background:rgba(245,241,232,.14);color:inherit;border-radius:999px;padding:6px 12px;font-family:inherit;font-size:13px;font-weight:700;cursor:pointer}
+.locchip b{color:var(--gold)}
+.locsearch{width:100%;padding:12px 14px;border-radius:12px;border:1px solid var(--line);background:var(--paper);color:var(--ink);font-family:inherit;font-size:15px}
+.locresults{display:grid;gap:6px;margin-top:8px;max-height:320px;overflow:auto}
+.locresults button{display:flex;justify-content:space-between;gap:10px;text-align:start;padding:11px 12px;border-radius:11px;border:1px solid var(--line);background:var(--surface-2);color:var(--ink);font-family:inherit;font-size:14px;cursor:pointer}
+.locresults button span{color:var(--ink-3);font-size:12px}
+.caveat{border:1px solid var(--gold-line);background:rgba(212,175,112,.12);border-radius:12px;padding:10px 12px;font-size:13px;line-height:1.8;margin-top:10px}
+.cal .cd{flex-direction:column;gap:1px;padding:4px 1px}
+.cal .cd .gd{font-size:9px;color:var(--ink-3);line-height:1.2}
+.cal .cd.today .gd{color:rgba(245,241,232,.85)}
+.cal .cd.event{box-shadow:inset 0 0 0 2px var(--gold)}
+.cal .cd .ev{font-size:8.5px;line-height:1.15;color:var(--gold-ink);font-weight:700;text-align:center}
+html[data-theme='dark'] .cal .cd .ev{color:var(--gold)}
+.convgrid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:8px}
+.convgrid input,.convdate{width:100%;padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--paper);color:var(--ink);font-family:inherit;font-size:14px}
+.privacy h4{margin:14px 0 6px;font-size:15px}
+.privacy p,.privacy li{font-size:14px;line-height:1.9;color:var(--ink-2)}
+.privacy ul{padding-inline-start:20px}
+.warnlabel{font-size:11px;color:#b3261e;font-weight:700}
+html[data-theme='dark'] .warnlabel{color:#f2b8b5}
+.locchip{white-space:nowrap;flex:0 0 auto}
+.hero .nn{white-space:nowrap}

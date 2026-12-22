@@ -11,7 +11,7 @@
   var MORNING_KEY = 'deenna.push.morning';
   var EVENING_KEY = 'deenna.push.evening';
   var PRE_KEY = 'deenna.push.pre';   // تنبيه قبل الصلاة بربع ساعة (مفتوح افتراضيًا)
-  var DEFAULT_PLACE = { city: 'أسيوط', lat: 27.1809, lon: 31.1837 };
+  var DEFAULT_PLACE = null; /* مفيش مدينة افتراضية: لازم المستخدم يختار مكانه الأول */
 
   function settings() {
     if (typeof window.__deennaPushSettings === 'function') {
@@ -19,9 +19,10 @@
     }
     try {
       var s = JSON.parse(localStorage.getItem('deenna.settings') || '{}') || {};
-      var p = (s.place && s.place.lat) ? s.place : DEFAULT_PLACE;
-      return { city: p.city || DEFAULT_PLACE.city, lat: p.lat, lon: p.lon, method: s.method || 'egypt' };
-    } catch (e) { return DEFAULT_PLACE; }
+      var p = (s.place && s.place.lat) ? s.place : null;
+      if (!p) return null;
+      return { city: p.city, lat: p.lat, lon: p.lon, method: s.method || 'egypt' };
+    } catch (e) { return null; }
   }
   function deviceId() {
     try {
@@ -92,6 +93,7 @@
 
   function payload(sub) {
     var s = settings();
+    if (!s) throw new Error('no-place');
     var tz = 'Africa/Cairo';
     try { tz = Intl.DateTimeFormat().resolvedOptions().timeZone || tz; } catch (e) {}
     var dev = '';
@@ -180,7 +182,7 @@
     if (window.Notification && Notification.permission === 'denied') return 'denied';
     return isOn() ? 'on' : 'off';
   }
-  var NOTE = 'هيوصلك تنبيه بوقت كل صلاة، وتنبيه قبلها بربع ساعة، وتنبيه بالصيام قبلها بيوم.';
+  var NOTE = 'هيوصلك تنبيه بوقت كل صلاة، وتنبيه قبلها بربع ساعة، وتنبيه بالصيام قبلها بيوم. تنبيه مهم: صوت الأذان بيشتغل والتطبيق مفتوح بس، وتنبيهات Push ممكن تتأخر أو ما توصلش حسب المتصفح والنظام وتوفير البطارية — ما تعتمدش عليها لوحدها. تثبيت التطبيق على الشاشة الرئيسية بيحسّن فرص الوصول، وعلى آيفون هو شرط التنبيهات.';
   var flash = '';
   function adhkarRow(label, key, on) {
     return '<div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:10px">' +
@@ -208,9 +210,16 @@
     var st = state(), body;
     /* في نسخة الأندرويد الإشعارات بقت أصلية جوه التطبيق — مفيش كارت هنا خالص */
     if (isNativeApp()) return '';
-    /* متصفح مش بيدعم: منعرضش رسالة رفض، بنسيب المكان فاضي */
-    if (st === 'unsupported') return '';
-    if (st === 'ios-install') {
+    if (st === 'unsupported') {
+      body = '<div class="note">المتصفح ده مش بيدعم تنبيهات Push. صوت الأذان بيشتغل والتطبيق مفتوح بس — ثبّت التطبيق على الشاشة الرئيسية وجرّب من متصفح بيدعم التنبيهات.</div>';
+      var installU = '<button class="btn ghost wide" style="margin-top:10px" data-act="install">ثبّت التطبيق على الشاشة الرئيسية</button>' +
+        '<div class="note">آيفون: سفاري ← زر المشاركة ← «إضافة إلى الشاشة الرئيسية» ← «إضافة»، وبعدين افتحه من الأيقونة وفعّل التنبيهات.</div>';
+      return '<div class="card" id="pushCard"><div class="card-h"><span class="dot"></span>تنبيهات المواقيت</div><div id="pushBody">' + body + installU + '</div></div>';
+    }
+    if (!settings()) {
+      body = '<div class="note">حدّد مدينتك الأول من فوق عشان التنبيهات تتحسب على مكانك — مش هنفترض مدينة مكانك.</div>' +
+        '<button class="btn wide" data-act="locsheet">اختر مدينتك</button>';
+    } else if (st === 'ios-install') {
       body = '<div class="note">على الآيفون التنبيهات بتشتغل بس بعد ما تضيف التطبيق للشاشة الرئيسية: دوس زر المشاركة في سفاري ← «إضافة إلى الشاشة الرئيسية»، وبعدها افتحه من هناك وشغّل التنبيهات.</div>';
     } else if (st === 'denied') {
       body = '<div class="note">التنبيهات مقفولة من إعدادات المتصفح. افتح إعدادات الموقع (علامة القفل جنب العنوان) واسمح بالإشعارات، وبعدها ارجع هنا.</div>';
@@ -222,8 +231,11 @@
         '<div class="note">' + NOTE + '</div>';
     }
     var msg = flash ? '<div class="note" style="color:#b3261e">' + flash + '</div>' : '';
+    var install = '<div class="caveat">تنبيه مهم: صوت الأذان بيشتغل والتطبيق مفتوح بس، وتنبيهات Push ممكن تتأخر أو ما توصلش حسب المتصفح والنظام وتوفير البطارية — ما تعتمدش عليها لوحدها.</div>' +
+      '<button class="btn ghost wide" style="margin-top:10px" data-act="install">ثبّت التطبيق على الشاشة الرئيسية</button>' +
+      '<div class="note">آيفون: سفاري ← زر المشاركة ← «إضافة إلى الشاشة الرئيسية» ← «إضافة»، وبعدين افتحه من الأيقونة وفعّل التنبيهات.</div>';
     return '<div class="card" id="pushCard"><div class="card-h"><span class="dot"></span>تنبيهات المواقيت</div>' +
-      '<div id="pushBody">' + msg + body + '</div></div>';
+      '<div id="pushBody">' + msg + body + install + '</div></div>';
   }
   function toggle() {
     var btn = document.getElementById('pushBtn');

@@ -181,7 +181,7 @@ export function hijriDate(date = new Date()) {
     });
     const parts = fmt.formatToParts(date);
     const get = (t) => (parts.find((p) => p.type === t) || {}).value || '';
-    return { day: get('day'), month: get('month'), year: get('year'), full: fmt.format(date) };
+    return { day: arDigits(get('day')), month: get('month'), year: arDigits(get('year')), full: arDigits(fmt.format(date)) };
   } catch (e) {
     return { day: '', month: '', year: '', full: '' };
   }
@@ -192,7 +192,7 @@ const GREG_MONTHS = ['يناير', 'فبراير', 'مارس', 'أبريل', 'م
   'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'];
 
 export function gregorian(date = new Date()) {
-  return `${WEEKDAYS[date.getDay()]} ${date.getDate()} ${GREG_MONTHS[date.getMonth()]} ${date.getFullYear()}`;
+  return arDigits(`${WEEKDAYS[date.getDay()]} ${date.getDate()} ${GREG_MONTHS[date.getMonth()]} ${date.getFullYear()}`);
 }
 
 // Great-circle bearing to the Kaaba.
