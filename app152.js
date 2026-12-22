@@ -128,12 +128,15 @@ function sndPlay(k){
 function quizSnd(ok){ if(S.qsnd===false) return; sndPlay(ok?'correct':'wrong'); }
 
 /* ============================ الأذان ============================ */
-// تسجيل أذان واحد برخصة موثقة (انظر صفحة المصادر)، مدمج في audio/ad/ كأجزاء base64، بيشتغل أوفلاين.
+// تسجيلات أذان مدمجة في audio/ad/ كأجزاء base64، بتشتغل أوفلاين. الرخص والمصادر موثقة في صفحة المصادر.
 // التسجيلات اللي ترخيصها غير مؤكد اتشالت في مراجعة التراخيص — ما تضيفش تسجيل جديد من غير رخصة موثقة في المصادر.
 var ADHAN_LIST=[
-  {k:'madinah',n:'أذان المسجد النبوي (المدينة)'}
+  {k:'madinah',n:'أذان المسجد النبوي (المدينة)',c:'archive.org · CC BY-NC-ND 4.0'},
+  {k:'makkah',n:'أذان المسجد الحرام (مكة)',c:'Seyfula Islam · CC BY 3.0'},
+  {k:'beautiful',n:'أذان هادئ',c:'Adam-synagda · CC0'},
+  {k:'aaqib',n:'أذان عاقب عزيز',c:'Atcovi / Aaqib Azeez · CC0'}
 ];
-var ADHAN_CHUNKS={madinah:3};
+var ADHAN_CHUNKS={madinah:3,makkah:10,beautiful:8,aaqib:4};
 var ADHAN_URL={}, ADHAN_LOADING={}, ADHAN_AUDIO=null, ADHAN_PLAYING=null, ADHAN_AUTO=false;
 var ADHAN_UNLOCKED=false, ADHAN_MARK='', ADHAN_NEED=null, ADHAN_EXTRA='', ADHAN_BOOT=Date.now();
 // صمت قصير جدًا (١٢٠ مللي ثانية): بيتشغّل مع لمسة الزرار عشان المتصفح يسمح بالصوت بعدها.
@@ -2883,6 +2886,10 @@ function viewSources(){
   h+='<div class="card"><div class="card-h"><span class="dot"></span>الأصوات</div>'+
      '<div class="small">صوت الأذان تسجيل حقيقي لمؤذن، محفوظ جوه التطبيق فبيشتغل من غير إنترنت، وبيتفتح ويتقفل من الإعدادات.</div>'+
      '<div class="src">أذان المسجد النبوي — من مجموعة «(mp3) Collection Adzan of world» على archive.org، مرفوعة باسم JpnMuslim، ومذكورة برخصة CC BY-NC-ND 4.0 (نسب العمل لصاحبه، غير تجارية، وبدون اشتقاق). عشان كده ديننا مجاني ومن غير إعلانات؛ وأي استخدام تجاري مستقبلًا محتاج تبديل التسجيل الأول. <a href="https://archive.org/details/Mp3CollectionAdzan" target="_blank" rel="noopener">المصدر على archive.org</a><br>'+
+     'أذان المسجد الحرام (مكة) — «Adhan, Great Mosque of Mecca - Jan 21, 2013» تسجيل <b>Seyfula Islam</b>، برخصة <a href="https://creativecommons.org/licenses/by/3.0" target="_blank" rel="noopener">CC BY 3.0</a> (نسب العمل لصاحبه)، من ويكيميديا كومنز. <a href="https://commons.wikimedia.org/wiki/File:Adhan,_Great_Mosque_of_Mecca_-_Jan_21,_2013.webm" target="_blank" rel="noopener">صفحة الملف والمصدر</a><br>'+
+     'الأذان الهادئ — «Beautiful adhan» لـ<b>Adam-synagda</b>، برخصة <a href="https://creativecommons.org/publicdomain/zero/1.0/" target="_blank" rel="noopener">CC0 1.0</a> (ملك عام)، من ويكيميديا كومنز. <a href="https://commons.wikimedia.org/wiki/File:Beautiful_adhan.ogg" target="_blank" rel="noopener">صفحة الملف والمصدر</a><br>'+
+     'أذان عاقب عزيز — «The Adhan - Muslim Call to Prayer - Aaqib Azeez» رفع <b>Atcovi</b> بصوت عاقب عزيز، برخصة <a href="https://creativecommons.org/publicdomain/zero/1.0/" target="_blank" rel="noopener">CC0 1.0</a> (ملك عام)، من ويكيميديا كومنز. <a href="https://commons.wikimedia.org/wiki/File:The_Adhan_-_Muslim_Call_to_Prayer_-_Aaqib_Azeez.mp3" target="_blank" rel="noopener">صفحة الملف والمصدر</a><br>'+
+     'التسجيلات الجديدة دي مرخّصة بحرية (تسمح بالاستخدام التجاري)، واتعدّلت تقنيًا بس: استخراج الصوت من الفيديو عند اللزوم، قصّ الصمت من الأول والآخر، تحويل MP3 أحادي، وتوحيد مستوى الصوت — من غير تغيير في كلمات الأذان أو ترتيبه.<br>'+
      'صوت الافتتاح (اختياري ومقفول افتراضيًا) — «يا عم صلي على النبي» للشيخ سمير مصطفى، مقصوص على الصلاة على النبي بس. <span class="warnlabel">⚠ ترخيص غير مؤكد — يحتاج مراجعة المالك.</span></div></div>';
   h+='<div class="note">لو لقيت خطأ في نص آية أو ذكر أو فتوى، ده مش مقصود — كل النصوص منقولة من مصادرها، وأي تصحيح بيبدأ من المصدر الأصلي. <a href="#/report">بلّغ عن خطأ</a> · <a href="#/privacy">سياسة الخصوصية</a></div>';
   appEl.innerHTML=h;
@@ -2932,7 +2939,7 @@ function viewSettings(){
      '<button class="btn ghost" style="margin-inline-start:auto" data-act="adhtog">'+((S.adhan===false)?'مقفول':'مفتوح')+'</button></div>';
   for(var ai=0;ai<ADHAN_LIST.length;ai++){
     var A=ADHAN_LIST[ai], sel=(adhanPickKey()===A.k);
-    h+='<div class="row"><span><span class="t">'+esc(A.n)+'</span></span>'+
+    h+='<div class="row"><span><span class="t">'+esc(A.n)+'</span>'+(A.c?'<br><span class="s">'+esc(A.c)+'</span>':'')+'</span>'+
        '<span style="margin-inline-start:auto;display:flex;gap:6px">'+
        '<button class="btn ghost" data-act="adprev" data-k="'+A.k+'">اسمع</button>'+
        '<button class="btn'+((sel)?'':' ghost')+'" data-act="adpick" data-k="'+A.k+'">'+((sel)?'مختار ✓':'اختار')+'</button></span></div>';
