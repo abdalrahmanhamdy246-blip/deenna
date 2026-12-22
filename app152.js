@@ -772,11 +772,18 @@ function renderHero(t){
     heroStart({nx:nx, prev:prev, tz:t.zone||place().tz||''});
   });
 }
+
+/* بطاقة مدخل موحّدة للإضافات الموزعة على أقسامها الطبيعية */
+function featCard(href,icon,title,sub){
+  return '<a class="qrow" href="'+href+'" style="margin-bottom:10px"><span class="ic" style="width:38px;height:38px;border-radius:11px;background:linear-gradient(145deg,#15553f,#0a2e23);display:grid;place-items:center;color:#e7c87a">'+(IL[icon]||IC[icon]||'')+'</span>'+
+    '<span><span class="qt">'+title+'</span><br><span class="qs">'+sub+'</span></span><span class="chev">‹</span></a>';
+}
 var MORE_GROUPS=[
   ['وردي',[
     ['#/wird','adhkar','وردي','خطة الحفظ ورمضان والإحصائيات'],
     ['#/hifz2','quran','الحفظ والتسميع','كرر واخفي وسجّل وقارن بصوت القارئ'],
-    ['#/roadmap','quran','جديد ديننا','تصحيح تلاوة وخطة ختمة وأذكار صوتية وأكتر'],
+    ['#/khatma-plan','quran','خطة الحفظ والختمة','هدف يومي وسلسلة أيام وتقدم'],
+    ['#/tilawa','ruqya','مساعد تدريب التلاوة','سجّل وقارن — لا يغني عن شيخ'],
     ['#/surahs','quran','فهرس السور','مكية ومدنية ورقم الصفحة وعلامتك'],
     ['#/habits','habits','عاداتي','عادات يومية وسلسلة أيام']
   ]],
@@ -789,15 +796,20 @@ var MORE_GROUPS=[
   ]],
   ['محتوى',[
     ['#/stories','stories','القصص والسيرة','قصص القرآن ومحطات السيرة'],
+    ['#/prophets-stories','stories','قصص الأنبياء والسيرة','قصص قصيرة بمصادرها'],
     ['#/quiz','quiz','المسابقات','تحديات وأسئلة بمراجعها'],
     ['#/names','sun','أسماء الله الحسنى','اسم كل يوم بمعناه'],
     ['#/arbaeen','book2','الأربعون النووية','٤٢ حديثاً بنصها وشرحها'],
     ['#/riyad','quran','رياض الصالحين','٣٦٩ باباً — المتن كامل'],
     ['#/ruqya','ruqya','الرقية الشرعية','آيات وأدعية — بمراجعها وصوتها'],
     ['#/fasting','prayer','الصيام','أيام الصيام وفضلها ومواعيدها'],
+    ['#/ramadan-calendar','moon','تقويم رمضان','عدّاد وإمساك وإفطار ومتابعة ٣٠ يوم'],
+    ['#/zakat','quiz','حاسبة الزكاة','مال وذهب وفضة وتجارة'],
     ['#/tasbih','beads','المسبحة','عدّاد تسبيح يشتغل أوفلاين'],
     ['#/nafs','nafs','الجانب النفسي','دورات مختارة بروابطها'],
-    ['#/dua','dua','الأدعية','أدعية القرآن والسنة مرتبة بالحاجة']
+    ['#/dua','dua','الأدعية','أدعية القرآن والسنة مرتبة بالحاجة'],
+    ['#/duas-need','dua','أدعية بالحاجة','هم ورزق وشفاء وسفر — ٨ فئات'],
+    ['#/english','learn','English','Deenna for English speakers']
   ]],
   ['خاص',[
     ['tafi.html','sprout','برنامج التعافي','برنامج ٩٠ يوم — على جهازك']
@@ -805,7 +817,8 @@ var MORE_GROUPS=[
   ['علوم القرآن',[
     ['#/asbab','book2','أسباب النزول','٤٤٦ سبباً — لباب النقول للسيوطي'],
     ['#/mut','book2','المتشابهات','٦٠٦ موضع — أسرار التكرار للكرماني'],
-    ['#/maw','quran','مواضع القرآن','فهرس كلمات المصحف وبحث فيها']
+    ['#/maw','quran','مواضع القرآن','فهرس كلمات المصحف وبحث فيها'],
+    ['#/tafsir-search','quran','بحث القرآن والتفسير','ابحث بكلمة وشوف التفسير الميسر']
   ]],
   ['إعدادات وثقة',[
     ['#/settings','more','الإعدادات','الشكل والمكان والبيانات'],
@@ -818,6 +831,7 @@ function viewDua(){
   loader('بجلب الأدعية…');
   data('dua').then(function(groups){
     var h=topbar('الأدعية','مرتبة بالحاجة',{back:true});
+    h+=featCard('#/duas-need','dua','أدعية بالحاجة','هم ورزق وشفاء وسفر — ٨ فئات جاهزة');
     var i,j,g;
     for(i=0;i<groups.length;i++){
       g=groups[i];
@@ -1547,6 +1561,11 @@ function viewQuran(){
     var h=topbar('ديننا','القرآن الكريم',{noGear:false});
     h+='<div class="search"><span>🔍</span><input id="qs" placeholder="دوّر على سورة بالاسم أو الرقم" value="'+esc(qSearch)+'" inputmode="text"></div>';
     h+='<div class="qsch"><button data-act="go" data-href="#/search">🔍 بحث في الآيات</button><button data-act="go" data-href="#/goto">↧ روح لموضع</button></div>';
+    h+='<div class="sc-h">أدوات القرآن</div>';
+    h+=featCard('#/tilawa','ruqya','مساعد تدريب التلاوة','سجّل وقارن بالقارئ — مساعد تدريب لا يغني عن شيخ');
+    h+=featCard('#/khatma-plan','quran','خطة الحفظ والختمة','ختمة أو حفظ بهدف يومي وسلسلة أيام');
+    h+=featCard('#/tafsir-search','book2','بحث القرآن والتفسير','ابحث بكلمة في الآيات وشوف التفسير الميسر');
+    h+=featCard('#/hifz2','quran','الحفظ والتسميع','كرر واخفي وسجّل وقارن بصوت القارئ');
     h+=reciterBar();
     h+=pmCard();
     h+='<div class="qdlsum" id="qdlsum" hidden></div>';
@@ -1859,6 +1878,7 @@ function viewAdhkar(){
     h+='<div class="sc-h">اختصارات</div>'+shortcutsRow();
     h+='<a class="qrow" href="#/tasbih" style="margin-bottom:12px"><span class="ic" style="width:38px;height:38px;border-radius:11px;background:linear-gradient(145deg,#15553f,#0a2e23);display:grid;place-items:center;color:#e7c87a">'+IL.adhkar+'</span>'+
       '<span><span class="qt">المسبحة</span><br><span class="qs">عدّاد تسبيح يشتغل أوفلاين</span></span><span class="chev">‹</span></a>';
+    h+=featCard('#/adhkar-audio','ruqya','الأذكار الصوتية','نطق وتكرار تلقائي وعدّاد ينتقل للذكر اللي بعده');
     h+='<div class="hcards" id="adhlist" style="margin-top:6px"></div>';
     h+='<div class="note">الأذكار من كتاب «حصن المسلم من أذكار الكتاب والسنة» للشيخ سعيد بن علي بن وهف القحطاني، عن طريق موقعه الرسمي hisnmuslim.com.</div>';
     appEl.innerHTML=h;
@@ -2660,6 +2680,7 @@ function viewStories(){
   Promise.all([data('stories'),data('seerah')]).then(function(r){
     var St=r[0], Se=r[1], i;
     var h=topbar('ديننا','القصص والسيرة');
+    h+=featCard('#/prophets-stories','stories','قصص الأنبياء والسيرة','٦ قصص قصيرة بمصادرها');
     h+='<div class="chips"><button class="chip on" data-act="stab" data-t="q">قصص القرآن</button>'+
        '<button class="chip" data-act="stab" data-t="s">السيرة</button></div>';
     h+='<div id="stab-q">';
@@ -3093,6 +3114,7 @@ function viewFasting(){
   fastingData().then(function(F){
     var c=fastCard();
     var h=topbar('الصيام','أيام الصيام وفضلها');
+    h+=featCard('#/ramadan-calendar','moon','تقويم رمضان','عدّاد وإمساك وإفطار حسب مدينتك ومتابعة ٣٠ يوم');
     if(c){
       h+='<div class="fastnow"><div class="ft">'+esc(c.t)+'</div><div class="fs">'+esc(c.s)+'</div></div>';
     }
@@ -5250,14 +5272,27 @@ function viewNotFound(h){
     '<a class="btn ghost wide" href="#/report">بلّغ عن رابط مكسور</a></div></div>'+QUIET;
 }
 
-function viewRoadmap(a){
-  var app=document.getElementById('app');
-  var items=[['tilawa','١ · مساعد تدريب التلاوة','سجّل وقارن — مساعد تدريب لا يغني عن شيخ'],['plan','٢ · خطة الحفظ والختمة','هدف يومي وسلسلة أيام وتقدم'],['adhkar','٣ · الأذكار الصوتية','تكرار تلقائي وعدّاد'],['stories','٤ · قصص الأنبياء والسيرة','قصص قصيرة بمصادرها'],['search','٥ · بحث القرآن والتفسير','ابحث بكلمة وشوف التفسير الميسر'],['ramadan','٦ · تقويم رمضان','عدّاد ومتابعة ٣٠ يوم'],['zakat','٧ · حاسبة الزكاة','مال وذهب وفضة وتجارة'],['duas','٨ · أدعية بالحاجة','هم ورزق وشفاء وسفر'],['english','٩ · English','Deenna for English speakers']];
-  if(!a){ app.innerHTML='<div style="padding:16px"><h2>جديد ديننا</h2><p>مراحل جديدة بالترتيب، جرّبها وشاركنا رأيك.</p>'+items.map(function(x){return '<a href="#/roadmap/'+x[0]+'" style="display:block;padding:14px;margin:10px 0;border:1px solid #c9a227;border-radius:14px;color:inherit;text-decoration:none"><b>'+x[1]+'</b><br><small>'+x[2]+'</small></a>'}).join('')+'</div>'; return; }
-  app.innerHTML='<div style="padding:16px"><a href="#/roadmap">‹ جديد ديننا</a><div id="rm-body"></div></div>';
-  var el=document.getElementById('rm-body');
-  var map={tilawa:[window.RoadmapA,'tilawa'],plan:[window.RoadmapA,'plan'],adhkar:[window.RoadmapB,'adhkar'],stories:[window.RoadmapB,'stories'],search:[window.RoadmapB,'search'],ramadan:[window.RoadmapC,'ramadan'],zakat:[window.RoadmapC,'zakat'],duas:[window.RoadmapC,'duas'],english:[window.RoadmapC,'english']};
-  var m=map[a]; if(m&&m[0]&&m[0][m[1]]) m[0][m[1]](el); else el.innerHTML='<p>المرحلة دي لسه بتجهز.</p>';
+/* الإضافات التسع موزعة على أقسامها الطبيعية — مفيش صفحة تجميع.
+   الروابط القديمة #/roadmap/... بتتحول لمواضعها الجديدة. */
+var FEATURES={
+  tilawa:{t:'مساعد تدريب التلاوة',sub:'القرآن الكريم',nav:'quran',mod:'RoadmapA',fn:'tilawa'},
+  'khatma-plan':{t:'خطة الحفظ والختمة',sub:'القرآن الكريم',nav:'quran',mod:'RoadmapA',fn:'plan'},
+  'adhkar-audio':{t:'الأذكار الصوتية',sub:'الأذكار والتسبيح',nav:'adhkar',mod:'RoadmapB',fn:'adhkar'},
+  'prophets-stories':{t:'قصص الأنبياء والسيرة',sub:'القصص والسيرة',nav:'more',mod:'RoadmapB',fn:'stories'},
+  'tafsir-search':{t:'بحث القرآن والتفسير',sub:'القرآن الكريم',nav:'quran',mod:'RoadmapB',fn:'search'},
+  'ramadan-calendar':{t:'تقويم رمضان',sub:'الصيام',nav:'more',mod:'RoadmapC',fn:'ramadan'},
+  zakat:{t:'حاسبة الزكاة',sub:'المزيد',nav:'more',mod:'RoadmapC',fn:'zakat'},
+  'duas-need':{t:'أدعية بالحاجة',sub:'الأدعية',nav:'more',mod:'RoadmapC',fn:'duas'},
+  english:{t:'English',sub:'Deenna',nav:'more',mod:'RoadmapC',fn:'english'}
+};
+var LEGACY_ROADMAP={tilawa:'tilawa',plan:'khatma-plan',adhkar:'adhkar-audio',stories:'prophets-stories',search:'tafsir-search',ramadan:'ramadan-calendar',zakat:'zakat',duas:'duas-need',english:'english'};
+function viewFeature(key){
+  var f=FEATURES[key]; if(!f) return viewNotFound(key);
+  navBar(f.nav);
+  appEl.innerHTML=topbar(f.t,f.sub,{back:true})+'<div id="feat-body"></div>'+QUIET;
+  var el=document.getElementById('feat-body');
+  var m=window[f.mod];
+  if(m&&m[f.fn]) m[f.fn](el); else el.innerHTML='<div class="card">القسم ده لسه بيجهز.</div>';
 }
 
 function route(){
@@ -5284,7 +5319,8 @@ function route(){
   if(r==='track' || r==='muhasaba') return viewMuhasaba();
   if(r==='hifz') return a==='tree'?viewHifzTree():(a==='test'?startHifzTest():viewHifz());
   if(r==='hifz2') return viewHifz22(a);
-  if(r==='roadmap') return viewRoadmap(a);
+  if(r==='roadmap'){ location.hash='#/'+(LEGACY_ROADMAP[a]||'more'); return; }
+  if(FEATURES[r]) return viewFeature(r);
   if(r==='surahs') return viewSurahIndex22();
   if(r==='asbab') return viewAsbab(a?+a:0);
   if(r==='mut') return viewMut(a?+a:0);

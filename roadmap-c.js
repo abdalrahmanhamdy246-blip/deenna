@@ -635,8 +635,8 @@
       '<p><b>Zakat</b> is the obligatory charity on qualifying wealth — 2.5% of savings, gold, silver ' +
       'and trade goods above the nisab threshold, after one lunar year. The Arabic sections of Deenna ' +
       'include a Ramadan countdown with a 30-day tracker and a zakat calculator.</p>' +
-      '<p style="margin:0"><a class="rmc-cta ghost" href="#/roadmap/ramadan">Ramadan (Arabic)</a>' +
-      '<a class="rmc-cta ghost" href="#/roadmap/zakat">Zakat calculator (Arabic)</a></p></div>' +
+      '<p style="margin:0"><a class="rmc-cta ghost" href="#/ramadan-calendar">Ramadan (Arabic)</a>' +
+      '<a class="rmc-cta ghost" href="#/zakat">Zakat calculator (Arabic)</a></p></div>' +
 
       '<div class="rmc-card"><h3>For the diaspora</h3>' +
       '<p>Living far from a Muslim-majority country can make the basics harder: finding prayer times ' +
