@@ -5790,7 +5790,7 @@ function render(){
          return '<button class="hz22-chip'+(cur.hide===i?' on':'')+'" data-hz="hide" data-h="'+i+'">'+x+'</button>';}).join('')+
      '</div><div class="note">اضغط على أي كلمة مخفية عشان تظهرها.</div></div>';
   h+='<div class="card"><div class="card-h"><span class="dot"></span>سجّل صوتك وقارن</div>'+
-     '<div class="note">التسجيل بيقعد على جهازك بس، ومش بيتبعت لأي مكان. التصحيح التلقائي بالتجويد لسه قيد الدراسة عشان ما نقولش حكم غلط على التلاوة.</div>'+
+     '<div class="note">هنطلب إذن الميكروفون عشان تسجل صوتك، والتسجيل على جهازك بس، ومش بيتبعت لأي مكان. لو رفضت الإذن أو ما ظهرش: دوس علامة القفل جنب لينك الموقع، اختار الأذونات، فعّل الميكروفون «سماح»، وبعدين حدّث الصفحة وجرّب تاني. التصحيح التلقائي بالتجويد لسه قيد الدراسة عشان ما نقولش حكم غلط على التلاوة.</div>'+
      '<div class="hz22-row"><button class="btn gold" id="hz-rec" data-hz="rec">● ابدأ التسجيل</button>'+
      '<span id="hz-rec-t" class="num"></span></div>'+
      '<div id="hz-rec-box"></div>'+
@@ -5885,6 +5885,7 @@ function toggleRec(){
   if(rec.mr && rec.mr.state==='recording'){ rec.mr.stop(); return; }
   if(!navigator.mediaDevices || !window.MediaRecorder){
     toast('التسجيل مش مدعوم في المتصفح ده'); return; }
+  var _rb=document.getElementById('hz-rec-box'); if(_rb) _rb.innerHTML='<div class="note">هنطلب إذن الميكروفون عشان تسجل صوتك، والتسجيل على جهازك بس</div>';
   navigator.mediaDevices.getUserMedia({audio:true}).then(function(stream){
     rec.stream=stream; rec.chunks=[]; rec.sec=0;
     rec.mr=new MediaRecorder(stream);
@@ -5903,7 +5904,7 @@ function toggleRec(){
     if(btn) btn.textContent='■ وقّف التسجيل';
     rec.timer=setInterval(function(){ rec.sec++;
       var t=document.getElementById('hz-rec-t'); if(t) t.textContent=num(rec.sec)+' ث'; },1000);
-  }).catch(function(){ toast('محتاج إذن الميكروفون عشان تسجّل'); });
+  }).catch(function(){ toast('محتاج إذن الميكروفون عشان تسجّل. لو رفضت الإذن أو ما ظهرش: دوس علامة القفل جنب لينك الموقع، اختار الأذونات، فعّل الميكروفون «سماح»، وبعدين حدّث الصفحة وجرّب تاني.'); });
 }
 function grade(g){
   var o=st(); o.log=o.log||{}; o.items=o.items||{};
