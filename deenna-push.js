@@ -224,7 +224,8 @@
     } else if (st === 'denied') {
       body = '<div class="note">التنبيهات مقفولة من إعدادات المتصفح. افتح إعدادات الموقع (علامة القفل جنب العنوان) واسمح بالإشعارات، وبعدها ارجع هنا.</div>';
     } else if (st === 'on') {
-      body = '<button class="btn ghost wide" data-act="pushtoggle" id="pushBtn">اقفل التنبيهات</button>' +
+      body = '<button class="btn wide" data-act="pushtest">جرّب تنبيه دلوقتي</button>' +
+        '<button class="btn ghost wide" style="margin-top:8px" data-act="pushtoggle" id="pushBtn">اقفل التنبيهات</button>' +
         '<div class="note">التنبيهات شغالة ✓ ' + NOTE + '</div>' + adhkarRows();
     } else {
       body = '<button class="btn wide" data-act="pushtoggle" id="pushBtn">شغّل التنبيهات</button>' +
@@ -272,6 +273,8 @@
       if (d.deenna === 'open' && d.url) location.hash = d.url.replace(/^\.?\//, '');
     });
     window.addEventListener('load', function () { setTimeout(sync, 3000); });
+    document.addEventListener('visibilitychange', function(){ if(!document.hidden) setTimeout(sync,1000); });
+    window.addEventListener('online', function(){ setTimeout(sync,1000); });
   }
 
   /* ====== تركيب كارت التنبيهات جوه صفحة الصلاة ====== */
@@ -297,6 +300,7 @@
     if (!t) return;
     var a = t.getAttribute('data-act');
     if (a === 'pushtoggle') { e.stopPropagation(); toggle(); return; }
+    if (a === 'pushtest') { e.stopPropagation(); flash=''; test().then(function(r){ flash = (r&&r.ok)?'بعتنا تنبيه تجريبي، لو ما وصلش راجع إذن الإشعارات وتوفير البطارية.':'التنبيه التجريبي ما اتبعتش، جرّب تقفل التنبيهات وتشغلها تاني.'; render(); }, function(){ flash='التنبيه التجريبي ما اتبعتش، اتأكد من الاتصال.'; render(); }); return; }
     if (a === 'pushadhkar') { e.stopPropagation(); toggleAdhkar(t.getAttribute('data-which')); return; }
     if (a === 'geoloc') setTimeout(sync, 2500);
   }, true);
