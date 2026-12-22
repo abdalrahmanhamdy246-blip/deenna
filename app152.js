@@ -128,21 +128,17 @@ function sndPlay(k){
 function quizSnd(ok){ if(S.qsnd===false) return; sndPlay(ok?'correct':'wrong'); }
 
 /* ============================ الأذان ============================ */
-// ست تسجيلات أذان حقيقية بصوت مؤذنين، مدمجة في audio/ad/ كأجزاء base64، بتشتغل أوفلاين.
+// تسجيل أذان واحد برخصة موثقة (انظر صفحة المصادر)، مدمج في audio/ad/ كأجزاء base64، بيشتغل أوفلاين.
+// التسجيلات اللي ترخيصها غير مؤكد اتشالت في مراجعة التراخيص — ما تضيفش تسجيل جديد من غير رخصة موثقة في المصادر.
 var ADHAN_LIST=[
-  {k:'haram',  n:'أذان الحرم المكي'},
-  {k:'madinah',n:'أذان المسجد النبوي (المدينة)'},
-  {k:'naqsh',  n:'الشيخ سيد النقشبندي'},
-  {k:'qatami', n:'القطامي'},
-  {k:'refaat', n:'الشيخ محمد رفعت'},
-  {k:'jazi',   n:'أذان محمد جازي عبدالله'}
+  {k:'madinah',n:'أذان المسجد النبوي (المدينة)'}
 ];
-var ADHAN_CHUNKS={haram:7,madinah:3,naqsh:4,qatami:4,refaat:5,jazi:6};
+var ADHAN_CHUNKS={madinah:3};
 var ADHAN_URL={}, ADHAN_LOADING={}, ADHAN_AUDIO=null, ADHAN_PLAYING=null, ADHAN_AUTO=false;
 var ADHAN_UNLOCKED=false, ADHAN_MARK='', ADHAN_NEED=null, ADHAN_EXTRA='', ADHAN_BOOT=Date.now();
 // صمت قصير جدًا (١٢٠ مللي ثانية): بيتشغّل مع لمسة الزرار عشان المتصفح يسمح بالصوت بعدها.
 var ADHAN_SILENT='data:audio/mpeg;base64,SUQzBAAAAAAAI1RTU0UAAAAPAAADTGF2ZjYyLjEyLjEwMwAAAAAAAAAAAAAA//NwwAAAAAAAAAAAAEluZm8AAAAPAAAABwAAA5EAUFBQUFBQUFBQUFBQUFBtbW1tbW1tbW1tbW1tbYqKioqKioqKioqKioqKqKioqKioqKioqKioqKioxcXFxcXFxcXFxcXFxcXi4uLi4uLi4uLi4uLi4v//////////////////AAAAAExhdmM2Mi4yOAAAAAAAAAAAAAAAACQDKgAAAAAAAAORy3LMEAAAAAAAAAAAAAAAAAD/80DEAAAAA0gAAAAATEFNRTMuMTAwVVVVVVVVVVVVVUxBTUUzLjEwMFVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVf/zQsRbAAADSAAAAABVVVVVVVVVVVVVVVVVVVVVVVVVVUxBTUUzLjEwMFVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVf/zQMSkAAADSAAAAABVVVVVVVVVVVVVVVVVVVVVVVVVTEFNRTMuMTAwVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV//NCxKMAAANIAAAAAFVVVVVVVVVVVVVVVVVVVVVVVVVVTEFNRTMuMTAwVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV//NAxKQAAANIAAAAAFVVVVVVVVVVVVVVVVVVVVVVVVVMQU1FMy4xMDBVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVX/80LEowAAA0gAAAAAVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVX/80DEpAAAA0gAAAAAVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVQ==';
-function adhanPickKey(){ var k=S.adhanPick,i; for(i=0;i<ADHAN_LIST.length;i++) if(ADHAN_LIST[i].k===k) return k; return 'haram'; }
+function adhanPickKey(){ var k=S.adhanPick,i; for(i=0;i<ADHAN_LIST.length;i++) if(ADHAN_LIST[i].k===k) return k; return 'madinah'; }
 function adhanName(k){ var i; for(i=0;i<ADHAN_LIST.length;i++) if(ADHAN_LIST[i].k===k) return ADHAN_LIST[i].n; return ''; }
 function b64ToBlob(b64){
   var bin=atob(b64), n=bin.length, u=new Uint8Array(n), i;
@@ -671,36 +667,41 @@ function tapSfx(){
   }catch(e){}
 }
 
+function isNewUser(){ return !hasPlace() && !P.lastRead; }
 function viewHome(){
   navBar('home');
   var q=[];
+  var newUser=isNewUser();
   if(P.lastRead){
     q.push('<a class="hcard hc-emerald" href="#/quran/'+P.lastRead.s+'"><span class="hcico">'+IL.quran+'</span>'+
       '<span class="hctx"><b>تابع القراءة</b><i id="lr"></i></span><span class="chev">‹</span></a>');
   }
-  var _fr=fastRow(); if(_fr) q.unshift(_fr);
+  var _fr=newUser?'':fastRow(); if(_fr) q.unshift(_fr);
   q.unshift('<a class="hcard hc-navy" href="#/daily"><span class="hcico">'+IL.quran+'</span>'+
     '<span class="hctx"><b>آية اليوم وحديث اليوم</b><i>تتغيّر كل يوم</i></span><span class="chev">‹</span></a>');
-  if(new Date().getDay()===5){
+  if(!newUser && new Date().getDay()===5){
     q.unshift('<a class="qrow" href="#/quran/18"><span class="ic">'+IL.quran+'</span>'+
       '<span><span class="qt">سورة الكهف</span><span class="qs">جمعة مباركة — اقرأ سورة الكهف</span></span><span class="chev">‹</span></a>');
   }
   q.push('<a class="hcard hc-emerald2" href="#/adhkar"><span class="hcico">'+IL.adhkar+'</span>'+
     '<span class="hctx"><b>أذكار الصباح والمساء</b><i>حصن المسلم والعدّاد</i></span><span class="chev">‹</span></a>');
-  q.push('<a class="hcard hc-gold" href="#/muhasaba"><span class="hcico">'+IL.prayer+'</span>'+
-    '<span class="hctx"><b>محاسبة النفس</b><i>صلواتك وصيامك وورد أذكارك</i></span><span class="chev">‹</span></a>');
-  q.push('<a class="hcard hc-rose" href="#/quiz/daily"><span class="hcico">'+IL.quiz+'</span>'+
-    '<span class="hctx"><b>تحدي اليوم</b><i>٧ أسئلة من أقسام التطبيق</i></span><span class="chev">‹</span></a>');
+  if(!newUser){
+    q.push('<a class="hcard hc-gold" href="#/muhasaba"><span class="hcico">'+IL.prayer+'</span>'+
+      '<span class="hctx"><b>محاسبة النفس</b><i>صلواتك وصيامك وورد أذكارك</i></span><span class="chev">‹</span></a>');
+    q.push('<a class="hcard hc-rose" href="#/quiz/daily"><span class="hcico">'+IL.quiz+'</span>'+
+      '<span class="hctx"><b>تحدي اليوم</b><i>٧ أسئلة من أقسام التطبيق</i></span><span class="chev">‹</span></a>');
+  }
   /* الرئيسية المبسّطة: كارت الصلاة، اسم اليوم، وبعدهم ٤ كروت مميزة بس،
      وكل باقي الأقسام في «المزيد». */
   appEl.innerHTML = topbar('ديننا','قرآن وأذكار ومواقيت') +
+    (newUser?'<div class="note" style="margin:0 0 14px"><b>أهلًا بيك في ديننا.</b> حدّد مدينتك عشان مواقيت الصلاة والقبلة يبقوا على مكانك، وبعدين ابدأ بآية اليوم أو أذكار الصباح والمساء. باقي الأقسام كلها في «المزيد» تحت.</div>':'') +
     '<div id="hero"></div>' +
     '<div id="nday"></div>' +
     '<div class="hcards">' + q.join('') + '</div>' +
     '<a class="hall" href="#/more"><span>كل الأقسام</span><span class="chev">‹</span></a>' +
     QUIET;
   fillHomeTracks();
-  fillNameDay();
+  if(!newUser) fillNameDay();
   if(P.lastRead){
     qmeta().then(function(Q){
       var m=Q.meta[P.lastRead.s-1], e=document.getElementById('lr');
@@ -714,7 +715,7 @@ function viewHome(){
       '<p style="color:rgba(245,241,232,.85);font-size:13px;line-height:1.8;margin:6px 0 12px">مش هنعرض مواقيت مدينة افتراضية. اختار مدينتك أو استخدم موقعك الحالي عشان المواقيت والقبلة يبقوا على مكانك فعلًا.</p>'+
       '<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" data-act="geoloc">استخدم موقعي الحالي</button>'+
       '<button class="btn ghost" data-act="locsheet">اختر مدينتك</button></div></div>';
-    maybeLocSheet();
+    if(!newUser) maybeLocSheet();
   } else timesNow().then(function(t){
     renderHero(t);
     timers.push(setInterval(function(){ renderHero(t); }, 20000));
@@ -2880,15 +2881,9 @@ function viewSources(){
   h+='<div class="card"><div class="card-h"><span class="dot"></span>القصص والسيرة</div>'+
      '<div class="small">القصص والمحطات معروضة بنصوص الآيات نفسها وتفسير «الميسر»، من غير أي سرد مكتوب من عندنا. التاريخ مكتوب بس لما يكون من مصدر مسمّى (تاريخ غزوة بدر من دار الإفتاء).</div></div>';
   h+='<div class="card"><div class="card-h"><span class="dot"></span>الأصوات</div>'+
-     '<div class="small">كل صوت هنا تسجيل حقيقي لمؤذن، محفوظ جوه التطبيق فبيشتغل من غير إنترنت. الأذان المستخدم هو اللي مختاره في الإعدادات.</div>'+
-     '<div class="caveat"><b>حالة التراخيص (لصاحب التطبيق):</b> التسجيلات المعلّمة «ترخيص غير مؤكد» لسه محتاجة مراجعة/إذن قبل أي استخدام تجاري أو نشر مدفوع. هي معروضة هنا بشفافية ومش في الإعدادات عشان ما تلخبطش المستخدم.</div>'+
-     '<div class="src">أذان الحرم المكي — المؤذن علي أحمد ملا — الملف أرسله صاحب التطبيق. <span class="warnlabel">⚠ ترخيص غير مؤكد — يحتاج مراجعة المالك قبل أي نشر تجاري.</span><br>'+
-     'أذان المسجد النبوي — من مجموعة «(mp3) Collection Adzan of world» على archive.org برخصة CC BY-NC-ND 4.0 (غير تجارية وبدون اشتقاق)، مرفوعة باسم JpnMuslim.<br>'+
-     'الشيخ سيد النقشبندي — تسجيل منشور على myhuda.com، من غير رخصة مذكورة. <span class="warnlabel">⚠ ترخيص غير مؤكد — يحتاج مراجعة المالك.</span><br>'+
-     'القطامي — «أذان بصوت الشيخ ناصر القطامي» من مكتبة صوتيات إسلام ويب (317311)، من غير رخصة مذكورة. <span class="warnlabel">⚠ ترخيص غير مؤكد — يحتاج مراجعة المالك.</span><br>'+
-     'الشيخ محمد رفعت — «أذان القاهرة» من مكتبة صوتيات إسلام ويب (1027)، من غير رخصة مذكورة. <span class="warnlabel">⚠ ترخيص غير مؤكد — يحتاج مراجعة المالك.</span><br>'+
-     'أذان محمد جازي عبدالله — الملف أرسله صاحب التطبيق. <span class="warnlabel">⚠ ترخيص غير مؤكد — يحتاج مراجعة المالك قبل أي نشر تجاري.</span><br>'+
-     'صوت الافتتاح — «يا عم صلي على النبي» للشيخ سمير مصطفى، مقصوص على الصلاة على النبي بس. <span class="warnlabel">⚠ ترخيص غير مؤكد — يحتاج مراجعة المالك.</span></div></div>';
+     '<div class="small">صوت الأذان تسجيل حقيقي لمؤذن، محفوظ جوه التطبيق فبيشتغل من غير إنترنت، وبيتفتح ويتقفل من الإعدادات.</div>'+
+     '<div class="src">أذان المسجد النبوي — من مجموعة «(mp3) Collection Adzan of world» على archive.org، مرفوعة باسم JpnMuslim، ومذكورة برخصة CC BY-NC-ND 4.0 (نسب العمل لصاحبه، غير تجارية، وبدون اشتقاق). عشان كده ديننا مجاني ومن غير إعلانات؛ وأي استخدام تجاري مستقبلًا محتاج تبديل التسجيل الأول. <a href="https://archive.org/details/Mp3CollectionAdzan" target="_blank" rel="noopener">المصدر على archive.org</a><br>'+
+     'صوت الافتتاح (اختياري ومقفول افتراضيًا) — «يا عم صلي على النبي» للشيخ سمير مصطفى، مقصوص على الصلاة على النبي بس. <span class="warnlabel">⚠ ترخيص غير مؤكد — يحتاج مراجعة المالك.</span></div></div>';
   h+='<div class="note">لو لقيت خطأ في نص آية أو ذكر أو فتوى، ده مش مقصود — كل النصوص منقولة من مصادرها، وأي تصحيح بيبدأ من المصدر الأصلي. <a href="#/report">بلّغ عن خطأ</a> · <a href="#/privacy">سياسة الخصوصية</a></div>';
   appEl.innerHTML=h;
 }
