@@ -44,7 +44,7 @@ function haptic(ms){
 }
 
 /* ============================ حالة ============================ */
-var APP_VERSION='٢٫١';
+var APP_VERSION='٢٫٢';
 var S = store.get('deenna.settings', {});
 if(!S || typeof S!=='object' || Array.isArray(S)) S={};
 S = Object.assign({ theme:'light', qsize:26, dhsize:19, intro:false, sfx:false, hijriAdj:0, msh:'paper' }, S);
@@ -1696,7 +1696,8 @@ function viewMushaf(arg){
       return pageOfSurah(+String(arg).slice(1)||1).then(function(pp){ location.hash='#/mushaf/'+pp; });
     }
     var page=+arg||1;
-    if(!(page>=1&&page<=PG.length)){ location.hash='#/mushaf/1'; return; }
+    if(String(arg)!==String(page) && page>=1 && page<=PG.length){ location.hash='#/mushaf/'+page; return; }
+    if(!(page>=1&&page<=PG.length)){ location.hash='#/mushaf/'+(page>PG.length?PG.length:1); return; }
     var row=PG[page-1], s1=row[1], a1=row[2], s2=row[3], a2=row[4];
     if(MSHLINES && MSHLINES[String(page)]) return renderMushafPage(page,PG,Q);
     var starts=juzOfPage(page);
@@ -1743,7 +1744,8 @@ function viewSurah(n){
   navBar('quran');
   var jumpA=0;
   if(String(n).indexOf('~')>-1){ var jp=String(n).split('~'); n=+jp[0]; jumpA=+jp[1]||0; }
-  n=+n||1;
+  if(!/^\d+(~\d+)?$/.test(String(n))){ location.hash='#/quran'; return; }
+  n=+n; if(!(n>=1&&n<=114)){ location.hash='#/quran'; return; }
   qmeta().then(function(Q){
     var m=Q.meta[n-1]; if(!m){ location.hash='#/quran'; return; }
     P.lastRead={s:n,a:jumpA||1}; saveP();
@@ -2021,7 +2023,7 @@ function viewDoor(id){
     }
     h+='<div class="note">من كتاب «حصن المسلم» — الشيخ سعيد بن علي بن وهف القحطاني (hisnmuslim.com). التكرار المذكور هو ما ورد في الكتاب.</div>';
     appEl.innerHTML=h;
-    curDoor = allDone? null : id;
+    var _started=false; for(var _s=0;_s<_totN;_s++) if(dhikrState(id,_s)>0) _started=true; curDoor = (allDone||!_started)? null : id;
   }).catch(fail);
 }
 /* ============================ اختصارات الأذكار ============================ */
@@ -2118,7 +2120,7 @@ function riyadFile(idx,n){
 }
 function viewRiyad(a){
   navBar('more');
-  if(a) return viewRiyadBab(+a||1);
+  if(a){ if(!/^\d+$/.test(String(a))||+a<1||+a>369){ location.hash='#/riyad'; return; } return viewRiyadBab(+a); }
   loader('بجيب الفهرس…');
   riyadIdx().then(function(idx){
     var h=topbar('رياض الصالحين',arNum(idx.chapters)+' باباً · '+arNum(idx.hadiths)+' حديثاً',{back:true});
@@ -2789,8 +2791,9 @@ function startQuiz(kind){
       list=shuffleArr(Q, rng(seed+7)).slice(0,7);
       title='تحدي اليوم';
     } else {
-      var ti=+String(kind).replace('t','');
-      var tr=TRACKS[ti]||TRACKS[0];
+      if(!/^t\d+$/.test(String(kind))||!TRACKS[+String(kind).slice(1)]){ location.hash='#/quiz'; return; }
+      var ti=+String(kind).slice(1);
+      var tr=TRACKS[ti];
       list=shuffleArr(Q.filter(function(x){ return x.t===tr; }));
       title=tr;
     }
@@ -5151,7 +5154,7 @@ function pickCity(country,gov,city){
 /* ============================ الخصوصية والبلاغ ============================ */
 function viewPrivacy(){
   navBar('more');
-  var h=topbar('سياسة الخصوصية','آخر تحديث: ٢٢ ديسمبر ٢٠٢٦ · نسخة '+APP_VERSION,{back:true});
+  var h=topbar('سياسة الخصوصية','آخر تحديث: ٢٣ ديسمبر ٢٠٢٦ · نسخة '+APP_VERSION,{back:true});
   h+='<div class="card privacy">'+
   '<p>ديننا تطبيق ويب من غير حسابات ومن غير إعلانات. الصفحة دي بتقول بوضوح إيه بيتحفظ على جهازك وإيه بيطلع بره وامتى.</p>'+
   '<h4>بيتحفظ على جهازك بس (localStorage)</h4><ul>'+
@@ -5415,6 +5418,7 @@ function dhikrResetAll(door){
 function dhikrTap(door,idx,c){
   var v=dhikrState(door,idx);
   if(v>=c){ toast('خلصت الذكر ده ✓'); return; }
+  curDoor=door;
   v=Math.min(c,v+1);
   setDhikr(door,idx,v);
   haptic(12);
