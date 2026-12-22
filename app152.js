@@ -776,6 +776,7 @@ var MORE_GROUPS=[
   ['وردي',[
     ['#/wird','adhkar','وردي','خطة الحفظ ورمضان والإحصائيات'],
     ['#/hifz2','quran','الحفظ والتسميع','كرر واخفي وسجّل وقارن بصوت القارئ'],
+    ['#/roadmap','quran','جديد ديننا','تصحيح تلاوة وخطة ختمة وأذكار صوتية وأكتر'],
     ['#/surahs','quran','فهرس السور','مكية ومدنية ورقم الصفحة وعلامتك'],
     ['#/habits','habits','عاداتي','عادات يومية وسلسلة أيام']
   ]],
@@ -5248,6 +5249,17 @@ function viewNotFound(h){
     '<a class="btn ghost wide" href="#/more">كل الأقسام</a>'+
     '<a class="btn ghost wide" href="#/report">بلّغ عن رابط مكسور</a></div></div>'+QUIET;
 }
+
+function viewRoadmap(a){
+  var app=document.getElementById('app');
+  var items=[['tilawa','١ · مساعد تدريب التلاوة','سجّل وقارن — مساعد تدريب لا يغني عن شيخ'],['plan','٢ · خطة الحفظ والختمة','هدف يومي وسلسلة أيام وتقدم'],['adhkar','٣ · الأذكار الصوتية','تكرار تلقائي وعدّاد'],['stories','٤ · قصص الأنبياء والسيرة','قصص قصيرة بمصادرها'],['search','٥ · بحث القرآن والتفسير','ابحث بكلمة وشوف التفسير الميسر'],['ramadan','٦ · تقويم رمضان','عدّاد ومتابعة ٣٠ يوم'],['zakat','٧ · حاسبة الزكاة','مال وذهب وفضة وتجارة'],['duas','٨ · أدعية بالحاجة','هم ورزق وشفاء وسفر'],['english','٩ · English','Deenna for English speakers']];
+  if(!a){ app.innerHTML='<div style="padding:16px"><h2>جديد ديننا</h2><p>مراحل جديدة بالترتيب، جرّبها وشاركنا رأيك.</p>'+items.map(function(x){return '<a href="#/roadmap/'+x[0]+'" style="display:block;padding:14px;margin:10px 0;border:1px solid #c9a227;border-radius:14px;color:inherit;text-decoration:none"><b>'+x[1]+'</b><br><small>'+x[2]+'</small></a>'}).join('')+'</div>'; return; }
+  app.innerHTML='<div style="padding:16px"><a href="#/roadmap">‹ جديد ديننا</a><div id="rm-body"></div></div>';
+  var el=document.getElementById('rm-body');
+  var map={tilawa:[window.RoadmapA,'tilawa'],plan:[window.RoadmapA,'plan'],adhkar:[window.RoadmapB,'adhkar'],stories:[window.RoadmapB,'stories'],search:[window.RoadmapB,'search'],ramadan:[window.RoadmapC,'ramadan'],zakat:[window.RoadmapC,'zakat'],duas:[window.RoadmapC,'duas'],english:[window.RoadmapC,'english']};
+  var m=map[a]; if(m&&m[0]&&m[0][m[1]]) m[0][m[1]](el); else el.innerHTML='<p>المرحلة دي لسه بتجهز.</p>';
+}
+
 function route(){
   var hh=(location.hash||'').replace(/^#\/?/,'');
   var pp=hh.split('/'), rr=pp[0]||'home', aa=pp[1]||'';
@@ -5272,6 +5284,7 @@ function route(){
   if(r==='track' || r==='muhasaba') return viewMuhasaba();
   if(r==='hifz') return a==='tree'?viewHifzTree():(a==='test'?startHifzTest():viewHifz());
   if(r==='hifz2') return viewHifz22(a);
+  if(r==='roadmap') return viewRoadmap(a);
   if(r==='surahs') return viewSurahIndex22();
   if(r==='asbab') return viewAsbab(a?+a:0);
   if(r==='mut') return viewMut(a?+a:0);
