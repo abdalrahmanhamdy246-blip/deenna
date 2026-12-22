@@ -1504,7 +1504,7 @@ var ART=null;
 function qaArtwork(){
   if(ART) return ART;
   ART=[];
-  fetchTO('manifest.webmanifest', 8000).then(function(r){ return r.json(); }).then(function(m){
+  fetchTO('deenna-manifest.webmanifest', 8000).then(function(r){ return r.json(); }).then(function(m){
     var icons=(m&&m.icons)||[], out=[];
     for(var i=0;i<icons.length;i++){
       if(icons[i]&&icons[i].src&&/png/i.test(icons[i].type||'')) out.push({src:icons[i].src,sizes:icons[i].sizes||'',type:'image/png'});
@@ -2166,7 +2166,7 @@ function riyadFile(idx,n){
 }
 function viewRiyad(a){
   navBar('more');
-  if(a){ if(!/^\d+$/.test(String(a))||+a<1||+a>369){ location.hash='#/riyad'; return; } return viewRiyadBab(+a); }
+  if(a){ if(!/^\d+$/.test(String(a))||+a<1||+a>372){ location.hash='#/riyad'; return; } return viewRiyadBab(+a); }
   loader('بجيب الفهرس…');
   riyadIdx().then(function(idx){
     var h=topbar('رياض الصالحين',arNum(idx.chapters)+' باباً · '+arNum(idx.hadiths)+' حديثاً',{back:true});
@@ -2211,7 +2211,7 @@ function viewRiyadBab(n){
          '<a class="btn wide" href="'+RIYAD_SHARH+'" target="_blank" rel="noopener" style="display:block;text-align:center;text-decoration:none;margin-top:10px">افتح الشرح بره التطبيق</a></div>';
       h+='<div class="readerbar" style="margin-top:14px">'+
          '<a class="btn ghost" href="#/riyad/'+Math.max(1,b.n-1)+'">الباب السابق</a>'+
-         '<a class="btn ghost" href="#/riyad/'+Math.min(idx.chapters,b.n+1)+'">الباب التالي</a></div>';
+         '<a class="btn ghost" href="#/riyad/'+Math.min(372,b.n+1)+'">الباب التالي</a></div>';
       appEl.innerHTML=h; window.scrollTo(0,0);
     });
   }).catch(fail);
@@ -4637,6 +4637,7 @@ function asbabList(D,q){
   return h+'</div>';
 }
 function viewAsbab(n){
+  if(n&&(!isFinite(n)||n<1||n>114)){ location.hash='#/asbab'; return; }
   navBar('more');
   appEl.innerHTML=topbar('أسباب النزول','لباب النقول — جلال الدين السيوطي',{back:true})+'<div class="note">بجيب الأسباب…</div>';
   asbabData().then(function(D){
@@ -4711,6 +4712,7 @@ function mutList(D,q){
   return h+'</div>';
 }
 function viewMut(n){
+  if(n&&(!isFinite(n)||n<1||n>114)){ location.hash='#/mut'; return; }
   navBar('more');
   appEl.innerHTML=topbar('المتشابهات','أسرار التكرار — الكرماني',{back:true})+'<div class="note">بجيب المتشابهات…</div>';
   mutData().then(function(D){
