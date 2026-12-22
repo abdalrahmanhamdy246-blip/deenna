@@ -1884,7 +1884,6 @@ function viewAdhkar(){
     h+='<div class="sc-h">اختصارات</div>'+shortcutsRow();
     h+='<a class="qrow" href="#/tasbih" style="margin-bottom:12px"><span class="ic" style="width:38px;height:38px;border-radius:11px;background:linear-gradient(145deg,#15553f,#0a2e23);display:grid;place-items:center;color:#e7c87a">'+IL.adhkar+'</span>'+
       '<span><span class="qt">المسبحة</span><br><span class="qs">عدّاد تسبيح يشتغل أوفلاين</span></span><span class="chev">‹</span></a>';
-    h+=featCard('#/adhkar-audio','ruqya','الأذكار الصوتية','نطق وتكرار تلقائي وعدّاد ينتقل للذكر اللي بعده');
     h+='<div class="hcards" id="adhlist" style="margin-top:6px"></div>';
     h+='<div class="note">الأذكار من كتاب «حصن المسلم من أذكار الكتاب والسنة» للشيخ سعيد بن علي بن وهف القحطاني، عن طريق موقعه الرسمي hisnmuslim.com.</div>';
     appEl.innerHTML=h;
@@ -5282,7 +5281,6 @@ function viewNotFound(h){
 var FEATURES={
   tilawa:{t:'مساعد تدريب التلاوة',sub:'القرآن الكريم',nav:'quran',mod:'RoadmapA',fn:'tilawa'},
   'khatma-plan':{t:'خطة الحفظ والختمة',sub:'القرآن الكريم',nav:'quran',mod:'RoadmapA',fn:'plan'},
-  'adhkar-audio':{t:'الأذكار الصوتية',sub:'الأذكار والتسبيح',nav:'adhkar',mod:'RoadmapB',fn:'adhkar'},
   'prophets-stories':{t:'قصص الأنبياء والسيرة',sub:'القصص والسيرة',nav:'more',mod:'RoadmapB',fn:'stories'},
   'tafsir-search':{t:'بحث القرآن والتفسير',sub:'القرآن الكريم',nav:'quran',mod:'RoadmapB',fn:'search'},
   'ramadan-calendar':{t:'تقويم رمضان',sub:'الصيام',nav:'more',mod:'RoadmapC',fn:'ramadan'},
@@ -5290,7 +5288,7 @@ var FEATURES={
   'duas-need':{t:'أدعية بالحاجة',sub:'الأدعية',nav:'more',mod:'RoadmapC',fn:'duas'},
   english:{t:'English',sub:'Deenna',nav:'more',mod:'RoadmapC',fn:'english'}
 };
-var LEGACY_ROADMAP={tilawa:'tilawa',plan:'khatma-plan',adhkar:'adhkar-audio',stories:'prophets-stories',search:'tafsir-search',ramadan:'ramadan-calendar',zakat:'zakat',duas:'duas-need',english:'english'};
+var LEGACY_ROADMAP={tilawa:'tilawa',plan:'khatma-plan',adhkar:'adhkar',stories:'prophets-stories',search:'tafsir-search',ramadan:'ramadan-calendar',zakat:'zakat',duas:'duas-need',english:'english'};
 function viewFeature(key){
   var f=FEATURES[key]; if(!f) return viewNotFound(key);
   navBar(f.nav);
@@ -5325,6 +5323,7 @@ function route(){
   if(r==='hifz') return a==='tree'?viewHifzTree():(a==='test'?startHifzTest():viewHifz());
   if(r==='hifz2') return viewHifz22(a);
   if(r==='roadmap'){ location.hash='#/'+(LEGACY_ROADMAP[a]||'more'); return; }
+  if(r==='adhkar-audio'){ location.hash='#/adhkar'; return; } /* قسم الأذكار الصوتية اتشال: الرابط القديم يروح للأذكار */
   if(FEATURES[r]) return viewFeature(r);
   if(r==='surahs') return viewSurahIndex22();
   if(r==='asbab') return viewAsbab(a?+a:0);

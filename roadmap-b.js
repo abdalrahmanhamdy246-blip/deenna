@@ -1,5 +1,5 @@
-/* roadmap-b.js — ديننا: الأذكار الصوتية + قصص الأنبياء والسيرة + بحث القرآن والتفسير
-   ملف مستقل: بيحقن الـCSS بتاعه وبيعرّض window.RoadmapB = { adhkar, stories, search }
+/* roadmap-b.js — ديننا: قصص الأنبياء والسيرة + بحث القرآن والتفسير
+   ملف مستقل: بيحقن الـCSS بتاعه وبيعرّض window.RoadmapB = { stories, search }
    كل دالة بتاخد عنصر DOM وترسم جواه. عربي RTL.
 
    بيانات البحث (اتفحصت من ملفات التطبيق الحالية في نفس المجلد):
@@ -63,22 +63,6 @@
     '.rmb label{font-weight:700;font-size:.92em}',
     '.rmb-note{font-size:.88em;opacity:.78;margin-top:10px}',
     '.rmb-warn{border:1px dashed rgba(201,162,39,.8);border-radius:12px;padding:10px 14px;margin:12px 0;font-size:.93em}',
-    /* الأذكار */
-    '.rmb-dhikr{font-size:1.35em;line-height:2;text-align:center;margin:10px 0}',
-    '.rmb-dhikr-src{text-align:center;opacity:.7;font-size:.88em}',
-    '.rmb-count{display:block;margin:14px auto;width:150px;height:150px;border-radius:50%;cursor:pointer;',
-    'border:3px solid #c9a227;background:rgba(201,162,39,.12);color:inherit;font:inherit}',
-    '.rmb-count b{display:block;font-size:2.6em;line-height:1.15}',
-    '.rmb-count span{font-size:.85em;opacity:.75}',
-    '.rmb-count:active{background:rgba(201,162,39,.3)}',
-    '.rmb-bar{height:8px;border-radius:99px;background:rgba(127,127,127,.25);overflow:hidden;margin:12px 0}',
-    '.rmb-bar i{display:block;height:100%;background:#c9a227;transition:width .3s}',
-    '.rmb-list{list-style:none;margin:0;padding:0}',
-    '.rmb-list li{display:flex;justify-content:space-between;gap:10px;padding:9px 12px;border-radius:10px;cursor:pointer}',
-    '.rmb-list li:hover{background:rgba(127,127,127,.10)}',
-    '.rmb-list li.rmb-on{background:rgba(201,162,39,.18);font-weight:700}',
-    '.rmb-list li.rmb-done{opacity:.55}',
-    '.rmb-list .rmb-x{opacity:.7;font-size:.88em;white-space:nowrap}',
     /* القصص */
     '.rmb-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px}',
     '.rmb-story{border:1px solid rgba(201,162,39,.45);border-radius:16px;padding:16px;background:rgba(127,127,127,.07);',
@@ -123,262 +107,7 @@
   }
 
   /* ============================================================
-     ١) الأذكار الصوتية: نطق عربي + تكرار تلقائي + عدّاد ينتقل لوحده
-     ============================================================ */
-  var MORNING = [
-    { t: 'أصبحنا وأصبح الملك لله، والحمد لله، لا إله إلا الله وحده لا شريك له، له الملك وله الحمد وهو على كل شيء قدير، رب أسألك خير ما في هذا اليوم وخير ما بعده، وأعوذ بك من شر ما في هذا اليوم وشر ما بعده.',
-      n: 1, src: 'من أذكار الصباح المأثورة' },
-    { t: 'اللهم بك أصبحنا، وبك أمسينا، وبك نحيا، وبك نموت، وإليك النشور.',
-      n: 1, src: 'من أذكار الصباح المأثورة' },
-    { t: 'رضيت بالله ربا، وبالإسلام دينا، وبمحمد صلى الله عليه وسلم نبيا.',
-      n: 3, src: 'من قالها ثلاثا حين يصبح كفاه الله ما أهمه' },
-    { t: 'بسم الله الذي لا يضر مع اسمه شيء في الأرض ولا في السماء وهو السميع العليم.',
-      n: 3, src: 'من قالها ثلاثا لم تضره فجأة بلاء' },
-    { t: 'حسبي الله لا إله إلا هو، عليه توكلت وهو رب العرش العظيم.',
-      n: 7, src: 'من قالها سبع مرات كفاه الله ما أهمه' },
-    { t: 'اللهم إني أصبحت أشهدك، وأشهد حملة عرشك، وملائكتك، وجميع خلقك، أنك أنت الله لا إله إلا أنت وحدك لا شريك لك، وأن محمدا عبدك ورسولك.',
-      n: 4, src: 'من قالها أربعا أعتق الله ربعه من النار' },
-    { t: 'سيد الاستغفار: اللهم أنت ربي لا إله إلا أنت، خلقتني وأنا عبدك، وأنا على عهدك ووعدك ما استطعت، أعوذ بك من شر ما صنعت، أبوء لك بنعمتك علي، وأبوء بذنبي فاغفر لي، فإنه لا يغفر الذنوب إلا أنت.',
-      n: 1, src: 'من قالها موقنا بها حين يصبح دخل الجنة إن مات من يومه' },
-    { t: 'سبحان الله وبحمده.',
-      n: 100, src: 'من قالها مائة مرة حطت خطاياه وإن كانت مثل زبد البحر' },
-    { t: 'لا إله إلا الله وحده لا شريك له، له الملك وله الحمد وهو على كل شيء قدير.',
-      n: 10, src: 'من قالها عشرا كانت له عدل أربع رقاب' },
-    { t: 'اللهم إني أسألك علما نافعا، ورزقا طيبا، وعملا متقبلا.',
-      n: 1, src: 'دعاء النبي صلى الله عليه وسلم بعد صلاة الفجر' }
-  ];
-
-  function adhkar(el) {
-    var root = mount(el);
-    var synth = ('speechSynthesis' in window) ? window.speechSynthesis : null;
-
-    root.innerHTML =
-      '<h2>الأذكار الصوتية — أذكار الصباح</h2>' +
-      '<p class="rmb-sub">اضغط «تشغيل» وهيتقال الذكر بصوت الجهاز ويتكرر لوحده، والعدّاد يعدّ وينتقل للذكر اللي بعده تلقائيًا. تقدر كمان تدوس على العدّاد بإيدك.</p>' +
-      (synth ? '' : '<div class="rmb-warn">المتصفح ده مش بيدعم النطق الصوتي، فالصوت مش هيشتغل — لكن العدّاد اليدوي شغال: دوس على الدايرة مع كل مرة.</div>') +
-      '<div class="rmb-warn" data-rmb="novoice" hidden>ملقيناش صوت عربي على الجهاز، فالنطق ممكن يطلع بلكنة غريبة أو ميطلعش. العدّاد والانتقال التلقائي شغالين عادي، وتقدر تعدّ بإيدك من الدايرة.</div>' +
-      '<div class="rmb-card">' +
-        '<div class="rmb-row" style="justify-content:space-between">' +
-          '<b data-rmb="pos"></b><span data-rmb="state" aria-live="polite"></span>' +
-        '</div>' +
-        '<p class="rmb-dhikr" data-rmb="text"></p>' +
-        '<div class="rmb-dhikr-src" data-rmb="src"></div>' +
-        '<button type="button" class="rmb-count" data-rmb="count" aria-label="عدّ مرة">' +
-          '<b data-rmb="countn">٠</b><span data-rmb="countof"></span>' +
-        '</button>' +
-        '<div class="rmb-bar"><i data-rmb="bar" style="width:0%"></i></div>' +
-        '<div class="rmb-row" style="justify-content:center">' +
-          '<button type="button" class="rmb-btn rmb-main" data-rmb="play">▶ تشغيل</button>' +
-          '<button type="button" class="rmb-btn" data-rmb="pause" disabled>⏸ إيقاف مؤقت</button>' +
-          '<button type="button" class="rmb-btn rmb-ghost" data-rmb="stop" disabled>⏹ إيقاف</button>' +
-        '</div>' +
-        '<div class="rmb-row" style="justify-content:center;margin-top:12px">' +
-          '<button type="button" class="rmb-btn rmb-ghost" data-rmb="prev">الذكر اللي قبله</button>' +
-          '<button type="button" class="rmb-btn rmb-ghost" data-rmb="next">الذكر اللي بعده</button>' +
-        '</div>' +
-        '<div class="rmb-row" style="justify-content:center;margin-top:14px">' +
-          '<label>عدد التكرار <select data-rmb="repeat">' +
-            '<option value="auto" selected>حسب كل ذكر (المأثور)</option>' +
-            '<option value="1">مرة واحدة</option><option value="3">٣ مرات</option>' +
-            '<option value="7">٧ مرات</option><option value="10">١٠ مرات</option>' +
-            '<option value="33">٣٣ مرة</option><option value="100">١٠٠ مرة</option>' +
-          '</select></label>' +
-          '<label>سرعة النطق <select data-rmb="rate">' +
-            '<option value="0.75">هادية</option>' +
-            '<option value="0.9" selected>عادية</option>' +
-            '<option value="1.1">سريعة</option>' +
-          '</select></label>' +
-        '</div>' +
-      '</div>' +
-      '<div class="rmb-card"><b>أذكار الصباح في الجلسة دي</b>' +
-        '<ul class="rmb-list" data-rmb="list"></ul>' +
-        '<p class="rmb-note">دي مختارات من أذكار الصباح المأثورة للتجربة الصوتية، مش القائمة الكاملة — القائمة الكاملة موجودة في قسم الأذكار في التطبيق. الصوت من محرك نطق الجهاز، مش تسجيل قارئ.</p>' +
-      '</div>';
-
-    function q(name) { return root.querySelector('[data-rmb="' + name + '"]'); }
-    var ui = {
-      pos: q('pos'), state: q('state'), text: q('text'), src: q('src'),
-      count: q('count'), countn: q('countn'), countof: q('countof'), bar: q('bar'),
-      play: q('play'), pause: q('pause'), stop: q('stop'),
-      prev: q('prev'), next: q('next'), repeat: q('repeat'), rate: q('rate'),
-      list: q('list'), novoice: q('novoice')
-    };
-
-    var st = { i: 0, count: 0, playing: false, paused: false, finished: false, gen: 0, timer: null, watch: null };
-
-    function target() {
-      var v = ui.repeat.value;
-      return v === 'auto' ? MORNING[st.i].n : Math.max(1, parseInt(v, 10) || 1);
-    }
-    function arabicVoice() {
-      if (!synth) return null;
-      var vs = synth.getVoices() || [];
-      var ar = vs.filter(function (v) { return /^ar([-_]|$)/i.test(v.lang || ''); });
-      if (!ar.length) return null;
-      return ar.filter(function (v) { return /ar[-_](EG|SA)/i.test(v.lang); })[0] || ar[0];
-    }
-    function checkVoice() {
-      if (!synth) return;
-      var vs = synth.getVoices() || [];
-      if (vs.length) ui.novoice.hidden = !!arabicVoice();
-    }
-    if (synth) {
-      checkVoice();
-      if (synth.addEventListener) synth.addEventListener('voiceschanged', checkVoice);
-      else synth.onvoiceschanged = checkVoice;
-    }
-
-    function renderList() {
-      ui.list.innerHTML = MORNING.map(function (d, idx) {
-        var cls = idx === st.i && !st.finished ? 'rmb-on' : (idx < st.i || st.finished ? 'rmb-done' : '');
-        var short = d.t.length > 64 ? d.t.slice(0, 64) + '…' : d.t;
-        return '<li class="' + cls + '" data-i="' + idx + '"><span>' + esc(short) + '</span>' +
-               '<span class="rmb-x">× ' + arNum(d.n) + '</span></li>';
-      }).join('');
-      Array.prototype.forEach.call(ui.list.children, function (li) {
-        li.addEventListener('click', function () { jumpTo(parseInt(li.getAttribute('data-i'), 10)); });
-      });
-    }
-    function render() {
-      var d = MORNING[st.i], tg = target();
-      ui.pos.textContent = st.finished ? 'خلصت أذكار الصباح ✓' :
-        'الذكر ' + arNum(st.i + 1) + ' من ' + arNum(MORNING.length);
-      ui.text.textContent = st.finished ? 'تقبل الله منك، وبارك لك في يومك.' : d.t;
-      ui.src.textContent = st.finished ? '' : d.src;
-      ui.countn.textContent = arNum(st.count);
-      ui.countof.textContent = st.finished ? 'تم بحمد الله' : 'من ' + arNum(tg) + ' — دوس للعدّ';
-      var totalDone = 0, totalAll = 0;
-      MORNING.forEach(function (x, idx) {
-        var t = ui.repeat.value === 'auto' ? x.n : tg;
-        totalAll += t;
-        totalDone += st.finished ? t : (idx < st.i ? t : (idx === st.i ? Math.min(st.count, t) : 0));
-      });
-      ui.bar.style.width = (totalAll ? Math.round(totalDone * 100 / totalAll) : 0) + '%';
-      ui.state.textContent = st.finished ? '' :
-        (st.playing ? (st.paused ? 'واقف مؤقتًا' : 'بيتقال دلوقتي…') : '');
-      ui.play.textContent = st.finished ? '↻ من الأول' : (st.paused ? '▶ كمّل' : (st.playing ? '▶ شغال' : '▶ تشغيل'));
-      ui.play.disabled = st.playing && !st.paused;
-      ui.pause.disabled = !st.playing;
-      ui.pause.textContent = st.paused ? '▶ استئناف' : '⏸ إيقاف مؤقت';
-      ui.stop.disabled = !st.playing && st.count === 0 && st.i === 0;
-      ui.prev.disabled = st.i === 0 && !st.finished;
-      ui.next.disabled = st.finished || st.i >= MORNING.length - 1;
-      renderList();
-    }
-
-    function clearTimer() { if (st.timer) { clearTimeout(st.timer); st.timer = null; } }
-    function cancelSpeech() {
-      st.gen++;
-      clearTimer();
-      if (synth) { try { synth.cancel(); } catch (e) {} }
-    }
-    function stopWatch() { if (st.watch) { clearInterval(st.watch); st.watch = null; } }
-    function startWatch() {
-      stopWatch();
-      /* لو الشاشة اتقفلت/اتبدلت والعنصر خرج من الصفحة، وقّف الصوت */
-      st.watch = setInterval(function () {
-        if (!document.contains(root)) { halt(false); stopWatch(); }
-      }, 1000);
-    }
-
-    function speakOnce() {
-      if (!st.playing || st.paused || st.finished) return;
-      if (!synth) { /* من غير نطق: مفيش تقدم تلقائي، العدّ يدوي */ return; }
-      var gen = ++st.gen;
-      var u = new SpeechSynthesisUtterance(MORNING[st.i].t);
-      u.lang = 'ar-SA';
-      var v = arabicVoice();
-      if (v) { u.voice = v; u.lang = v.lang; }
-      u.rate = parseFloat(ui.rate.value) || 0.9;
-      u.onend = function () { if (gen === st.gen) advance(true); };
-      u.onerror = function (ev) {
-        if (gen !== st.gen) return;
-        if (ev && (ev.error === 'canceled' || ev.error === 'interrupted')) return;
-        /* خطأ نطق حقيقي: وقّف بدل ما نلف في حلقة، وسيب العدّ اليدوي */
-        halt(false);
-        ui.state.textContent = 'النطق وقف بسبب مشكلة في صوت الجهاز — تقدر تعدّ بإيدك أو تجرب التشغيل تاني.';
-      };
-      try { synth.speak(u); } catch (e) { halt(false); }
-    }
-
-    /* مرة واحدة خلصت (صوت أو دوسة): عدّ، وكرر أو انتقل للي بعده */
-    function advance(fromSpeech) {
-      if (st.finished) return;
-      st.count++;
-      if (st.count >= target()) {
-        if (st.i >= MORNING.length - 1) {
-          st.finished = true; st.playing = false; st.paused = false;
-          cancelSpeech(); stopWatch(); render();
-          return;
-        }
-        st.i++; st.count = 0;
-      }
-      render();
-      if (st.playing && !st.paused) {
-        clearTimer();
-        st.timer = setTimeout(speakOnce, fromSpeech ? 450 : 250);
-      }
-    }
-
-    function play() {
-      if (st.finished) { st.i = 0; st.count = 0; st.finished = false; }
-      if (st.paused && synth) {
-        st.paused = false;
-        try { synth.resume(); } catch (e) {}
-        /* لو الاستئناف ما كمّلش النطق (بعض المتصفحات)، ابدأ المرة الحالية من أولها */
-        clearTimer();
-        st.timer = setTimeout(function () {
-          if (st.playing && !st.paused && synth && !synth.speaking && !synth.pending) speakOnce();
-        }, 600);
-        render(); return;
-      }
-      st.playing = true; st.paused = false;
-      startWatch(); render(); speakOnce();
-      if (!synth) ui.state.textContent = 'مفيش نطق على الجهاز — دوس على العدّاد مع كل مرة وهيتنقل لوحده.';
-    }
-    function pauseToggle() {
-      if (!st.playing) return;
-      if (st.paused) { play(); return; }
-      st.paused = true;
-      clearTimer();
-      if (synth) { try { synth.pause(); } catch (e) {} }
-      render();
-    }
-    function halt(reset) {
-      st.playing = false; st.paused = false;
-      cancelSpeech(); stopWatch();
-      if (reset) { st.i = 0; st.count = 0; st.finished = false; }
-      render();
-    }
-    function jumpTo(idx) {
-      if (idx < 0 || idx >= MORNING.length) return;
-      var wasPlaying = st.playing && !st.paused;
-      cancelSpeech();
-      st.i = idx; st.count = 0; st.finished = false; st.paused = false;
-      if (!wasPlaying) st.playing = false;
-      render();
-      if (wasPlaying) speakOnce();
-    }
-
-    ui.play.addEventListener('click', play);
-    ui.pause.addEventListener('click', pauseToggle);
-    ui.stop.addEventListener('click', function () { halt(true); });
-    ui.prev.addEventListener('click', function () { jumpTo(st.finished ? MORNING.length - 1 : st.i - 1); });
-    ui.next.addEventListener('click', function () { jumpTo(st.i + 1); });
-    ui.count.addEventListener('click', function () {
-      if (st.finished) return;
-      cancelSpeech();               /* اقطع النطق الحالي عشان العدّ اليدوي ما يتلخبطش معاه */
-      advance(false);
-    });
-    ui.repeat.addEventListener('change', function () {
-      if (st.count > target()) st.count = target();
-      render();
-    });
-    render();
-  }
-
-  /* ============================================================
-     ٢) قصص الأنبياء والسيرة: ملخصات أصلية قصيرة بمصادرها
+     ١) قصص الأنبياء والسيرة: ملخصات أصلية قصيرة بمصادرها
      ============================================================ */
   var STORIES = [
     {
@@ -499,7 +228,7 @@
   }
 
   /* ============================================================
-     ٣) بحث القرآن والتفسير: من ملفات التطبيق نفسها (q1..q8 + qmeta + t1/t2)
+     ٢) بحث القرآن والتفسير: من ملفات التطبيق نفسها (q1..q8 + qmeta + t1/t2)
      ============================================================ */
   var quranCache = null;   /* Promise<index> بعد أول تحميل ناجح */
 
@@ -666,5 +395,5 @@
     });
   }
 
-  window.RoadmapB = { adhkar: adhkar, stories: stories, search: search };
+  window.RoadmapB = { stories: stories, search: search };
 })();
