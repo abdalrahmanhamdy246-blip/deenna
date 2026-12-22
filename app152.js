@@ -1875,29 +1875,50 @@ function closeSheet(){ sheetEl.hidden=true; sheetEl.innerHTML=''; MUH_DAY=null; 
 /* ============================ الأذكار ============================ */
 function adhkarData(){ return data('adhkar').then(function(A){ try{ A.forEach(function(d){ if(d.title==='أذكار الآذان') d.title='أذكار الأذان'; }); }catch(e){} return A; }); }
 var adhkarSearch='';
+function adhDoneCount(d){ var n=0; for(var i=0;i<d.items.length;i++) if(dhikrState(d.id,i)>=d.items[i].c) n++; return n; }
 function viewAdhkar(){
   navBar('adhkar');
   loader('بجيب الأذكار…');
   adhkarData().then(function(A){
     var h=topbar('ديننا','الأذكار والتسبيح');
     h+='<div class="search"><span>🔍</span><input id="adhs" type="search" placeholder="دوّر على باب أذكار… مثال: الأذان" value="'+esc(adhkarSearch)+'" aria-label="بحث في أبواب الأذكار"></div>';
-    h+='<div class="sc-h">اختصارات</div>'+shortcutsRow();
-    h+='<a class="qrow" href="#/tasbih" style="margin-bottom:12px"><span class="ic" style="width:38px;height:38px;border-radius:11px;background:linear-gradient(145deg,#15553f,#0a2e23);display:grid;place-items:center;color:#e7c87a">'+IL.adhkar+'</span>'+
+    h+='<div id="adhfeat"></div>';
+    h+='<a class="qrow" href="#/tasbih" style="margin:12px 0"><span class="ic" style="width:38px;height:38px;border-radius:11px;background:linear-gradient(145deg,#15553f,#0a2e23);display:grid;place-items:center;color:#e7c87a">'+IL.adhkar+'</span>'+
       '<span><span class="qt">المسبحة</span><br><span class="qs">عدّاد تسبيح يشتغل أوفلاين</span></span><span class="chev">‹</span></a>';
-    h+='<div class="hcards" id="adhlist" style="margin-top:6px"></div>';
+    h+='<div class="sc-h" id="adhgrid-h">كل أبواب الأذكار</div><div class="adhgrid" id="adhlist"></div>';
     h+='<div class="note">الأذكار من كتاب «حصن المسلم من أذكار الكتاب والسنة» للشيخ سعيد بن علي بن وهف القحطاني، عن طريق موقعه الرسمي hisnmuslim.com.</div>';
     appEl.innerHTML=h;
+    function featCard(d,cls,icon,sub){
+      var done=adhDoneCount(d), tot=d.items.length, pct=tot?Math.round(done/tot*100):0;
+      return '<a class="adhfeat '+cls+'" href="#/adhkar/'+d.id+'"><span class="af-ico">'+icon+'</span>'+
+        '<b>'+esc(d.title)+'</b><i>'+sub+'</i>'+
+        '<span class="af-meta"><span class="num">'+arNum(tot)+'</span> ذكرًا · خلصت <span class="num">'+arNum(done)+'</span> النهاردة</span>'+
+        '<span class="af-bar"><span style="width:'+pct+'%"></span></span></a>';
+    }
     function drawAdhkar(){
-      var box=document.getElementById('adhlist'); if(!box) return;
+      var box=document.getElementById('adhlist'), feat=document.getElementById('adhfeat'), gh=document.getElementById('adhgrid-h');
+      if(!box) return;
       var term=normAr(adhkarSearch), rows='', shown=0;
-      for(var i=0;i<A.length;i++){
-        var d=A[i];
+      var morning=null, evening=null;
+      for(var i=0;i<A.length;i++){ if(A[i].id===29) morning=A[i]; if(A[i].id===30) evening=A[i]; }
+      if(feat){
+        feat.innerHTML = term ? '' :
+          '<div class="adhfeats">'+
+          (morning?featCard(morning,'af-morning','☀️','ابدأ يومك بيها'):'')+
+          (evening?featCard(evening,'af-evening','🌙','اختم يومك بيها'):'')+
+          '</div>';
+      }
+      if(gh) gh.textContent = term ? 'نتائج البحث' : 'كل أبواب الأذكار';
+      for(var i2=0;i2<A.length;i2++){
+        var d=A[i2];
+        if(!term && (d.id===29||d.id===30)) continue;
         if(term && normAr(d.title).indexOf(term)===-1) continue;
         shown++;
-        var _ac=['hc-emerald2','hc-gold','hc-navy','hc-rose'][i%4];
-        rows+='<a class="hcard '+_ac+'" href="#/adhkar/'+d.id+'"><span class="hcico num num-tabular">'+arNum(d.items.length)+'</span>'+
-          '<span class="hctx"><b>'+esc(d.title)+'</b><i>'+dhikrCountLabel(d.items.length)+'</i></span>'+
-          '<span class="chev">‹</span></a>';
+        var done=adhDoneCount(d), tot=d.items.length;
+        rows+='<a class="adhcard'+(done>=tot&&tot?' alldone':'')+'" href="#/adhkar/'+d.id+'">'+
+          '<span class="ac-count num">'+arNum(tot)+'</span>'+
+          '<b>'+esc(d.title)+'</b>'+
+          '<i>'+dhikrCountLabel(tot)+(done?' · خلصت '+arNum(done):'')+'</i></a>';
       }
       box.innerHTML=rows||'<div class="empty">مفيش باب أذكار بالاسم ده</div>';
     }
@@ -1985,6 +2006,7 @@ function shareDhikr(doorId,idx){
     },'image/png');
   }).catch(fail);
 }
+var doorPos={};
 function viewDoor(id){
   navBar('adhkar');
   id=+id;
@@ -1992,37 +2014,62 @@ function viewDoor(id){
     var d=null;
     for(var i=0;i<A.length;i++) if(A[i].id===id) d=A[i];
     if(!d){ location.hash='#/adhkar'; return; }
-    /* الذكر اللي بيتكرر ١٠٠ مرة يبقى آخر حاجة في المجموعة */
     var order=[], late=[], j;
     for(j=0;j<d.items.length;j++){ (d.items[j].c>=100?late:order).push(j); }
     order=order.concat(late);
-    var h=topbar(d.title,'',{back:true});
-    var _doneN=0,_totN=d.items.length;
-    for(var _q=0;_q<_totN;_q++) if(dhikrState(id,_q)>=d.items[_q].c) _doneN++;
-    h+='<div class="doorbar"><span class="prog">خلصت <b class="num">'+arNum(_doneN)+'</b> من <b class="num">'+arNum(_totN)+'</b> ذكر النهاردة</span>'+
-       '<button class="btn ghost" type="button" data-act="dhresetall" data-door="'+id+'">تصفير المجموعة</button></div>';
-    var allDone=true;
-    for(var k=0;k<order.length;k++){
-      var jj=order[k], it=d.items[jj], v=dhikrState(id,jj), done=v>=it.c;
-      if(!done) allDone=false;
-      var off=(119.4*(1-(it.c?Math.min(1,v/it.c):0))).toFixed(1);
-      h+='<div class="dh'+(done?' done':'')+'" data-door="'+id+'" data-idx="'+jj+'" data-c="'+it.c+'">'+
-        '<div class="txt">'+esc(it.t)+'</div>'+
-        (it.src?'<div class="dbsrc">'+esc(it.src)+'</div>':'')+
-        (it.note?'<div class="dbnote">'+esc(it.note).replace(/\n/g,'<br>')+'</div>':'')+
-        '<div class="ft"><span class="pill"><span class="num num-tabular">'+arNum(it.c)+'</span>'+(it.c>1?' مرات':' مرة')+'</span>'+
-        '<button class="dhshare" type="button" data-act="share" data-door="'+id+'" data-idx="'+jj+'" aria-label="مشاركة الذكر كصورة">'+IC.share+'</button>'+
-        '<span class="dhctl"><button type="button" data-act="dhundo" data-door="'+id+'" data-idx="'+jj+'" data-c="'+it.c+'" '+(v>0?'':'disabled')+' aria-label="تراجع عدّة واحدة">تراجع</button>'+
-        '<button type="button" data-act="dhreset" data-door="'+id+'" data-idx="'+jj+'" data-c="'+it.c+'" '+(v>0?'':'disabled')+' aria-label="تصفير عدّاد الذكر">تصفير</button></span>'+
-        '<button class="dhring'+(done?' on':'')+'" type="button" data-act="dhikr" data-door="'+id+'" data-idx="'+jj+'" data-c="'+it.c+'" aria-label="عدّ الذكر">'+
-          '<svg viewBox="0 0 44 44" aria-hidden="true"><circle class="rb" cx="22" cy="22" r="19"/>'+
-          '<circle class="rf" id="dr-'+id+'-'+jj+'" cx="22" cy="22" r="19" style="stroke-dasharray:119.4;stroke-dashoffset:'+off+'"/></svg>'+
-          '<span class="n" id="dc-'+id+'-'+jj+'">'+(done?'✓':arNum(v))+'</span>'+
-        '</button></div></div>';
+    var tot=order.length;
+    var pos=doorPos[id];
+    if(pos==null || pos<0 || pos>=tot){
+      pos=0;
+      for(var q=0;q<tot;q++){ if(dhikrState(id,order[q])<d.items[order[q]].c){ pos=q; break; } if(q===tot-1) pos=tot-1; }
     }
+    doorPos[id]=pos;
+    var jj=order[pos], it=d.items[jj], v=dhikrState(id,jj), done=v>=it.c;
+    var doneN=0; for(var q2=0;q2<tot;q2++) if(dhikrState(id,order[q2])>=d.items[order[q2]].c) doneN++;
+    var allDone=doneN>=tot;
+    var off=(119.4*(1-(it.c?Math.min(1,v/it.c):0))).toFixed(1);
+    var h=topbar(d.title,'',{back:true});
+    h+='<div class="doorbar"><span class="prog">خلصت <b class="num">'+arNum(doneN)+'</b> من <b class="num">'+arNum(tot)+'</b> ذكر النهاردة</span>'+
+       '<button class="btn ghost" type="button" data-act="dhresetall" data-door="'+id+'">تصفير المجموعة</button></div>';
+    h+='<div class="dhpos"><span>الذكر <b class="num">'+arNum(pos+1)+'</b> من <b class="num">'+arNum(tot)+'</b></span>'+
+       '<span class="dhpos-bar"><span style="width:'+(tot?Math.round((pos+1)/tot*100):0)+'%"></span></span></div>';
+    h+='<div class="dh dhone'+(done?' done':'')+'" data-door="'+id+'" data-idx="'+jj+'" data-c="'+it.c+'">'+
+      '<div class="txt">'+esc(it.t)+'</div>'+
+      (it.src?'<div class="dbsrc">'+esc(it.src)+'</div>':'')+
+      (it.note?'<div class="dbnote">'+esc(it.note).replace(/\n/g,'<br>')+'</div>':'')+
+      '<div class="ft"><span class="pill"><span class="num num-tabular">'+arNum(it.c)+'</span>'+(it.c>1?' مرات':' مرة')+'</span>'+
+      '<button class="dhshare" type="button" data-act="share" data-door="'+id+'" data-idx="'+jj+'" aria-label="مشاركة الذكر كصورة">'+IC.share+'</button>'+
+      '<span class="dhctl"><button type="button" data-act="dhundo" data-door="'+id+'" data-idx="'+jj+'" data-c="'+it.c+'" '+(v>0?'':'disabled')+' aria-label="تراجع عدّة واحدة">تراجع</button>'+
+      '<button type="button" data-act="dhreset" data-door="'+id+'" data-idx="'+jj+'" data-c="'+it.c+'" '+(v>0?'':'disabled')+' aria-label="تصفير عدّاد الذكر">تصفير</button></span>'+
+      '<button class="dhring'+(done?' on':'')+'" type="button" data-act="dhikr" data-door="'+id+'" data-idx="'+jj+'" data-c="'+it.c+'" aria-label="عدّ الذكر">'+
+        '<svg viewBox="0 0 44 44" aria-hidden="true"><circle class="rb" cx="22" cy="22" r="19"/>'+
+        '<circle class="rf" id="dr-'+id+'-'+jj+'" cx="22" cy="22" r="19" style="stroke-dasharray:119.4;stroke-dashoffset:'+off+'"/></svg>'+
+        '<span class="n" id="dc-'+id+'-'+jj+'">'+(done?'✓':arNum(v))+'</span>'+
+      '</button></div>'+
+      '<div class="dhhint">دوس على الدايرة مع كل مرة تقول الذكر</div></div>';
+    h+='<div class="dhnave">'+
+      '<button class="btn ghost" type="button" id="dhprev" '+(pos>0?'':'disabled')+'>السابق</button>'+
+      (pos<tot-1
+        ? '<button class="btn primary dhnext" type="button" id="dhnext">الذكر اللي بعده ‹</button>'
+        : '<a class="btn primary dhnext" href="#/adhkar">خلصت المجموعة · رجوع للأذكار</a>')+
+      '</div>';
+    h+='<details class="dhall"><summary>كل أذكار الباب ('+arNum(tot)+') — اختار ذكر</summary><div class="dhall-list">';
+    for(var k=0;k<tot;k++){
+      var oi=order[k], ov=dhikrState(id,oi), od=ov>=d.items[oi].c;
+      h+='<button type="button" class="dhjump'+(k===pos?' cur':'')+(od?' done':'')+'" data-pos="'+k+'">'+
+         '<span class="num">'+arNum(k+1)+'</span><span class="dj-t">'+esc(d.items[oi].t.slice(0,60))+'…</span>'+
+         '<span class="dj-s">'+(od?'✓':arNum(ov)+'/'+arNum(d.items[oi].c))+'</span></button>';
+    }
+    h+='</div></details>';
     h+='<div class="note">من كتاب «حصن المسلم» — الشيخ سعيد بن علي بن وهف القحطاني (hisnmuslim.com). التكرار المذكور هو ما ورد في الكتاب.</div>';
     appEl.innerHTML=h;
-    var _started=false; for(var _s=0;_s<_totN;_s++) if(dhikrState(id,_s)>0) _started=true; curDoor = (allDone||!_started)? null : id;
+    var _started=false; for(var _s=0;_s<tot;_s++) if(dhikrState(id,order[_s])>0) _started=true;
+    curDoor=(allDone||!_started)?null:id;
+    function go(npos){ doorPos[id]=Math.max(0,Math.min(tot-1,npos)); viewDoor(id); window.scrollTo(0,0); }
+    var nb=document.getElementById('dhnext'); if(nb) nb.addEventListener('click',function(){ go(pos+1); });
+    var pb=document.getElementById('dhprev'); if(pb) pb.addEventListener('click',function(){ go(pos-1); });
+    var jumps=appEl.querySelectorAll('.dhjump');
+    for(var m=0;m<jumps.length;m++) jumps[m].addEventListener('click',function(){ go(+this.getAttribute('data-pos')); });
   }).catch(fail);
 }
 /* ============================ اختصارات الأذكار ============================ */

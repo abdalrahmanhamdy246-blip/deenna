@@ -126,3 +126,46 @@ html[data-theme='dark'] .notfound .big{color:var(--gold)}
 .hz22-ribbon.on{background:#b42318;opacity:1}
 @media(max-width:430px){.hz22-ihead,.hz22-irow{grid-template-columns:50px 1fr 80px 46px}.hz22-iname{font-size:25px}.hz22-ribbon{inset-inline-start:56px}}
 
+
+
+/* ===== v170: إعادة تنظيم الأذكار — كروت شبكة + ذكر واحد في الشاشة ===== */
+.adhfeats{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}
+.adhfeat{display:flex;flex-direction:column;gap:4px;padding:16px 14px;border-radius:18px;text-decoration:none;color:var(--ink);border:1px solid var(--line);min-height:132px}
+.adhfeat b{font-size:19px;line-height:1.4}
+.adhfeat i{font-style:normal;font-size:12.5px;color:var(--ink-2)}
+.af-ico{font-size:26px;line-height:1}
+.af-meta{font-size:12px;color:var(--ink-2);margin-top:auto}
+.af-bar{display:block;height:6px;border-radius:99px;background:rgba(127,127,127,.25);overflow:hidden;margin-top:6px}
+.af-bar>span{display:block;height:100%;background:var(--gold);border-radius:99px;transition:width .3s}
+.af-morning{background:linear-gradient(150deg,rgba(231,200,122,.28),rgba(231,200,122,.06))}
+.af-evening{background:linear-gradient(150deg,rgba(38,64,110,.55),rgba(38,64,110,.12))}
+html[data-theme='light'] .af-evening{background:linear-gradient(150deg,rgba(38,64,110,.22),rgba(38,64,110,.05))}
+.adhgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:8px}
+.adhcard{position:relative;display:flex;flex-direction:column;gap:3px;padding:14px 12px;border-radius:16px;text-decoration:none;color:var(--ink);background:var(--surface);border:1px solid var(--line);min-height:92px}
+.adhcard b{font-size:15px;line-height:1.55;padding-inline-start:38px}
+.adhcard i{font-style:normal;font-size:12px;color:var(--ink-2);margin-top:auto}
+.adhcard .ac-count{position:absolute;top:10px;inset-inline-end:10px;min-width:28px;height:28px;padding:0 6px;border-radius:9px;display:grid;place-items:center;background:rgba(231,200,122,.18);color:var(--gold-ink,var(--gold));font-weight:700;font-size:14px}
+.adhcard.alldone{border-color:#1F7A4D}
+.adhcard:active,.adhfeat:active{transform:scale(.98)}
+@media(min-width:760px){.adhgrid{grid-template-columns:repeat(3,1fr)}}
+.dhpos{display:flex;align-items:center;gap:10px;margin:2px 0 12px;font-size:13.5px;color:var(--ink-2)}
+.dhpos-bar{flex:1;height:6px;border-radius:99px;background:rgba(127,127,127,.25);overflow:hidden}
+.dhpos-bar>span{display:block;height:100%;background:var(--gold);border-radius:99px;transition:width .3s}
+.dh.dhone{padding:20px 16px}
+.dh.dhone .txt{font-size:calc(var(--dhsize,19px) + 2px)}
+.dh.dhone .dhring{width:84px;height:84px}
+.dhhint{text-align:center;font-size:12.5px;color:var(--ink-2);margin-top:12px}
+.dhnave{display:flex;gap:10px;margin:14px 0 4px;position:sticky;bottom:78px;z-index:5;background:var(--bg,#0b1520);padding:8px 0;border-radius:16px}
+.doorbar .prog{color:var(--ink);font-weight:600;height:auto;background:none;overflow:visible;margin:0}
+.dh.dhone .dhring .n{font-size:30px!important}
+.dhnave .btn{flex:1;padding:14px 10px;font-size:16px;text-align:center;text-decoration:none;border-radius:14px}
+.dhnave .dhnext{flex:2}
+.dhnave button[disabled]{opacity:.4}
+.dhall{margin-top:14px;border:1px solid var(--line);border-radius:16px;padding:12px 14px;background:var(--surface)}
+.dhall summary{cursor:pointer;font-weight:700;font-size:14.5px}
+.dhall-list{display:flex;flex-direction:column;gap:6px;margin-top:10px}
+.dhjump{display:flex;align-items:center;gap:10px;width:100%;text-align:start;padding:9px 10px;border-radius:11px;border:1px solid var(--line);background:transparent;color:var(--ink);font:inherit;font-size:13px;cursor:pointer}
+.dhjump .dj-t{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dhjump .dj-s{color:var(--ink-2);font-size:12px}
+.dhjump.cur{border-color:var(--gold)}
+.dhjump.done .dj-s{color:#1F7A4D;font-weight:700}
