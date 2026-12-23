@@ -1,4 +1,4 @@
-/* ديننا v175: تسجيل صفحات إضافات القرآن في الراوتر الرئيسي (لينك مباشر/refresh) + رسم فوري من غير تأخير */
+/* ديننا v176: إصلاح إذاعتي مكة والقاهرة (radiojar بيحوّل لـhttp فالمتصفح بيحجبه) + زر إيقاف لكل إذاعة. v175: تسجيل صفحات إضافات القرآن في الراوتر الرئيسي (لينك مباشر/refresh) + رسم فوري من غير تأخير */
 (function(){
 'use strict';
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
@@ -18,13 +18,36 @@ applyFontScale();
 
 var TAFSIRS=[['ar.muyassar','التفسير الميسر — مجمع الملك فهد'],['ar.jalalayn','تفسير الجلالين'],['ar.waseet','التفسير الوسيط — طنطاوي'],['ar.baghawi','تفسير البغوي'],['ar.qurtubi','تفسير القرطبي'],['ar.miqbas','تنوير المقباس من تفسير ابن عباس']];
 var TRANS=[['en.sahih','English — Saheeh International'],['en.pickthall','English — Pickthall'],['fr.hamidullah','Français — Hamidullah'],['ur.jalandhry','اردو — جالندھری'],['id.indonesian','Bahasa Indonesia'],['tr.diyanet','Türkçe — Diyanet'],['es.cortes','Español — Cortés'],['de.bubenheim','Deutsch — Bubenheim'],['bn.bengali','বাংলা'],['en.transliteration','نطق لاتيني (Transliteration)']];
-var audio=null;
-function stopAudio(){if(audio){try{audio.pause()}catch(e){}audio=null}}
-function play(url,label){stopAudio();audio=new Audio(url);nowMsg('⏳ بيتصل… '+label);
-  audio.addEventListener('playing',function(){nowMsg('🔊 '+label)});
-  audio.addEventListener('error',function(){nowMsg('مش قادر أشغّل الصوت ده — جرّب تاني أو اختار غيره')});
-  audio.addEventListener('ended',function(){nowMsg('')});
-  audio.play().catch(function(){nowMsg('مش قادر أشغّل الصوت دلوقتي — اتأكد من الإنترنت')});}
+var audio=null,hls=null,curUrl='',curLabel='';
+function refreshBtns(){document.querySelectorAll('[data-qp-radio]').forEach(function(b){
+  var on=b.getAttribute('data-qp-radio')===curUrl;
+  b.textContent=on?'⏹ إيقاف':'▶ شغّل';b.setAttribute('aria-pressed',on?'true':'false');});}
+function stopAudio(){if(hls){try{hls.destroy()}catch(e){}hls=null}
+  if(audio){try{audio.pause();audio.removeAttribute('src');audio.load()}catch(e){}audio=null}
+  curUrl='';curLabel='';refreshBtns();}
+function loadHls(cb){if(window.Hls)return cb();
+  var sc=document.createElement('script');sc.src='hls.light.min.js?v=1';
+  sc.onload=cb;sc.onerror=function(){nowMsg('مش قادر أشغّل إذاعة مكة دلوقتي — اتأكد من الإنترنت وجرّب تاني')};
+  document.head.appendChild(sc);}
+function play(url,label){
+  if(curUrl===url){stopAudio();nowMsg('');return} /* نفس الزر = إيقاف */
+  stopAudio();curUrl=url;curLabel=label;refreshBtns();
+  audio=new Audio();audio.preload='none';nowMsg('⏳ بيتصل… '+label);
+  var mine=audio;
+  audio.addEventListener('playing',function(){if(audio===mine)nowMsg('🔊 '+label)});
+  audio.addEventListener('error',function(){if(audio===mine&&!hls){nowMsg('مش قادر أشغّل الصوت ده — جرّب تاني أو اختار غيره');stopAudio()}});
+  audio.addEventListener('ended',function(){if(audio===mine){nowMsg('');stopAudio()}});
+  var start=function(){if(audio!==mine)return;
+    mine.play().catch(function(){if(audio===mine){nowMsg('مش قادر أشغّل الصوت دلوقتي — اتأكد من الإنترنت');stopAudio()}});};
+  if(/\.m3u8($|\?)/.test(url)&&window.MediaSource){ /* كروم بيقول maybe على HLS بس التشغيل الفعلي مش مضمون في WebView */
+    loadHls(function(){if(audio!==mine)return;
+      if(!window.Hls||!Hls.isSupported()){nowMsg('المتصفح ده مش بيدعم بث إذاعة مكة');stopAudio();return}
+      hls=new Hls({enableWorker:false});
+      hls.on(Hls.Events.ERROR,function(ev,data){if(data&&data.fatal&&audio===mine){
+        nowMsg('بث إذاعة مكة وقف — اضغط شغّل تاني');stopAudio();}});
+      hls.loadSource(url);hls.attachMedia(mine);start();});
+  }else{mine.src=url;start();}
+}
 function head(t,sub){return '<div class="card"><div class="card-h"><span class="dot"></span>'+esc(t)+'</div><div class="small">'+esc(sub)+'</div></div>'}
 function app(){return document.getElementById('app')}
 
@@ -110,18 +133,18 @@ function viewRadio(){
   document.getElementById('qp-stop').onclick=function(){stopAudio();document.getElementById('qp-now').textContent=''};
   function draw(list){
     var q=(document.getElementById('qp-dq').value||'').trim();
-    var pinned=[{name:'إذاعة القرآن الكريم من مكة المكرمة',url:'https://n05.radiojar.com/4wqre23fytzuv'},
-      {name:'إذاعة القرآن الكريم من القاهرة',url:'https://stream.radiojar.com/8s5u5tpdtwzuv'}];
-    var rest=list.filter(function(r){return r.url.indexOf('stream.radiojar.com/0tpy1h0kxtzuv')<0&&r.url.indexOf('8s5u5tpdtwzuv')<0});
+    var pinned=[{name:'إذاعة القرآن الكريم من مكة المكرمة',url:'https://live.kwikmotion.com/sbrksaquranradiolive/ksaquranradio/playlist.m3u8'},
+      {name:'إذاعة القرآن الكريم من القاهرة',url:'https://radio.xecod.com/station/quran-cairo'}];
+    var rest=list.filter(function(r){return r.url.indexOf('radiojar.com')<0&&r.url.indexOf('radio.xecod.com')<0&&r.url.indexOf('kwikmotion.com')<0&&r.url.indexOf('translation_quran_Korean')<0 /* 401 عند الفحص 2026-12-23 */});
     var sorted=pinned.concat(rest);
     var rows=sorted.filter(function(r){return !q||norm(r.name).indexOf(norm(q))>-1}).map(function(r){
-      var haram=r.url.indexOf('n05.radiojar.com')>-1;
-      var cairo=r.url.indexOf('8s5u5tpdtwzuv')>-1;
+      var haram=r.url.indexOf('kwikmotion.com')>-1;
+      var cairo=r.url.indexOf('quran-cairo')>-1;
       return '<div class="row"><span><span class="t">'+(haram?'🕋 ':cairo?'🇪🇬 ':'📻 ')+esc(r.name)+'</span></span>'+
       '<button class="btn ghost" style="margin-inline-start:auto" data-qp-radio="'+esc(r.url)+'" data-qp-name="'+esc(r.name)+'">▶ شغّل</button></div>'}).join('');
     document.getElementById('qp-dlist').innerHTML='<div class="small">عدد الإذاعات: '+sorted.length+'</div>'+(rows||'<div class="empty">مفيش إذاعة بالاسم ده</div>');
     document.querySelectorAll('[data-qp-radio]').forEach(function(b){b.onclick=function(){
-      play(b.getAttribute('data-qp-radio'),b.getAttribute('data-qp-name'));}});
+      play(b.getAttribute('data-qp-radio'),b.getAttribute('data-qp-name'));}});refreshBtns();
   }
   function load(list){radioCache=list;draw(list);
     document.getElementById('qp-dq').addEventListener('input',function(){draw(list)});}
