@@ -1,4 +1,4 @@
-/* ديننا v174: إصلاحات فحص v173 — إذاعة مكة الحقيقية، حفظ الخط، تحقق من المدخلات */
+/* ديننا v175: تسجيل صفحات إضافات القرآن في الراوتر الرئيسي (لينك مباشر/refresh) + رسم فوري من غير تأخير */
 (function(){
 'use strict';
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
@@ -29,10 +29,10 @@ function head(t,sub){return '<div class="card"><div class="card-h"><span class="
 function app(){return document.getElementById('app')}
 
 function viewHub(){
-  app().innerHTML=head('القرآن الكريم — إضافات','التفسير والترجمات، قرّاء أكثر، إذاعات القرآن ومنها إذاعة القرآن من مكة المكرمة، وتكبير الخط لكبار السن.')+
+  app().innerHTML=head('القرآن الكريم — إضافات','التفسير والترجمات، قرّاء أكثر، إذاعات القرآن ومنها إذاعة القرآن من مكة المكرمة والقاهرة، وتكبير الخط لكبار السن.')+
   '<a class="row card" href="#/tafsir-trans" style="text-decoration:none;color:inherit"><span><span class="t">📖 التفسير والترجمات</span><br><span class="s">٦ تفاسير عربية وترجمات بلغات كتير، آية آية</span></span><span class="chev">‹</span></a>'+
   '<a class="row card" href="#/reciters-all" style="text-decoration:none;color:inherit"><span><span class="t">🎙️ كل القرّاء</span><br><span class="s">أكتر من ٢٠٠ قارئ من مكتبة mp3quran</span></span><span class="chev">‹</span></a>'+
-  '<a class="row card" href="#/radio" style="text-decoration:none;color:inherit"><span><span class="t">📻 إذاعات القرآن</span><br><span class="s">إذاعة القرآن من مكة المكرمة وإذاعات قرآن على مدار الساعة</span></span><span class="chev">‹</span></a>'+
+  '<a class="row card" href="#/radio" style="text-decoration:none;color:inherit"><span><span class="t">📻 إذاعات القرآن</span><br><span class="s">إذاعة القرآن من مكة المكرمة والقاهرة وإذاعات قرآن على مدار الساعة</span></span><span class="chev">‹</span></a>'+
   fontCard()+
   '<div class="note">المصحف الكامل بالتفسير الميسر موجود أصلًا في قسم القرآن ويشتغل أوفلاين. الإضافات دي محتاجة إنترنت لأنها بتتبث من مصادرها.</div>';
   bindFont();
@@ -103,19 +103,21 @@ function viewReciters(){
 
 var radioCache=null;
 function viewRadio(){
-  app().innerHTML=head('إذاعات القرآن','إذاعة القرآن الكريم من مكة المكرمة أولًا، وبعدها إذاعات mp3quran.net على مدار الساعة.')+
+  app().innerHTML=head('إذاعات القرآن','إذاعة القرآن الكريم من مكة المكرمة والقاهرة أولًا، وبعدها إذاعات mp3quran.net على مدار الساعة.')+
   '<div class="card"><div class="search"><span>🔍</span><input id="qp-dq" placeholder="دوّر على إذاعة"></div>'+
   '<div class="small" id="qp-now" style="margin:8px 0"></div>'+
   '<button class="btn ghost" id="qp-stop">⏹ إيقاف البث</button><div id="qp-dlist">بجيب الإذاعات…</div></div>';
   document.getElementById('qp-stop').onclick=function(){stopAudio();document.getElementById('qp-now').textContent=''};
   function draw(list){
     var q=(document.getElementById('qp-dq').value||'').trim();
-    var pinned=[{name:'إذاعة القرآن الكريم من مكة المكرمة',url:'https://n05.radiojar.com/4wqre23fytzuv'}];
-    var rest=list.filter(function(r){return r.url.indexOf('stream.radiojar.com/0tpy1h0kxtzuv')<0});
+    var pinned=[{name:'إذاعة القرآن الكريم من مكة المكرمة',url:'https://n05.radiojar.com/4wqre23fytzuv'},
+      {name:'إذاعة القرآن الكريم من القاهرة',url:'https://stream.radiojar.com/8s5u5tpdtwzuv'}];
+    var rest=list.filter(function(r){return r.url.indexOf('stream.radiojar.com/0tpy1h0kxtzuv')<0&&r.url.indexOf('8s5u5tpdtwzuv')<0});
     var sorted=pinned.concat(rest);
     var rows=sorted.filter(function(r){return !q||norm(r.name).indexOf(norm(q))>-1}).map(function(r){
       var haram=r.url.indexOf('n05.radiojar.com')>-1;
-      return '<div class="row"><span><span class="t">'+(haram?'🕋 ':'📻 ')+esc(r.name)+'</span></span>'+
+      var cairo=r.url.indexOf('8s5u5tpdtwzuv')>-1;
+      return '<div class="row"><span><span class="t">'+(haram?'🕋 ':cairo?'🇪🇬 ':'📻 ')+esc(r.name)+'</span></span>'+
       '<button class="btn ghost" style="margin-inline-start:auto" data-qp-radio="'+esc(r.url)+'" data-qp-name="'+esc(r.name)+'">▶ شغّل</button></div>'}).join('');
     document.getElementById('qp-dlist').innerHTML='<div class="small">عدد الإذاعات: '+sorted.length+'</div>'+(rows||'<div class="empty">مفيش إذاعة بالاسم ده</div>');
     document.querySelectorAll('[data-qp-radio]').forEach(function(b){b.onclick=function(){
@@ -130,7 +132,11 @@ function viewRadio(){
 }
 
 var ROUTES={'#/quran-plus':viewHub,'#/tafsir-trans':viewTafsir,'#/reciters-all':viewReciters,'#/radio':viewRadio};
-function maybeRoute(){var fn=ROUTES[location.hash];if(fn)setTimeout(fn,60);}
+var lastHash='',lastAt=0;
+function maybeRoute(){var fn=ROUTES[location.hash];if(!fn)return;
+  var now=Date.now();
+  if(location.hash===lastHash&&now-lastAt<300)return; /* الراوتر الرئيسي واحنا ممكن ننادي في نفس اللحظة */
+  lastHash=location.hash;lastAt=now;fn();}
 window.addEventListener('hashchange',function(){if(!ROUTES[location.hash])stopAudio();maybeRoute();});
 maybeRoute();
 /* بطاقة في قسم القرآن + كارت الخط في الإعدادات */
@@ -146,5 +152,5 @@ new MutationObserver(function(){
     var d=document.createElement('div');d.innerHTML=fontCard();app().appendChild(d.firstChild);bindFont();
   }
 }).observe(document.body,{childList:true,subtree:true});
-window.__QP={fontScale:fontScale,setFontScale:setFontScale,routes:Object.keys(ROUTES)};
+window.__QP={fontScale:fontScale,setFontScale:setFontScale,routes:Object.keys(ROUTES),render:maybeRoute};
 })();

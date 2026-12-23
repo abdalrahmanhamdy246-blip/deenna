@@ -5411,6 +5411,17 @@ function route(){
   if(r==='report') return viewReport();
   if(r==='settings') return viewSettings();
   if(r==='install'){ location.hash='#/settings'; return; }
+  /* صفحات إضافات القرآن (deenna-quran-plus.js): مسجلة هنا عشان اللينك
+     المباشر والـrefresh ما يطلعوش ٤٠٤. الملف الإضافي بيتحمّل بعدنا،
+     فلو لسه ما وصلش بنستنى رسمه عند تحميله، ولو ما وصلش خالص
+     (اتحجب/فشل) بنرجع لصفحة «مش موجودة» بصراحة بعد مهلة. */
+  if(r==='quran-plus'||r==='tafsir-trans'||r==='reciters-all'||r==='radio'){
+    navBar('quran');
+    if(window.__QP&&window.__QP.render){ window.__QP.render(); return; }
+    var qpHash=location.hash;
+    setTimeout(function(){ if(location.hash===qpHash&&!(window.__QP&&window.__QP.render)) viewNotFound(h); },1500);
+    return;
+  }
   return viewNotFound(h);
 }
 function dhikrPaint(door,idx,c){
