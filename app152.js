@@ -133,10 +133,17 @@ function quizSnd(ok){ if(S.qsnd===false) return; sndPlay(ok?'correct':'wrong'); 
 var ADHAN_LIST=[
   {k:'madinah',n:'أذان المسجد النبوي (المدينة)',c:'archive.org · CC BY-NC-ND 4.0'},
   {k:'makkah',n:'أذان المسجد الحرام (مكة)',c:'Seyfula Islam · CC BY 3.0'},
+  {k:'makkah2',n:'أذان الحرم المكي — علي بن أحمد ملا',c:'Kiwifu/adhan-mp3 · ⚠ ترخيص غير مؤكد'},
+  {k:'qatami',n:'أذان ناصر القطامي',c:'Kiwifu/adhan-mp3 · ⚠ ترخيص غير مؤكد'},
+  {k:'naqshbandi',n:'أذان سيد النقشبندي',c:'Kiwifu/adhan-mp3 · ⚠ ترخيص غير مؤكد'},
+  {k:'alafasy',n:'أذان مشاري راشد العفاسي',c:'AlAdhan.com · الحقوق للمؤذن'},
+  {k:'nafees',n:'أذان أحمد النفيس',c:'AlAdhan.com · الحقوق للمؤذن'},
+  {k:'ozcan',n:'أذان حافظ مصطفى أوزجان (تركيا)',c:'AlAdhan.com · الحقوق للمؤذن'},
+  {k:'zahrani',n:'أذان منصور الزهراني',c:'AlAdhan.com · الحقوق للمؤذن'},
   {k:'beautiful',n:'أذان هادئ',c:'Adam-synagda · CC0'},
   {k:'aaqib',n:'أذان عاقب عزيز',c:'Atcovi / Aaqib Azeez · CC0'}
 ];
-var ADHAN_CHUNKS={madinah:3,makkah:10,beautiful:8,aaqib:4};
+var ADHAN_CHUNKS={madinah:3,makkah:10,makkah2:8,qatami:5,naqshbandi:5,alafasy:8,nafees:7,ozcan:8,zahrani:5,beautiful:8,aaqib:4};
 var ADHAN_URL={}, ADHAN_LOADING={}, ADHAN_AUDIO=null, ADHAN_PLAYING=null, ADHAN_AUTO=false;
 var ADHAN_UNLOCKED=false, ADHAN_MARK='', ADHAN_NEED=null, ADHAN_EXTRA='', ADHAN_BOOT=Date.now();
 // صمت قصير جدًا (١٢٠ مللي ثانية): بيتشغّل مع لمسة الزرار عشان المتصفح يسمح بالصوت بعدها.
@@ -2939,6 +2946,9 @@ function viewSources(){
      'الأذان الهادئ — «Beautiful adhan» لـ<b>Adam-synagda</b>، برخصة <a href="https://creativecommons.org/publicdomain/zero/1.0/" target="_blank" rel="noopener">CC0 1.0</a> (ملك عام)، من ويكيميديا كومنز. <a href="https://commons.wikimedia.org/wiki/File:Beautiful_adhan.ogg" target="_blank" rel="noopener">صفحة الملف والمصدر</a><br>'+
      'أذان عاقب عزيز — «The Adhan - Muslim Call to Prayer - Aaqib Azeez» رفع <b>Atcovi</b> بصوت عاقب عزيز، برخصة <a href="https://creativecommons.org/publicdomain/zero/1.0/" target="_blank" rel="noopener">CC0 1.0</a> (ملك عام)، من ويكيميديا كومنز. <a href="https://commons.wikimedia.org/wiki/File:The_Adhan_-_Muslim_Call_to_Prayer_-_Aaqib_Azeez.mp3" target="_blank" rel="noopener">صفحة الملف والمصدر</a><br>'+
      'التسجيلات الجديدة دي مرخّصة بحرية (تسمح بالاستخدام التجاري)، واتعدّلت تقنيًا بس: استخراج الصوت من الفيديو عند اللزوم، قصّ الصمت من الأول والآخر، تحويل MP3 أحادي، وتوحيد مستوى الصوت — من غير تغيير في كلمات الأذان أو ترتيبه.<br>'+
+     'أذان الحرم المكي بصوت علي بن أحمد ملا، وأذان ناصر القطامي، وأذان سيد النقشبندي — من مجموعة <a href="https://github.com/Kiwifu/adhan-mp3" target="_blank" rel="noopener">Kiwifu/adhan-mp3</a> على GitHub، الموصوفة بأنها مجانية لتطبيقات إسلامية، لكن من غير رخصة صريحة من أصحاب التسجيلات. <span class="warnlabel">⚠ ترخيص غير مؤكد — يحتاج مراجعة المالك قبل أي استخدام تجاري، وتتشال فورًا لو صاحب حق اعترض.</span><br>'+
+     'أذان مشاري راشد العفاسي وأحمد النفيس وحافظ مصطفى أوزجان ومنصور الزهراني — من صفحة <a href="https://aladhan.com/download-adhans" target="_blank" rel="noopener">Download Adhans على AlAdhan.com</a> (Islamic Network). الشبكة صرّحت إن مفيش قيد من ناحيتها على الاستخدام، وإن حقوق التسجيلات نفسها للمؤذنين؛ ديننا مجاني ومن غير إعلانات والأذان مش ورا شراء. <a href="https://community.islamic.network/d/266-permission-to-bundle-the-download-adhans-set-in-an-ad-supported-free-app" target="_blank" rel="noopener">تصريح الشبكة</a><br>'+
+     'التسجيلات السبعة الجديدة اتعدّلت تقنيًا بس: قصّ الصمت من الأول والآخر، تحويل MP3 أحادي 32kbps، وتوحيد مستوى الصوت — من غير تغيير في كلمات الأذان أو ترتيبه.<br>'+
      'صوت الافتتاح (اختياري ومقفول افتراضيًا) — «يا عم صلي على النبي» للشيخ سمير مصطفى، مقصوص على الصلاة على النبي بس. <span class="warnlabel">⚠ ترخيص غير مؤكد — يحتاج مراجعة المالك.</span></div></div>';
   h+='<div class="note">لو لقيت خطأ في نص آية أو ذكر أو فتوى، ده مش مقصود — كل النصوص منقولة من مصادرها، وأي تصحيح بيبدأ من المصدر الأصلي. <a href="#/report">بلّغ عن خطأ</a> · <a href="#/privacy">سياسة الخصوصية</a></div>';
   appEl.innerHTML=h;
