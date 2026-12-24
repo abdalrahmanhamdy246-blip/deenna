@@ -112,6 +112,11 @@
         'وَلَمْ يَكُن لَّهُۥ كُفُوًا أَحَدٌۢ'
       ]
     }
+    ,
+    { id: 103, name: 'العصر', ayat: ['وَٱلْعَصْرِ','إِنَّ ٱلْإِنسَٰنَ لَفِى خُسْرٍ','إِلَّا ٱلَّذِينَ ءَامَنُوا۟ وَعَمِلُوا۟ ٱلصَّٰلِحَٰتِ وَتَوَاصَوْا۟ بِٱلْحَقِّ وَتَوَاصَوْا۟ بِٱلصَّبْرِ'] },
+    { id: 108, name: 'الكوثر', ayat: ['إِنَّآ أَعْطَيْنَٰكَ ٱلْكَوْثَرَ','فَصَلِّ لِرَبِّكَ وَٱنْحَرْ','إِنَّ شَانِئَكَ هُوَ ٱلْأَبْتَرُ'] },
+    { id: 113, name: 'الفلق', ayat: ['قُلْ أَعُوذُ بِرَبِّ ٱلْفَلَقِ','مِن شَرِّ مَا خَلَقَ','وَمِن شَرِّ غَاسِقٍ إِذَا وَقَبَ','وَمِن شَرِّ ٱلنَّفَّٰثَٰتِ فِى ٱلْعُقَدِ','وَمِن شَرِّ حَاسِدٍ إِذَا حَسَدَ'] },
+    { id: 114, name: 'الناس', ayat: ['قُلْ أَعُوذُ بِرَبِّ ٱلنَّاسِ','مَلِكِ ٱلنَّاسِ','إِلَٰهِ ٱلنَّاسِ','مِن شَرِّ ٱلْوَسْوَاسِ ٱلْخَنَّاسِ','ٱلَّذِى يُوَسْوِسُ فِى صُدُورِ ٱلنَّاسِ','مِنَ ٱلْجِنَّةِ وَٱلنَّاسِ'] }
   ];
 
   function pad3(n) { return ('00' + n).slice(-3); }
@@ -174,7 +179,7 @@
       '<div class="ra-wrap" dir="rtl" lang="ar">' +
         '<div class="ra-card">' +
           '<h2 class="ra-title">🎙️ مساعد التدريب على التلاوة</h2>' +
-          '<p class="ra-sub">نسخة تجريبية للتدريب على سور قصيرة: اسمع القارئ، سجّل تلاوتك، قارن بنفسك، وشوف قياسات بسيطة لصوتك.</p>' +
+          '<p class="ra-sub">نسخة تجريبية للتدريب على ٦ سور قصيرة (الفاتحة والعصر والكوثر والإخلاص والفلق والناس): اسمع القارئ، سجّل تلاوتك، قارن بنفسك، وشوف قياسات بسيطة لصوتك.</p>' +
           '<div class="ra-warn"><strong>تنبيه مهم:</strong> هذا <strong>مساعد تدريب لا يغني عن شيخ</strong>. ' +
             'هو لا يقيّم التجويد ولا مخارج الحروف ولا المدّ والغنّة، ولا يمنح إجازة أو شهادة. ' +
             'القياسات اللي تحت (موجة الصوت، مستوى الصوت، الوقفات، سرعة الكلام) وصفية فقط، ومطابقة الكلمات تقريبية وقد تخطئ.</div>' +
@@ -199,6 +204,10 @@
           '</div>' +
           '<audio id="ra-ref-audio" controls preload="none"></audio>' +
           '<p class="ra-note">صوت القارئ يُحمَّل من الإنترنت عند الضغط على «اسمع القارئ» فقط. النطق الآلي بديل تقريبي وليس تلاوة.</p>' +
+          '<div class="ra-row"><label for="ra-repeat">تكرار الاستماع</label><select id="ra-repeat"><option value="1">مرة واحدة</option><option value="3">٣ مرات</option><option value="5">٥ مرات</option></select>' +
+            '<label for="ra-speed">سرعة القارئ</label><select id="ra-speed"><option value="0.75">أبطأ ٠٫٧٥</option><option value="1" selected>طبيعية</option></select></div>' +
+          '<div class="ra-warn" style="border-color:rgba(15,118,110,.5);background:rgba(15,118,110,.1)"><strong>خطة تدريب بسيطة:</strong> ١) اسمع الآية وكرر مع القارئ. ٢) اقرأ لوحدك من غير صوت. ٣) سجّل واسمع نفسك وقارن. ٤) اعرض تلاوتك على شيخ أو معلم للتصحيح الحقيقي.</div>' +
+          '<p class="ra-note" id="ra-attempts" aria-live="polite"></p>' +
 
           '<hr style="border:none;border-top:1px solid rgba(127,127,127,.3);margin:18px 0">' +
 
@@ -241,6 +250,7 @@
     var recordBtn = $('ra-record'), stopBtn = $('ra-stop');
     var listenBtn = $('ra-listen'), ttsBtn = $('ra-tts'), stopRefBtn = $('ra-stop-ref');
     var useSr = $('ra-use-sr'), resultBox = $('ra-result');
+    var repeatSel = $('ra-repeat'), speedSel = $('ra-speed'), attemptsEl = $('ra-attempts');
 
     var state = {
       stream: null, recorder: null, chunks: [], startedAt: 0, timerId: null,
@@ -269,6 +279,14 @@
       ayahSel.value = '0';
       renderAyahText();
     }
+    function attemptsKey(){ return 'deenna.tilawa.attempts'; }
+    function loadAttempts(){ try{ var v=JSON.parse(localStorage.getItem(attemptsKey())||'{}'); return v&&typeof v==='object'?v:{}; }catch(e){ return {}; } }
+    function renderAttempts(){
+      var all=loadAttempts(), total=0, k;
+      for(k in all) total += (+all[k]||0);
+      var cur = +all[currentSurah().id]||0;
+      attemptsEl.textContent = 'محاولات التسجيل على جهازك: ' + fmt(total) + ' إجمالًا، منها ' + fmt(cur) + ' لسورة ' + currentSurah().name + '. العدّاد بس اللي بيتحفظ، التسجيل نفسه ما بيتحفظش.';
+    }
     function renderAyahText() {
       ayahText.innerHTML = selectedAyat().map(function (a) {
         return esc(a.text) + ' <span class="ra-ayah-num">﴿' + fmt(a.num) + '﴾</span>';
@@ -276,6 +294,7 @@
       stopReference();
       resultBox.hidden = true;
       statusEl.textContent = '';
+      renderAttempts();
     }
 
     /* --- reference reciter audio (sequential for whole surah) + TTS --- */
@@ -283,6 +302,7 @@
       var next = state.refQueue.shift();
       if (!next) { stopRefBtn.disabled = true; return; }
       refAudio.src = reciterUrl(currentSurah().id, next);
+      refAudio.playbackRate = Number(speedSel.value) || 1;
       var p = refAudio.play();
       if (p && p.catch) p.catch(function () { /* handled by error listener */ });
     }
@@ -294,7 +314,9 @@
     }
     listenBtn.addEventListener('click', function () {
       stopReference();
-      state.refQueue = selectedAyat().map(function (a) { return a.num; });
+      var nums = selectedAyat().map(function (a) { return a.num; });
+      state.refQueue = [];
+      for (var ri = 0; ri < (Number(repeatSel.value)||1); ri++) state.refQueue = state.refQueue.concat(nums);
       stopRefBtn.disabled = false;
       statusEl.textContent = 'جارٍ تشغيل تلاوة القارئ…';
       playNextRef();
@@ -453,6 +475,8 @@
       state.blobUrl = URL.createObjectURL(blob);
       myAudio.src = state.blobUrl;
       resultBox.hidden = false;
+      try{ var _all=loadAttempts(); _all[currentSurah().id]=(+_all[currentSurah().id]||0)+1; localStorage.setItem(attemptsKey(),JSON.stringify(_all)); }catch(e){}
+      renderAttempts();
       statusEl.textContent = 'تم التسجيل على جهازك. اسمعه وقارنه بالقارئ بنفسك.';
       analyse(blob, durationSec);
       renderDiff();

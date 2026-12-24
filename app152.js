@@ -823,6 +823,7 @@ var MORE_GROUPS=[
     ['#/english','learn','English','Deenna for English speakers']
   ]],
   ['خاص',[
+    ['#/kids','sprout','وضع الأطفال','سور قصيرة وأدعية ونجوم صلاة — من غير حساب'],
     ['#/women','dua','قسم النساء','الدورة والقضاء والحيض والنفاس — على جهازك'],
     ['tafi.html','sprout','برنامج التعافي','برنامج ٩٠ يوم — على جهازك']
   ]],
@@ -886,8 +887,9 @@ function viewNafs(){
 function viewMore(){
   navBar('more');
   var h=topbar('المزيد','كل الأقسام والإعدادات'), g, i;
+  h+='<div class="more-search"><input id="more-search" type="search" placeholder="دوّر على قسم… مثال: زكاة، أطفال، إذاعة" aria-label="بحث في الأقسام"></div><p class="more-empty" id="more-empty" hidden>مفيش قسم بالاسم ده. جرّب كلمة أقصر.</p>';
   for(g=0;g<MORE_GROUPS.length;g++){
-    h+='<div class="section"><h3>'+esc(MORE_GROUPS[g][0])+'</h3></div><div class="secgrid">';
+    h+='<div class="more-group"><div class="section"><h3>'+esc(MORE_GROUPS[g][0])+'</h3></div><div class="secgrid">';
     var rows=MORE_GROUPS[g][1];
     for(i=0;i<rows.length;i++){
       var _rt=rows[i][2], _rs=rows[i][3];
@@ -896,11 +898,24 @@ function viewMore(){
       h+='<a class="seccard" href="'+rows[i][0]+'"><span class="sico">'+(IL[rows[i][1]]||IC[rows[i][1]])+'</span>'+
          '<span class="stxt"><span class="st">'+_rt+'</span><span class="ss">'+_rs+'</span></span><span class="schev">‹</span></a>';
     }
-    h+='</div>';
+    h+='</div></div>';
   }
   h+=QUIET;
   h+='<div class="foot">ديننا · نسخة '+APP_VERSION+'</div>';
   appEl.innerHTML=h;
+  var inp=document.getElementById('more-search');
+  if(inp) inp.addEventListener('input',function(){
+    var q=inp.value.trim(), any=false;
+    document.querySelectorAll('.more-group').forEach(function(gr){
+      var vis=false;
+      gr.querySelectorAll('.seccard').forEach(function(c){
+        var show=!q||c.textContent.indexOf(q)>=0;
+        c.style.display=show?'':'none'; if(show)vis=true;
+      });
+      gr.style.display=vis?'':'none'; if(vis)any=true;
+    });
+    var em=document.getElementById('more-empty'); if(em)em.hidden=any;
+  });
 }
 
 /* ============================ التلاوة الصوتية ============================ */
@@ -5411,6 +5426,7 @@ function route(){
   if(r==='seerah') return viewSeerah(a);
   if(r==='quiz') return a==='hifz'?startHifzTest():(a?startQuiz(a):viewQuiz());
   if(r==='fasting') return viewFasting();
+  if(r==='kids'){ navBar('more'); if(window.DeennaKids) return window.DeennaKids.render(); return viewNotFound(h); }
   if(r==='women'){ navBar('more'); if(window.DeennaWomen) return window.DeennaWomen.render(); return viewNotFound(h); }
   if(r==='sheikhs') return viewSheikhs();
   if(r==='ask') return viewAsk();

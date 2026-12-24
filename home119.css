@@ -72,3 +72,17 @@ html[data-theme='dark'] .ic svg [fill="#F5F1E8"]{fill:#FFFFFF}
 html[data-theme='dark'] .sico svg rect[fill-opacity=".07"],
 html[data-theme='dark'] .sico svg rect[fill-opacity=".08"]{fill-opacity:.16}
 html[data-theme='dark'] .sico svg rect[fill-opacity=".18"]{fill-opacity:.26}
+
+/* معاينة تخفيف زحمة الأيقونات: لون واحد هادي، أيقونة أصغر، وبحث */
+.more-search{margin:4px 0 12px}
+.more-search input{width:100%;box-sizing:border-box;min-height:50px;border:1px solid var(--line);border-radius:14px;background:var(--surface);color:var(--ink);padding:12px 14px;font:inherit;font-size:15px}
+.more-empty{color:var(--ink-3);text-align:center;padding:18px}
+.secgrid{gap:8px}
+.seccard{padding:10px;gap:8px;border-radius:14px;box-shadow:none}
+.seccard .sico{width:40px;height:40px;border-radius:12px;background:rgba(22,122,82,.12)!important;color:var(--emerald-ink)!important;display:grid;place-items:center}
+.seccard .sico svg{width:40px;height:40px}
+.seccard{border-color:var(--line)!important}
+.seccard .st{font-size:13px}
+.seccard .ss{display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden}
+.seccard .schev{display:none}
+html[data-theme='dark'] .seccard .sico{background:rgba(22,122,82,.22)!important;color:#6FD3A2!important}
