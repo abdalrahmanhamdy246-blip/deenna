@@ -1574,6 +1574,7 @@ function viewQuran(){
     h+='<div class="search"><span>🔍</span><input id="qs" placeholder="دوّر على سورة بالاسم أو الرقم" value="'+esc(qSearch)+'" inputmode="text"></div>';
     h+='<div class="qsch"><button data-act="go" data-href="#/search">🔍 بحث في الآيات</button><button data-act="go" data-href="#/goto">↧ روح لموضع</button></div>';
     h+='<div class="sc-h">أدوات القرآن</div>';
+    h+=featCard('#/mushafs','quran','المصاحف','مصحف المدينة المطبوع والتجويد الملون، فاتح وداكن');
     h+=featCard('#/tilawa','ruqya','مساعد تدريب التلاوة','سجّل وقارن بالقارئ — مساعد تدريب لا يغني عن شيخ');
     h+=featCard('#/khatma-plan','quran','خطة الحفظ والختمة','ختمة أو حفظ بهدف يومي وسلسلة أيام');
     h+=featCard('#/tafsir-search','book2','بحث القرآن والتفسير','ابحث بكلمة في الآيات وشوف التفسير الميسر');
@@ -5399,6 +5400,7 @@ function route(){
   if(r==='search') return viewQSearch();
   if(r==='goto') return viewGoto();
   if(r==='mushaf') return viewMushaf(a);
+  if(r==='mushafs'||r==='mushaf-page'){ navBar('quran'); if(window.DeennaMushafs) return window.DeennaMushafs.render(); return viewNotFound(h); }
   if(r==='adhkar') return a?viewDoor(a):viewAdhkar();
   if(r==='tasbih') return viewTasbih();
   if(r==='prayer') return viewPrayer();
