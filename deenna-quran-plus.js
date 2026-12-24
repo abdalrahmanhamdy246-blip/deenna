@@ -48,14 +48,29 @@ function play(url,label){
       hls.loadSource(url);hls.attachMedia(mine);start();});
   }else{mine.src=url;start();}
 }
+var QP_STYLE='<style>'+
+'.qp-radio-row{position:relative;overflow:hidden;display:flex;align-items:center;gap:13px;text-decoration:none;color:#fff!important;border:0!important;border-radius:22px;padding:18px 16px;margin:0 0 12px;box-shadow:0 14px 30px rgba(11,95,110,.38);background:radial-gradient(circle at 6% 10%,rgba(255,209,102,.5) 0 26px,transparent 27px),radial-gradient(circle at 94% 95%,rgba(255,255,255,.22) 0 46px,transparent 47px),linear-gradient(120deg,#0a7a52,#0e7490 52%,#123f35)}'+
+'.qp-radio-ico{display:grid;place-items:center;width:60px;height:60px;flex:0 0 auto;border-radius:19px;background:rgba(255,255,255,.24);font-size:32px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.35)}'+
+'.qp-radio-row .t{color:#fff;font-size:20px;font-weight:800}.qp-radio-row .s{color:rgba(255,255,255,.94);font-size:13px;line-height:1.6}'+
+'.qp-live{display:inline-block;margin-top:7px;background:#ffd166;color:#4a2c00;font-size:11.5px;font-weight:800;border-radius:999px;padding:3px 10px}'+
+'.qp-radio-row .chev{display:grid;place-items:center;width:36px;height:36px;flex:0 0 auto;margin-inline-start:auto;border-radius:50%;background:rgba(255,255,255,.24);color:#fff;font-size:21px}'+
+'.qp-pin-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:0 0 14px}'+
+'.qp-pin{position:relative;overflow:hidden;color:#fff;border-radius:24px;padding:18px 16px;box-shadow:0 14px 30px rgba(0,0,0,.30)}'+
+'.qp-pin::after{content:"";position:absolute;width:118px;height:118px;border-radius:50%;background:rgba(255,255,255,.15);inset-inline-end:-42px;top:-54px;pointer-events:none}'+
+'.qp-pin>*{position:relative;z-index:1}.qp-pin-makkah{background:linear-gradient(140deg,#0a7a52,#123f35)}.qp-pin-cairo{background:linear-gradient(140deg,#0877b8,#0e7490)}'+
+'.qp-pin-ico{display:grid;place-items:center;width:56px;height:56px;border-radius:18px;background:rgba(255,255,255,.24);font-size:38px;line-height:1;margin-bottom:10px}'+
+'.qp-pin b{display:block;font-size:18px;line-height:1.55;margin-bottom:5px}.qp-pin span{display:block;color:rgba(255,255,255,.93);font-size:13px;line-height:1.7;margin-bottom:12px}'+
+'.qp-pin-btn{background:#ffd166!important;color:#4a2c00!important;border:0!important;font-weight:800;border-radius:999px!important;padding:11px 20px!important}'+
+'@media(max-width:420px){.qp-pin-grid{grid-template-columns:1fr}}'+
+'</style>';
 function head(t,sub){return '<div class="card"><div class="card-h"><span class="dot"></span>'+esc(t)+'</div><div class="small">'+esc(sub)+'</div></div>'}
 function app(){return document.getElementById('app')}
 
 function viewHub(){
-  app().innerHTML=head('القرآن الكريم — إضافات','التفسير والترجمات، قرّاء أكثر، إذاعات القرآن ومنها إذاعة القرآن من مكة المكرمة والقاهرة، وتكبير الخط لكبار السن.')+
+  app().innerHTML=QP_STYLE+head('القرآن الكريم — إضافات','إذاعات القرآن أولًا، وبعدها التفسير والترجمات وقرّاء أكثر وتكبير الخط لكبار السن.')+
+  '<a class="qp-radio-row" href="#/radio"><span class="qp-radio-ico" aria-hidden="true">📻</span><span><span class="t">إذاعات القرآن</span><br><span class="s">إذاعة القرآن الكريم من مكة المكرمة والقاهرة، وإذاعات قرآن على مدار الساعة</span><br><span class="qp-live">🔴 بث مباشر — اضغط واسمع</span></span><span class="chev">‹</span></a>'+
   '<a class="row card" href="#/tafsir-trans" style="text-decoration:none;color:inherit"><span><span class="t">📖 التفسير والترجمات</span><br><span class="s">٦ تفاسير عربية وترجمات بلغات كتير، آية آية</span></span><span class="chev">‹</span></a>'+
   '<a class="row card" href="#/reciters-all" style="text-decoration:none;color:inherit"><span><span class="t">🎙️ كل القرّاء</span><br><span class="s">أكتر من ٢٠٠ قارئ من مكتبة mp3quran</span></span><span class="chev">‹</span></a>'+
-  '<a class="row card" href="#/radio" style="text-decoration:none;color:inherit"><span><span class="t">📻 إذاعات القرآن</span><br><span class="s">إذاعة القرآن من مكة المكرمة والقاهرة وإذاعات قرآن على مدار الساعة</span></span><span class="chev">‹</span></a>'+
   fontCard()+
   '<div class="note">المصحف الكامل بالتفسير الميسر موجود أصلًا في قسم القرآن ويشتغل أوفلاين. الإضافات دي محتاجة إنترنت لأنها بتتبث من مصادرها.</div>';
   bindFont();
@@ -126,32 +141,38 @@ function viewReciters(){
 
 var radioCache=null;
 function viewRadio(){
-  app().innerHTML=head('إذاعات القرآن','إذاعة القرآن الكريم من مكة المكرمة والقاهرة أولًا، وبعدها إذاعات mp3quran.net على مدار الساعة.')+
+  app().innerHTML=QP_STYLE+head('📻 إذاعات القرآن','إذاعة القرآن الكريم من مكة المكرمة والقاهرة أولًا، وبعدها إذاعات mp3quran.net على مدار الساعة.')+
   '<div class="card"><div class="search"><span>🔍</span><input id="qp-dq" placeholder="دوّر على إذاعة"></div>'+
   '<div class="small" id="qp-now" style="margin:8px 0"></div>'+
-  '<button class="btn ghost" id="qp-stop">⏹ إيقاف البث</button><div id="qp-dlist">بجيب الإذاعات…</div></div>';
+  '<button class="btn ghost" id="qp-stop">⏹ إيقاف البث</button><div id="qp-dlist">بجيب الإذاعات…</div><div class="small" id="qp-radio-note"></div></div>';
   document.getElementById('qp-stop').onclick=function(){stopAudio();document.getElementById('qp-now').textContent=''};
+  document.getElementById('qp-dq').addEventListener('input',function(){draw(radioCache||[])});
   function draw(list){
     var q=(document.getElementById('qp-dq').value||'').trim();
     var pinned=[{name:'إذاعة القرآن الكريم من مكة المكرمة',url:'https://live.kwikmotion.com/sbrksaquranradiolive/ksaquranradio/playlist.m3u8'},
       {name:'إذاعة القرآن الكريم من القاهرة',url:'https://radio.xecod.com/station/quran-cairo'}];
     var rest=list.filter(function(r){return r.url.indexOf('radiojar.com')<0&&r.url.indexOf('radio.xecod.com')<0&&r.url.indexOf('kwikmotion.com')<0&&r.url.indexOf('translation_quran_Korean')<0 /* 401 عند الفحص 2026-12-23 */});
     var sorted=pinned.concat(rest);
-    var rows=sorted.filter(function(r){return !q||norm(r.name).indexOf(norm(q))>-1}).map(function(r){
+    var match=function(r){return !q||norm(r.name).indexOf(norm(q))>-1};
+    var pinHtml=pinned.filter(match).map(function(r){
       var haram=r.url.indexOf('kwikmotion.com')>-1;
-      var cairo=r.url.indexOf('quran-cairo')>-1;
-      return '<div class="row"><span><span class="t">'+(haram?'🕋 ':cairo?'🇪🇬 ':'📻 ')+esc(r.name)+'</span></span>'+
+      return '<div class="qp-pin '+(haram?'qp-pin-makkah':'qp-pin-cairo')+'"><span class="qp-pin-ico" aria-hidden="true">'+(haram?'🕋':'🇪🇬')+'</span>'+
+      '<b>'+esc(r.name)+'</b><span>🔴 بث مباشر على مدار الساعة</span>'+
+      '<button class="btn qp-pin-btn" data-qp-radio="'+esc(r.url)+'" data-qp-name="'+esc(r.name)+'">▶ شغّل</button></div>'}).join('');
+    var rows=rest.filter(match).map(function(r){
+      return '<div class="row"><span><span class="t">📻 '+esc(r.name)+'</span></span>'+
       '<button class="btn ghost" style="margin-inline-start:auto" data-qp-radio="'+esc(r.url)+'" data-qp-name="'+esc(r.name)+'">▶ شغّل</button></div>'}).join('');
-    document.getElementById('qp-dlist').innerHTML='<div class="small">عدد الإذاعات: '+sorted.length+'</div>'+(rows||'<div class="empty">مفيش إذاعة بالاسم ده</div>');
+    document.getElementById('qp-dlist').innerHTML='<div class="small" style="margin:10px 0">عدد الإذاعات: '+sorted.length+'</div>'+
+      (pinHtml?'<div class="qp-pin-grid">'+pinHtml+'</div>':'')+
+      (rows||(pinHtml?'':'<div class="empty">مفيش إذاعة بالاسم ده</div>'));
     document.querySelectorAll('[data-qp-radio]').forEach(function(b){b.onclick=function(){
       play(b.getAttribute('data-qp-radio'),b.getAttribute('data-qp-name'));}});refreshBtns();
   }
-  function load(list){radioCache=list;draw(list);
-    document.getElementById('qp-dq').addEventListener('input',function(){draw(list)});}
-  if(radioCache)return load(radioCache);
+  if(radioCache)return draw(radioCache);
+  draw([]); /* مكة والقاهرة باينين فورًا حتى قبل ما قائمة mp3quran توصل */
   fetch('https://www.mp3quran.net/api/v3/radios?language=ar').then(function(r){return r.json()})
-    .then(function(j){load(j.radios||[])})
-    .catch(function(){document.getElementById('qp-dlist').innerHTML='مش قادر أوصل للإذاعات — محتاجة إنترنت.'});
+    .then(function(j){radioCache=j.radios||[];draw(radioCache)})
+    .catch(function(){var n=document.getElementById('qp-radio-note');if(n)n.textContent='مش قادر أوصل لباقي الإذاعات دلوقتي — مكة والقاهرة فوق شغالين من روابطهم المباشرة.'});
 }
 
 var ROUTES={'#/quran-plus':viewHub,'#/tafsir-trans':viewTafsir,'#/reciters-all':viewReciters,'#/radio':viewRadio};
@@ -166,10 +187,16 @@ maybeRoute();
 new MutationObserver(function(){
   if(location.hash==='#/quran'&&!document.getElementById('qp-card')){
     var tools=[].slice.call(document.querySelectorAll('.sc-h')).filter(function(e){return e.textContent.indexOf('أدوات القرآن')>-1})[0];
-    if(tools){var a=document.createElement('a');a.id='qp-card';a.href='#/quran-plus';
+    if(tools){
+      var st=document.createElement('style');st.textContent=QP_STYLE.replace(/<\/?style>/g,'');document.head.appendChild(st);
+      var rb=document.createElement('a');rb.id='qp-radio-card';rb.href='#/radio';rb.className='qp-radio-row';
+      rb.innerHTML='<span class="qp-radio-ico" aria-hidden="true">📻</span><span><span class="t">إذاعات القرآن</span><br><span class="s">مكة المكرمة والقاهرة وإذاعات على مدار الساعة</span><br><span class="qp-live">🔴 بث مباشر — اضغط واسمع</span></span><span class="chev">‹</span>';
+      tools.parentNode.insertBefore(rb,tools.nextSibling);
+      var a=document.createElement('a');a.id='qp-card';a.href='#/quran-plus';
       a.className='row card';a.style.cssText='text-decoration:none;color:inherit';
-      a.innerHTML='<span><span class="t">🕋 تفسير وترجمات وقرّاء وإذاعات القرآن</span><br><span class="s">أكتر من ٢٠٠ قارئ وإذاعة القرآن من مكة وتكبير خط</span></span><span class="chev">‹</span>';
-      tools.parentNode.insertBefore(a,tools.nextSibling);}
+      a.innerHTML='<span><span class="t">🕋 تفسير وترجمات وقرّاء القرآن</span><br><span class="s">٦ تفاسير وأكتر من ٢٠٠ قارئ وتكبير خط</span></span><span class="chev">‹</span>';
+      rb.parentNode.insertBefore(a,rb.nextSibling);
+    }
   }
   if(location.hash==='#/settings'&&!document.getElementById('qp-fontcard')&&app().children.length){
     var d=document.createElement('div');d.innerHTML=fontCard();app().appendChild(d.firstChild);bindFont();

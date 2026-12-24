@@ -1,4 +1,4 @@
-/* ديننا — قسم النساء: حساب محلي فقط، من غير حساب أو إرسال بيانات */
+/* ديننا — وصية رسول الله ﷺ: حساب محلي فقط، من غير حساب أو إرسال بيانات */
 (function(){
 'use strict';
 var KEY='deenna.women.v1';
@@ -32,8 +32,8 @@ function render(){
  if(typeof navBar==='function')navBar('more');
  var v=load(),c=calc(v),qadaTotal=Math.max(0,+v.qadaTotal||0),qadaDone=Math.min(qadaTotal,Math.max(0,+v.qadaDone||0));
  var birth=dparse(v.birth),nifasEnd=dparse(v.nifasEnd),today=new Date();
- var h=style+(typeof topbar==='function'?topbar('قسم النساء','الدورة والقضاء وأحكام الحيض والنفاس',{back:true}):'');
- h+='<div id="women-body"><div class="section"><h3>قسم النساء</h3></div>';
+ var h=style+(typeof topbar==='function'?topbar('وصية رسول الله ﷺ','الدورة والقضاء وأحكام الحيض والنفاس',{back:true}):'');
+ h+='<div id="women-body"><div class="section"><h3>وصية رسول الله ﷺ</h3></div>';
  h+='<div class="card"><div class="card-h"><span class="dot"></span>خصوصيتك أولًا</div><p class="wsmall">التواريخ والأيام اللي تدخليها بتتحفظ على جهازك بس، ومش بتتبعت لحساب أو خادم من القسم ده. أي حد يقدر يفتح موبايلك وهو مفتوح ممكن يشوفها، فاستخدمي زر الإخفاء واقفلي الجهاز.</p><div class="wbtns"><button class="btn ghost" id="w-hide">إخفاء البيانات</button><button class="btn ghost" id="w-delete">حذف كل بيانات القسم</button></div></div>';
  h+='<div class="section"><h3>حساب الدورة الشهرية</h3></div><div class="card"><div class="wgrid">'+
  '<div class="wfield"><label for="w-last">أول يوم في آخر دورة</label><input id="w-last" type="date" value="'+e(v.last||'')+'"></div>'+
@@ -131,7 +131,7 @@ function render(){
  document.getElementById('w-qada-plus').onclick=function(){v.qadaTotal=Math.max(0,+v.qadaTotal||0);v.qadaDone=Math.min(v.qadaTotal,(+v.qadaDone||0)+1);save(v);render()};
  document.getElementById('w-nifas-save').onclick=function(){v.birth=val('w-birth');v.nifasEnd=val('w-nifas-end');save(v);render()};
  document.getElementById('w-hide').onclick=function(){var b=document.getElementById('women-body');b.classList.toggle('wblur');this.textContent=b.classList.contains('wblur')?'إظهار البيانات':'إخفاء البيانات'};
- document.getElementById('w-delete').onclick=function(){if(confirm('حذف كل بيانات قسم النساء من الجهاز؟')){try{localStorage.removeItem(KEY)}catch(e){}render()}};
+ document.getElementById('w-delete').onclick=function(){if(confirm('حذف كل بيانات وصية رسول الله ﷺ من الجهاز؟')){try{localStorage.removeItem(KEY)}catch(e){}render()}};
 }
 window.DeennaWomen={render:render,calc:calc};
 if((location.hash||'').replace(/^#\/?/,'')==='women')render();

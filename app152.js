@@ -802,7 +802,7 @@ var MORE_GROUPS=[
   ]],
   ['خاص',[
     ['#/kids','sprout','وضع الأطفال','سور قصيرة وأدعية ونجوم صلاة — من غير حساب'],
-    ['#/women','dua','قسم النساء','الدورة والقضاء والحيض والنفاس — على جهازك'],
+    ['#/women','dua','وصية رسول الله ﷺ','للنساء — الدورة والقضاء والحيض والنفاس على جهازك'],
     ['tafi.html','sprout','برنامج التعافي','برنامج ٩٠ يوم — على جهازك']
   ]],
   ['عبادة ومناسبات',[
@@ -897,8 +897,9 @@ function viewMore(){
       var _rt=rows[i][2], _rs=rows[i][3];
       /* القسم الخاص: مخفي باسمه ورا كود، إلا لو اتظبط على الإظهار من إعدادات القسم */
       if(rows[i][0]==='tafi.html' && String(store.get('deenna.tafi.show','0'))!=='1'){ _rt='تعافي'; _rs='بكود سري'; }
-      h+='<a class="seccard" href="'+rows[i][0]+'"><span class="sico">'+(IL[rows[i][1]]||IC[rows[i][1]])+'</span>'+
-         '<span class="stxt"><span class="st">'+_rt+'</span><span class="ss">'+_rs+'</span></span><span class="schev">‹</span></a>';
+      var _kids=rows[i][0]==='#/kids';
+      h+='<a class="seccard'+(_kids?' seccard-kids':'')+'" href="'+rows[i][0]+'"><span class="sico">'+(_kids?'<span aria-hidden="true">🌟</span>':(IL[rows[i][1]]||IC[rows[i][1]]))+'</span>'+
+         '<span class="stxt"><span class="st">'+_rt+'</span><span class="ss">'+_rs+'</span>'+(_kids?'<span class="kids-more-badge">للأبطال الصغيرين ⭐</span>':'')+'</span><span class="schev">‹</span></a>';
     }
     h+='</div></div>';
   }

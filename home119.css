@@ -86,3 +86,23 @@ html[data-theme='dark'] .sico svg rect[fill-opacity=".18"]{fill-opacity:.26}
 .seccard .ss{display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden}
 .seccard .schev{display:none}
 html[data-theme='dark'] .seccard .sico{background:rgba(22,122,82,.22)!important;color:#6FD3A2!important}
+
+/* v183 — كارت وضع الأطفال الخارجي في «المزيد»: عريض وملوّن ومميز عن باقي الكروت */
+.seccard-kids{grid-column:1/-1;position:relative;overflow:hidden;min-height:98px;padding:16px!important;gap:13px;
+  border:0!important;border-radius:22px;color:#fff;box-shadow:0 14px 30px rgba(14,116,144,.38);
+  background:radial-gradient(circle at 6% 10%,rgba(255,209,102,.5) 0 26px,transparent 27px),
+             radial-gradient(circle at 94% 95%,rgba(255,255,255,.22) 0 46px,transparent 47px),
+             linear-gradient(120deg,#0a7a52,#0e7490 48%,#6d3fc0)}
+.seccard-kids::after{content:'';position:absolute;width:140px;height:140px;border-radius:50%;
+  background:rgba(255,255,255,.14);inset-inline-end:-48px;top:-72px;pointer-events:none}
+.seccard-kids>*{position:relative;z-index:1}
+.seccard-kids .sico{width:60px;height:60px;border-radius:19px;background:rgba(255,255,255,.24)!important;
+  color:#fff!important;font-size:32px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.35)}
+html[data-theme='dark'] .seccard-kids .sico{background:rgba(255,255,255,.24)!important;color:#fff!important}
+.seccard-kids .st{font-size:20px;font-weight:800;color:#fff;line-height:1.35}
+.seccard-kids .ss{font-size:13px;color:rgba(255,255,255,.94);-webkit-line-clamp:2;line-height:1.55}
+.kids-more-badge{display:inline-block;margin-top:7px;background:#ffd166;color:#4a2c00;
+  font-size:11.5px;font-weight:800;border-radius:999px;padding:3px 10px}
+.seccard-kids .schev{display:grid!important;place-items:center;width:36px;height:36px;border-radius:50%;
+  background:rgba(255,255,255,.24);color:#fff;font-size:21px;flex:0 0 auto}
+.seccard-kids:focus-visible{outline:3px solid #ffd166;outline-offset:2px}
