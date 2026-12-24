@@ -823,6 +823,7 @@ var MORE_GROUPS=[
     ['#/english','learn','English','Deenna for English speakers']
   ]],
   ['خاص',[
+    ['#/women','dua','قسم النساء','الدورة والقضاء والحيض والنفاس — على جهازك'],
     ['tafi.html','sprout','برنامج التعافي','برنامج ٩٠ يوم — على جهازك']
   ]],
   ['علوم القرآن',[
@@ -5408,6 +5409,7 @@ function route(){
   if(r==='seerah') return viewSeerah(a);
   if(r==='quiz') return a==='hifz'?startHifzTest():(a?startQuiz(a):viewQuiz());
   if(r==='fasting') return viewFasting();
+  if(r==='women'){ navBar('more'); if(window.DeennaWomen) return window.DeennaWomen.render(); return viewNotFound(h); }
   if(r==='sheikhs') return viewSheikhs();
   if(r==='ask') return viewAsk();
   if(r==='course') return a?viewCourseLesson(a):viewCourse();
