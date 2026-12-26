@@ -891,8 +891,8 @@ function viewMore(){
   var h=topbar('المزيد','كل الأقسام والإعدادات'), g, i;
   h+='<div class="more-search"><input id="more-search" type="search" placeholder="دوّر على قسم… مثال: زكاة، أطفال، إذاعة" aria-label="بحث في الأقسام"></div><p class="more-empty" id="more-empty" hidden>مفيش قسم بالاسم ده. جرّب كلمة أقصر.</p>';
   for(g=0;g<MORE_GROUPS.length;g++){
-    h+='<div class="more-group"><div class="section"><h3>'+esc(MORE_GROUPS[g][0])+'</h3></div><div class="secgrid">';
     var rows=MORE_GROUPS[g][1];
+    h+='<div class="more-group mg-'+g+'"><div class="section more-head"><span class="more-head-dot"></span><h3>'+esc(MORE_GROUPS[g][0])+'</h3><span class="more-count">'+rows.length+'</span></div><div class="secgrid">';
     for(i=0;i<rows.length;i++){
       var _rt=rows[i][2], _rs=rows[i][3];
       /* القسم الخاص: مخفي باسمه ورا كود، إلا لو اتظبط على الإظهار من إعدادات القسم */
