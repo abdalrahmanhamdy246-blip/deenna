@@ -1,5 +1,5 @@
 /* ديننا: حساب محلي (اسم + صورة) على جهاز المستخدم بس، من غير سيرفر.
-   v186 إصلاح وضع الصورة: الـ input خرج بره الـ label (كان جواه ومربوط
+   v188 بديل أفاتار جاهز + v186 إصلاح وضع الصورة: الـ input خرج بره الـ label (كان جواه ومربوط
    بـ for في نفس الوقت، فالضغطة الواحدة بتفعّل منتقي الصور مرتين في
    غلافات أندرويد فيفتح ويقفل فورًا). دلوقتي الدايرة والزرار label
    طبيعيين مربوطين بـ for بس، والـ input أخوهم في الكارت مخفي بصريًا
@@ -136,7 +136,12 @@
           '<input id="dAcctInput" type="file" accept="image/jpeg,image/png,image/webp,image/gif,image/bmp,image/*" aria-label="اختار صورتك من المعرض" style="position:absolute;width:1px;height:1px;opacity:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0;padding:0;margin:-1px">' +
           '<button class="btn ghost" type="button" id="dAcctRemove" style="display:none">شيل الصورة</button>' +
         '</div><div class="s" id="dAcctNote" style="margin-top:8px"></div>' +
-        '<div class="s" style="margin-top:4px;opacity:.75">دوس على الدايرة 📷 أو زرار «حط صورتك» واختار صورة من المعرض. الصورة بتتصغّر وبتتخزن على جهازك بس.</div>';
+        '<div class="s" style="margin-top:4px;opacity:.75">دوس على الدايرة 📷 أو زرار «حط صورتك» واختار صورة من المعرض. الصورة بتتصغّر وبتتخزن على جهازك بس.</div>' +
+        '<div class="s" style="margin-top:12px;font-weight:700">أو اختار صورة جاهزة:</div>' +
+        '<div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:8px" id="dAcctAvatars">' +
+        ["🌙","🕌","📿","🤲","🌿","⭐"].map(function(e){return '<button type="button" class="btn ghost" data-avatar="'+e+'" aria-label="اختار '+e+'" style="font-size:26px;width:52px;height:52px;border-radius:50%;padding:0">'+e+'</button>';}).join("") +
+        '</div>' +
+        '<div class="s" style="margin-top:6px;opacity:.75">لو المعرض ما فتحش من التطبيق، الصورة الجاهزة تشتغل فورًا. وصورتك من المعرض تقدر تحطها بفتح ديننا من المتصفح مرة واحدة، وهتظهر هنا بعدها.</div>';
       var top = app.querySelector(".topbar");
       if (top && top.nextSibling) app.insertBefore(d, top.nextSibling); else app.insertBefore(d, app.firstChild);
       d.querySelector("#dAcctSave").addEventListener("click", function () {
@@ -152,6 +157,14 @@
         process(f);
       });
       inp.addEventListener("cancel", function () { note("ما اخترتش صورة، دوس «حط صورتك» لو عايز تحاول تاني."); });
+      d.querySelectorAll("[data-avatar]").forEach(function (b) {
+        b.addEventListener("click", function () {
+          var e = b.getAttribute("data-avatar");
+          var svg = "<svg xmlns='http://www.w3.org/2000/svg' width='256' height='256'><rect width='256' height='256' fill='#064e3b'/><text x='128' y='168' font-size='128' text-anchor='middle'>" + e + "</text></svg>";
+          var acc = get(); acc.photo = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
+          if (set(acc)) { paint(true); note("اتحطت الصورة الجاهزة ✓"); }
+        });
+      });
       d.querySelector("#dAcctRemove").addEventListener("click", function () {
         var acc = get(); delete acc.photo; set(acc); paint(true); note("اتشالت الصورة.");
       });
