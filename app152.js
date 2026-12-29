@@ -694,7 +694,7 @@ function viewHome(){
       '<span><span class="qt">سورة الكهف</span><span class="qs">جمعة مباركة — اقرأ سورة الكهف</span></span><span class="chev">‹</span></a>');
   }
   q.push('<a class="hcard hc-gold" href="#/izni"><span class="hcico">'+IL.izni+'</span>'+
-    '<span class="hctx"><b>عِظني</b><i>عظة اليوم عن التوبة وخطوة عملية</i></span><span class="chev">‹</span></a>');
+    '<span class="hctx"><b>عِظني</b><i>٥٦ مقطعًا صوتيًا وعظات مكتوبة عن التوبة</i></span><span class="chev">‹</span></a>');
   q.push('<a class="hcard hc-emerald2" href="#/adhkar"><span class="hcico">'+IL.adhkar+'</span>'+
     '<span class="hctx"><b>أذكار الصباح والمساء</b><i>حصن المسلم والعدّاد</i></span><span class="chev">‹</span></a>');
   if(!newUser){
@@ -802,7 +802,7 @@ var MORE_GROUPS=[
     ['#/dua','dua','الأدعية','أدعية القرآن والسنة مرتبة بالحاجة'],
     ['#/duas-need','dua','أدعية بالحاجة','هم ورزق وشفاء وسفر — ٨ فئات'],
     ['#/habits','habits','عاداتي','عادات يومية وسلسلة أيام'],
-    ['#/izni','izni','عِظني','عظات مؤثرة عن التوبة وخطوة كل يوم']
+    ['#/izni','izni','عِظني','٥٦ مقطعًا صوتيًا وعظات مكتوبة عن التوبة']
   ]],
   ['خاص',[
     ['#/kids','sprout','وضع الأطفال','سور قصيرة وأدعية ونجوم صلاة — من غير حساب'],
