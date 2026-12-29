@@ -656,6 +656,7 @@ function navBar(active){
 var QUIET='<div class="quiet"><div class="line">لا تنسوني من صالح دعائكم</div><div class="sig">أخوكم عبدالرحمن حمدي</div></div>';
 
 /* ============================ الرئيسية ============================ */
+var SWAPSVG='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 0 1-13.7 5.7"/><path d="M4 12a8 8 0 0 1 13.7-5.7"/><path d="M18 2v4h-4"/><path d="M6 22v-4h4"/></svg>';
 var PINSVG='<svg class="pin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 21s7-6.1 7-11a7 7 0 1 0-14 0c0 4.9 7 11 7 11z"/><circle cx="12" cy="10" r="2.4"/></svg>';
 
 /* ============================ صوت نقر خفيف ============================ */
@@ -777,7 +778,7 @@ function renderHero(t){
     var el=document.getElementById('hero');
     if(!el) return;
     el.innerHTML='<div class="hero"><div class="pattern"></div>'+
-      '<div class="top"><span class="label">الصلاة القادمة</span><button class="locchip" data-act="locsheet" aria-label="تغيير المدينة">'+PINSVG+'<span>مدينتك: <b>'+esc(placeName())+'</b></span><span>· تغيير</span></button></div>'+
+      '<div class="top"><span class="label">الصلاة القادمة</span><button class="locchip" data-act="locsheet" aria-label="تغيير المدينة">'+PINSVG+'<span>مدينتك: <b>'+esc(placeName())+'</b></span><span class="locswap" title="تغيير المدينة" aria-hidden="true">'+SWAPSVG+'</span></button></div>'+
       '<div class="row"><span class="name">'+nx.label+'</span><span class="time num">'+tm+' <small>'+per+'</small></span></div>'+
       '<div class="bar"><i id="hbar" style="width:0%"></i></div>'+
       '<div class="foot"><span class="muted" id="hcd" style="color:rgba(245,241,232,.75)">بعد '+PT.fmtRemaining(nx.remaining)+(nx.tomorrow?' (بكرة)':'')+'</span>'+
@@ -2588,7 +2589,7 @@ function drawPrayer(){
     var cityNow=(function(){ var pp=PT.tzParts(new Date(), p.tz||''); return pp? new Date(pp.y, pp.mo-1, pp.d, 12) : new Date(); })();
     h+='<div class="hero np" style="margin-top:12px"><div class="hd"><div><div class="nx">الصلاة القادمة</div>'+
        '<div class="nn">'+nx.label+' '+PT.fmtTime(nx.at)+'</div><div class="cd">بعد '+PT.fmtRemaining(nx.remaining)+(nx.tomorrow?' (بكرة)':'')+'</div></div>'+
-       '<button class="locchip" data-act="locsheet" aria-label="تغيير المدينة">'+PINSVG+'<span>مدينتك: <b>'+esc(p.city)+'</b></span><span>· تغيير</span></button></div>'+
+       '<button class="locchip" data-act="locsheet" aria-label="تغيير المدينة">'+PINSVG+'<span>مدينتك: <b>'+esc(p.city)+'</b></span><span class="locswap" title="تغيير المدينة" aria-hidden="true">'+SWAPSVG+'</span></button></div>'+
        '<div class="hijri">'+hijriTxt(cityNow)+' · '+arNum(PT.gregorian(cityNow))+'</div></div>';
     h+='<div class="pt">';
     for(i=0;i<PT.PRAYER_ORDER.length;i++){
