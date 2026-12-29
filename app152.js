@@ -693,6 +693,8 @@ function viewHome(){
     q.unshift('<a class="qrow" href="#/quran/18"><span class="ic">'+IL.quran+'</span>'+
       '<span><span class="qt">سورة الكهف</span><span class="qs">جمعة مباركة — اقرأ سورة الكهف</span></span><span class="chev">‹</span></a>');
   }
+  q.push('<a class="hcard hc-gold" href="#/izni"><span class="hcico">'+IL.izni+'</span>'+
+    '<span class="hctx"><b>عِظني</b><i>عظة اليوم عن التوبة وخطوة عملية</i></span><span class="chev">‹</span></a>');
   q.push('<a class="hcard hc-emerald2" href="#/adhkar"><span class="hcico">'+IL.adhkar+'</span>'+
     '<span class="hctx"><b>أذكار الصباح والمساء</b><i>حصن المسلم والعدّاد</i></span><span class="chev">‹</span></a>');
   if(!newUser){
@@ -789,6 +791,7 @@ function featCard(href,icon,title,sub){
   return '<a class="qrow" href="'+href+'" style="margin-bottom:10px"><span class="ic" style="width:38px;height:38px;border-radius:11px;background:linear-gradient(145deg,#15553f,#0a2e23);display:grid;place-items:center;color:#e7c87a">'+(IL[icon]||IC[icon]||'')+'</span>'+
     '<span><span class="qt">'+title+'</span><br><span class="qs">'+sub+'</span></span><span class="chev">‹</span></a>';
 }
+IL.izni='<svg viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg">'+tile(TILE_G,'.20')+'<path d="M24 10c2.6 3.4 4 5.6 4 7.6a4 4 0 0 1-8 0c0-2 1.4-4.2 4-7.6z" fill="#D4AF70"/><path d="M14 38c3-6.5 6.5-9.5 10-9.5S31 31.5 34 38" fill="none" stroke="#123F35" stroke-width="2.4" stroke-linecap="round"/><path d="M11 41h26" stroke="#123F35" stroke-width="2.4" stroke-linecap="round"/></svg>';
 var MORE_GROUPS=[
   ['كل يوم',[
     ['#/wird','adhkar','وردي','خطة الحفظ ورمضان والإحصائيات'],
@@ -798,7 +801,8 @@ var MORE_GROUPS=[
     ['#/tasbih','beads','المسبحة','عدّاد تسبيح يشتغل أوفلاين'],
     ['#/dua','dua','الأدعية','أدعية القرآن والسنة مرتبة بالحاجة'],
     ['#/duas-need','dua','أدعية بالحاجة','هم ورزق وشفاء وسفر — ٨ فئات'],
-    ['#/habits','habits','عاداتي','عادات يومية وسلسلة أيام']
+    ['#/habits','habits','عاداتي','عادات يومية وسلسلة أيام'],
+    ['#/izni','izni','عِظني','عظات مؤثرة عن التوبة وخطوة كل يوم']
   ]],
   ['خاص',[
     ['#/kids','sprout','وضع الأطفال','سور قصيرة وأدعية ونجوم صلاة — من غير حساب'],
@@ -908,11 +912,12 @@ function viewMore(){
   appEl.innerHTML=h;
   var inp=document.getElementById('more-search');
   if(inp) inp.addEventListener('input',function(){
-    var q=inp.value.trim(), any=false;
+    var norm=function(s){return String(s||'').replace(/[\u064B-\u0652\u0670]/g,'')};
+    var q=norm(inp.value.trim()), any=false;
     document.querySelectorAll('.more-group').forEach(function(gr){
       var vis=false;
       gr.querySelectorAll('.seccard').forEach(function(c){
-        var show=!q||c.textContent.indexOf(q)>=0;
+        var show=!q||norm(c.textContent).indexOf(q)>=0;
         c.style.display=show?'':'none'; if(show)vis=true;
       });
       gr.style.display=vis?'':'none'; if(vis)any=true;
@@ -5458,6 +5463,7 @@ function route(){
   if(r==='ramadan') return viewRamadan();
   if(r==='wird') return a==='khamsa'?viewKhamsa():(a==='today'?viewWirdToday():viewWird());
   if(r==='nafs') return viewNafs();
+  if(r==='izni'){ navBar('more'); if(window.DeennaIzni) return window.DeennaIzni.render(); return viewNotFound(h); }
   if(r==='dua') return viewDua();
   if(r==='quran') return a?viewSurah(a):viewQuran();
   if(r==='search') return viewQSearch();
