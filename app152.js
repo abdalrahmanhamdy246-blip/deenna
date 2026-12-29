@@ -57,8 +57,8 @@ function hijriAdjDate(date){ var d=new Date(date||new Date()); d.setDate(d.getDa
 function hijriTxt(date){ var PT=window.PT; if(!PT) return ''; var h=PT.hijriDate(hijriAdjDate(date||new Date())); return arNum(h.day)+' '+h.month+' '+arNum(h.year)+' هـ'; }
 function normAr(t){ return String(t||'').replace(/[\u064B-\u065F\u0670]/g,'').replace(/[إأآ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي').replace(/ؤ/g,'و').replace(/ئ/g,'ي').trim().toLowerCase(); }
 function dhikrCountLabel(n){ n=+n||0; if(n===1) return 'ذكر واحد'; if(n===2) return 'ذكران'; if(n>=3&&n<=10) return arNum(n)+' أذكار'; return arNum(n)+' ذكرًا'; }
-/* صفحة التطبيق على Uptodown — تتكتب هنا أول ما الصفحة العامة تبقى متاحة */
-var UPTODOWN_URL='';
+/* صفحة التطبيق على Uptodown — منشورة من ٢١ ديسمبر ٢٠٢٦ */
+var UPTODOWN_URL='https://deenna.en.uptodown.com/android';
 var P = store.get('deenna.progress', { lastRead:null, tasbih:{}, dhikr:{}, quiz:{} });
 function saveS(){ store.set('deenna.settings', S); }
 function saveP(){ store.set('deenna.progress', P); }
@@ -3039,7 +3039,7 @@ function viewSettings(){
      '<div class="caveat">حتى بعد التثبيت: صوت الأذان بيشتغل والتطبيق مفتوح بس، وتنبيهات Push ممكن تتأخر حسب النظام وتوفير البطارية.</div>'+
      '<div style="margin-top:10px"><button class="btn wide" data-act="install">ثبّت التطبيق</button></div>'+
      '<div class="src" style="margin-top:8px">آيفون: افتح في سفاري ← زر المشاركة ← «إضافة إلى الشاشة الرئيسية» ← «إضافة». أندرويد/كمبيوتر: لو ما ظهرش زرار التثبيت، من قائمة المتصفح اختار «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية».</div>'+
-     (UPTODOWN_URL?'<div class="src" style="margin-top:8px"><a href="'+esc(UPTODOWN_URL)+'" target="_blank" rel="noopener">نسخة أندرويد على Uptodown (رابط خارجي)</a></div>':'')+'</div>';
+     '<div style="margin-top:10px"><button class="btn wide" data-act="apkpage">📱 نسخة الأندرويد على Uptodown</button></div></div>';
   h+='<div class="card"><div class="card-h"><span class="dot"></span>تواصل</div>'+
      '<div class="row"><span><span class="t">اقتراح أو شكوى</span><br><span class="s">بيفتح نموذج Google خارجي — اللي تكتبه هناك بيروح لجوجل وصاحب التطبيق، مش بيتحفظ جوه ديننا</span></span>'+
      '<a class="btn ghost" style="margin-inline-start:auto;text-decoration:none" href="'+FEEDBACK_URL+'" target="_blank" rel="noopener">افتح النموذج</a></div>'+
@@ -4892,7 +4892,7 @@ function stopTimers(){ for(var i=0;i<timers.length;i++) clearInterval(timers[i])
    والألف المقصورة والتاء المربوطة، عشان البحث يشتغل مهما كتب المستخدم. */
 var DIAC_CLS='[\u0610-\u061A\u064B-\u065F\u0670\u06D6-\u06ED\u0640]';
 function qnormMap(txt){
-  var out='', map=[], i, c;
+  var out='', map=[], i, c, nx;
   txt=String(txt==null?'':txt);
   for(i=0;i<txt.length;i++){
     c=txt.charAt(i);
@@ -4901,8 +4901,53 @@ function qnormMap(txt){
     else if(c==='\u0649'||c==='\u0626') c='\u064A';
     else if(c==='\u0624') c='\u0648';
     else if(c==='\u0629') c='\u0647';
+    /* همزة على ألف في الرسم العثماني: القرءان/الءاخرة/ءامنوا — نشيل الهمزة
+       لما جنبها ألف، ونسيبها في شيء/سوء عشان ما توسّعش النتائج على الفاضي */
+    if(c==='\u0621'){
+      var j=i+1; while(j<txt.length && new RegExp(DIAC_CLS).test(txt.charAt(j))) j++;
+      nx=txt.charAt(j);
+      if(nx==='\u0627'||nx==='\u0622'||nx==='\u0623'||nx==='\u0625'||nx==='\u0671'||nx==='\u064A'||out.charAt(out.length-1)==='\u0627') continue;
+    }
     if(/\s/.test(c)){ if(out.charAt(out.length-1)===' ') continue; c=' '; }
     out+=c; map.push(i);
+  }
+  /* رسم عثماني مختلف عن الكتابة العادية: نوحّد الطرفين (نص المصحف وكلمة البحث)
+     على صورة واحدة، مع الحفاظ على خريطة المواضع عشان التظليل يفضل صح.
+     الصلوة→الصلاة، الزكوة→الزكاة، الحيوة→الحياة، الكتٰب→الكتاب،
+     العٰلمين→العالمين، إبرٰهيم→إبراهيم، السمٰوت→السماوات… */
+  var REPL=[
+    ['صلوات','صلات'],['صلوت','صلات'],['صلوه','صلاه'],
+    ['زكوات','زكات'],['زكوت','زكات'],['زكوه','زكاه'],
+    ['حيوت','حيات'],['حيوه','حياه'],
+    ['نجوت','نجات'],['نجوه','نجاه'],
+    ['غدوت','غدات'],['غدوه','غداه'],
+    ['مشكوت','مشكات'],['مشكوه','مشكاه'],
+    ['منوت','منات'],['منوه','مناه'],
+    ['ربوا','ربا'],
+    ['سموت','سماوات'],
+    ['كتاب','كتب'],['عالمين','علمين'],['مالك','ملك'],['صراط','صرط'],
+    ['ابراهيم','ابرهيم'],['اسحاق','اسحق'],['اسماعيل','اسمعيل'],
+    ['اسراييل','اسريل'],['اسريل','اسريل'],
+    ['هارون','هرون'],['سليمان','سليمن'],['لقمان','لقمن'],['عمران','عمرن'],
+    ['شيطان','شيطن'],['انسان','انسن'],['ايات','ايت'],
+    ['قيام','قيم'],['توراه','توريه'],['بينات','بينت'],['جنات','جنت'],
+    ['سلام','سلم'],['كلام','كلم'],['طعام','طعم'],['شراب','شرب'],
+    ['حساب','حسب'],['جهاد','جهد'],['بلاد','بلد'],['عباده','عبده'],
+    ['صالح','صلح']
+  ];
+  for(var r=0;r<REPL.length;r++){
+    var from=REPL[r][0], to=REPL[r][1], at;
+    if(from===to) continue;
+    while((at=out.indexOf(from))>-1){
+      var nm=[], k;
+      for(k=0;k<to.length;k++){
+        if(k===0) nm.push(map[at]);
+        else if(k===to.length-1) nm.push(map[at+from.length-1]);
+        else nm.push(map[Math.min(at+from.length-1, at+k)]);
+      }
+      out=out.slice(0,at)+to+out.slice(at+from.length);
+      map=map.slice(0,at).concat(nm,map.slice(at+from.length));
+    }
   }
   return {n:out, m:map};
 }
@@ -5836,8 +5881,7 @@ document.addEventListener('click',function(e){
       viewSettings(); return;
     }
     if(act==='apkpage'){
-      if(UPTODOWN_URL){ window.open(UPTODOWN_URL,'_blank','noopener'); return; }
-      toast('نسخة الأندرويد لسه تحت المراجعة على Uptodown — الزرار هيشتغل أول ما تتنشر'); return;
+      window.open(UPTODOWN_URL,'_blank','noopener'); return;
     }
     if(act==='install'){
       if(deferredPrompt){ try{ deferredPrompt.prompt(); }catch(e){} deferredPrompt=null; return; }
