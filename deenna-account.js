@@ -1,7 +1,9 @@
 /* ديننا: حساب محلي (اسم + صورة) على جهاز المستخدم بس، من غير سيرفر.
-   v171 إصلاح «حط صورتك مش شغالة»: الزر بقى label طبيعي مربوط بالـ input
-   (مش ضغطة برمجية على input مخفي display:none بتتجاهلها غلافات أندرويد)،
-   والـ input مخفي بصريًا بس وجوه الكارت. قراءة الصورة ببدائل:
+   v186 إصلاح وضع الصورة: الـ input خرج بره الـ label (كان جواه ومربوط
+   بـ for في نفس الوقت، فالضغطة الواحدة بتفعّل منتقي الصور مرتين في
+   غلافات أندرويد فيفتح ويقفل فورًا). دلوقتي الدايرة والزرار label
+   طبيعيين مربوطين بـ for بس، والـ input أخوهم في الكارت مخفي بصريًا
+   (مش display:none). قراءة الصورة ببدائل:
    createImageBitmap (اتجاه الصورة) ثم ObjectURL ثم FileReader، وقبول
    ملف من غير نوع معلن. رسالة بـ toast كمان. */
 (function () {
@@ -36,10 +38,11 @@
     if (set(a) && get().photo) { paint(true); note("اتحفظت صورتك على جهازك ✓"); }
     else note("الصورة كبيرة على مساحة الجهاز، جرّب صورة أصغر.");
   }
-  function fail() { note("ما قدرناش نقرا الصورة دي، جرّب صورة JPG أو PNG."); }
+  function fail() { note("ما قدرناش نقرا الصورة دي. جرّب صورة JPG أو PNG من المعرض (صور HEIC من آيفون ممكن ما تتقريش هنا)."); }
   function process(file) {
     if (!file) return;
     if (!looksImage(file)) { note("اختار ملف صورة."); return; }
+    if (file.size > 30 * 1024 * 1024) { note("الصورة كبيرة أوي، اختار صورة أصغر من المعرض."); return; }
     note("بنجهّز صورتك…");
     function viaImg(src, revoke) {
       var img = new Image();
@@ -113,12 +116,12 @@
     if (route() === "settings" && !document.getElementById("dAcctCard")) {
       var a = get();
       var d = document.createElement("div");
-      d.className = "card"; d.id = "dAcctCard";
+      d.className = "card"; d.id = "dAcctCard"; d.style.position = "relative";
       d.innerHTML =
         '<div class="card-h"><span class="dot"></span>حسابي على الجهاز</div>' +
         '<div class="s" style="margin-bottom:10px">اسمك وصورتك بيتخزنوا على جهازك بس، من غير تسجيل دخول ومن غير ما يترفعوا لأي مكان.</div>' +
         '<div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap">' +
-          '<label for="dAcctInput" aria-label="حط صورتك" style="cursor:pointer;line-height:0">' +
+          '<label for="dAcctInput" aria-label="حط صورتك" style="cursor:pointer;line-height:0;display:inline-flex;padding:4px;-webkit-tap-highlight-color:transparent">' +
             '<img id="dAcctImg" alt="صورتي" style="width:64px;height:64px;border-radius:50%;object-fit:cover;display:none;border:2px solid #d9b45b">' +
             '<span id="dAcctCircle" style="display:flex;width:64px;height:64px;border-radius:50%;border:2px dashed #d9b45b;align-items:center;justify-content:center;font-size:26px">📷</span>' +
           '</label>' +
@@ -127,13 +130,13 @@
         '</div>' +
         '<div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px;align-items:center">' +
           '<button class="btn" type="button" id="dAcctSave">احفظ الاسم</button>' +
-          '<label class="btn ghost" id="dAcctAdd" for="dAcctInput" style="cursor:pointer;display:inline-flex;align-items:center;position:relative">' +
+          '<label class="btn ghost" id="dAcctAdd" for="dAcctInput" style="cursor:pointer;display:inline-flex;align-items:center;-webkit-tap-highlight-color:transparent">' +
             '<span id="dAcctAddTxt">حط صورتك</span>' +
-            '<input id="dAcctInput" type="file" accept="image/*" style="position:absolute;width:1px;height:1px;opacity:0;overflow:hidden">' +
           '</label>' +
+          '<input id="dAcctInput" type="file" accept="image/jpeg,image/png,image/webp,image/gif,image/bmp,image/*" aria-label="اختار صورتك من المعرض" style="position:absolute;width:1px;height:1px;opacity:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0;padding:0;margin:-1px">' +
           '<button class="btn ghost" type="button" id="dAcctRemove" style="display:none">شيل الصورة</button>' +
         '</div><div class="s" id="dAcctNote" style="margin-top:8px"></div>' +
-        '<div class="s" style="margin-top:4px;opacity:.75">لو المعرض ما فتحش من التطبيق، افتح ديننا من المتصفح وحط صورتك من هناك.</div>';
+        '<div class="s" style="margin-top:4px;opacity:.75">دوس على الدايرة 📷 أو زرار «حط صورتك» واختار صورة من المعرض. الصورة بتتصغّر وبتتخزن على جهازك بس.</div>';
       var top = app.querySelector(".topbar");
       if (top && top.nextSibling) app.insertBefore(d, top.nextSibling); else app.insertBefore(d, app.firstChild);
       d.querySelector("#dAcctSave").addEventListener("click", function () {
@@ -142,7 +145,13 @@
         if (set(acc)) { paint(true); note("اتحفظ اسمك على جهازك ✓"); }
       });
       var inp = d.querySelector("#dAcctInput");
-      inp.addEventListener("change", function () { process(inp.files && inp.files[0]); inp.value = ""; });
+      inp.addEventListener("click", function () { inp.value = ""; });
+      inp.addEventListener("change", function () {
+        var f = inp.files && inp.files[0];
+        inp.value = "";
+        process(f);
+      });
+      inp.addEventListener("cancel", function () { note("ما اخترتش صورة، دوس «حط صورتك» لو عايز تحاول تاني."); });
       d.querySelector("#dAcctRemove").addEventListener("click", function () {
         var acc = get(); delete acc.photo; set(acc); paint(true); note("اتشالت الصورة.");
       });
