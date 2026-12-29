@@ -58,7 +58,7 @@ function hijriTxt(date){ var PT=window.PT; if(!PT) return ''; var h=PT.hijriDate
 function normAr(t){ return String(t||'').replace(/[\u064B-\u065F\u0670]/g,'').replace(/[إأآ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي').replace(/ؤ/g,'و').replace(/ئ/g,'ي').trim().toLowerCase(); }
 function dhikrCountLabel(n){ n=+n||0; if(n===1) return 'ذكر واحد'; if(n===2) return 'ذكران'; if(n>=3&&n<=10) return arNum(n)+' أذكار'; return arNum(n)+' ذكرًا'; }
 /* صفحة التطبيق على Uptodown — منشورة من ٢١ ديسمبر ٢٠٢٦ */
-var UPTODOWN_URL='https://deenna.en.uptodown.com/android';
+var UPTODOWN_URL='https://deenna.ar.uptodown.com/android';
 var P = store.get('deenna.progress', { lastRead:null, tasbih:{}, dhikr:{}, quiz:{} });
 function saveS(){ store.set('deenna.settings', S); }
 function saveP(){ store.set('deenna.progress', P); }
@@ -5283,7 +5283,7 @@ function pickCity(country,gov,city){
 /* ============================ الخصوصية والبلاغ ============================ */
 function viewPrivacy(){
   navBar('more');
-  var h=topbar('سياسة الخصوصية','آخر تحديث: ٢٣ ديسمبر ٢٠٢٦ · نسخة '+APP_VERSION,{back:true});
+  var h=topbar('سياسة الخصوصية','آخر تحديث: ٢٩ ديسمبر ٢٠٢٦ · نسخة '+APP_VERSION,{back:true});
   h+='<div class="card privacy">'+
   '<p>ديننا تطبيق ويب من غير حسابات ومن غير إعلانات. الصفحة دي بتقول بوضوح إيه بيتحفظ على جهازك وإيه بيطلع بره وامتى.</p>'+
   '<h4>بيتحفظ على جهازك بس (localStorage)</h4><ul>'+

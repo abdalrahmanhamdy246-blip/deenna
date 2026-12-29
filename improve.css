@@ -240,3 +240,11 @@ html[data-theme='dark'] .nav{background:linear-gradient(160deg,rgba(13,64,48,.96
 .locchip>span:nth-of-type(1){overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
 .locswap{display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;flex:0 0 28px;border-radius:50%;background:var(--gold,#d4af70);color:#123b2c;box-shadow:0 2px 8px rgba(0,0,0,.18)}
 .locswap svg{width:16px;height:16px;display:block}
+
+
+/* فحص شامل v194: أهداف لمس أوضح على الجوال */
+input:not([type=file]):not([type=checkbox]):not([type=radio]):not([type=range]){min-height:40px}
+.habdel,.cdel{min-width:36px;min-height:36px}
+.hz22-ribbon{min-width:32px}
+.themepick button{min-height:40px;padding-inline:14px}
+.qsch button{min-height:44px}
