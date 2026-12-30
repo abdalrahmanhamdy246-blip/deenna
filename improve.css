@@ -425,3 +425,14 @@ a.seccard .fav-float{top:0;inset-inline-end:0}
 .money-txt{flex:1;min-width:0}.money-txt b{display:block;font-size:14px}.money-txt i{font-style:normal;font-size:11px;color:var(--ink-2,#8a94a6)}
 .money-amt{font-weight:800}.money-amt.in{color:#3ecf8e}.money-amt.out{color:#e57373}
 .money-del{background:none;border:0;font-size:16px;padding:8px;cursor:pointer;min-width:40px;min-height:40px}
+
+/* v202: شريط تابات عائم على شكل كبسولة بطلب عبدالرحمن — أبسط وأقصر، بهوية ديننا الزمردي/الذهبي */
+:root{--nav-h:52px}
+.nav{left:12px!important;right:12px!important;bottom:calc(10px + var(--safe-bottom));height:52px;padding:4px;border-radius:999px;background:linear-gradient(180deg,rgba(13,64,48,.97),rgba(6,32,24,.98));border:1px solid rgba(226,181,90,.45);box-shadow:0 10px 28px rgba(0,0,0,.4)}
+.nav a,.nav button{gap:0;padding:2px 0;border-radius:999px;font-size:10.5px;line-height:1.1;min-height:44px}
+.nav a .tabic,.nav button .tabic{width:20px;height:20px}
+.nav a .tabic svg,.nav button .tabic svg{width:20px;height:20px}
+.nav a.on,.nav button.on{background:linear-gradient(145deg,#e2b55a,#c9974f);color:#123528;box-shadow:0 4px 14px rgba(226,181,90,.35)}
+.nav a.on::after,.nav button.on::after{display:none}
+.page,.app{padding-bottom:calc(var(--nav-h) + var(--safe-bottom) + 40px)}
+.mplayer{bottom:calc(var(--nav-h) + var(--safe-bottom) + 18px)}
