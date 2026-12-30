@@ -983,7 +983,7 @@ function viewWorks(){
   h+=wcard('🗣️','تطبيق قولها Qulha','تعلّم الإنجليزية من الصفر: دروس ومحادثة وشادوينج وصوتيات','https://qulha.ar.uptodown.com/android','حمّل قولها على أندرويد');
   h+=wcard('📚','موقع تُرْجُمان','تأسيس الترجمة عربي ⇄ إنجليزي من الصفر، للطلاب والمبتدئين','https://abdalrahmanhamdy246-blip.github.io/english-spark/turjuman/','افتح تُرْجُمان');
   h+=wcard('▶️','قناة الباشمترجم English','دروس إنجليزية وشادوينج وصوتيات على يوتيوب — اشتركوا في القناة','https://youtube.com/@abdalrahmanhamdy8458','اشترك في القناة');
-  h+=wcard('📘','صفحة الباشمترجم English','فيديوهات شرح ودروس على فيسبوك','https://facebook.com/AlBashmotargem74','افتح الصفحة');
+  h+=wcard('<span style="display:inline-flex;width:44px;height:44px;border-radius:50%;background:#1877f2;color:#fff;align-items:center;justify-content:center;font:700 30px Arial,sans-serif;line-height:1">f</span>','صفحتي الشخصية على فيسبوك','تابعني على فيسبوك','https://www.facebook.com/share/1HWYA6QYey/','افتح الصفحة');
   h+='<div class="card"><div class="card-h"><span class="dot"></span>شارك ولك الأجر 🌿</div>'+
      '<div class="small">لو ديننا أو أي عمل من دول نفعك، شاركه مع أهلك وأصحابك، فالدال على الخير كفاعله.</div>'+
      '<button class="btn wide" data-act="shareapp" style="margin-top:12px">شارك تطبيق ديننا</button></div>';
