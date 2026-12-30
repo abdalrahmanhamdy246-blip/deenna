@@ -10,7 +10,8 @@ var ADHKAR=['سبحان الله وبحمده','لا إله إلا الله','ا
  'حسبنا الله ونعم الوكيل','اللهم أعني على ذكرك وشكرك وحسن عبادتك'];
 var SALAWAT='اللهم صلِّ وسلِّم وبارك على نبينا محمد ﷺ';
 function load(){try{var s=JSON.parse(localStorage.getItem(KEY))||{};return{on:s.on!==false,mins:[15,30,60].indexOf(+s.mins)>-1?+s.mins:15,quiet:s.quiet!==false,dnd:s.dnd===true,idx:+s.idx||0,last:+s.last||0,fridayLast:s.fridayLast||''}}catch(e){return{on:true,mins:15,quiet:true,dnd:false,idx:0,last:0,fridayLast:''}}}
-function save(s){try{localStorage.setItem(KEY,JSON.stringify(s))}catch(e){}
+function save(s,noSync){try{localStorage.setItem(KEY,JSON.stringify(s))}catch(e){}
+  if(noSync)return;
   try{if(window.DeennaAndroid&&DeennaAndroid.setDhikrReminders)DeennaAndroid.setDhikrReminders(JSON.stringify({on:s.on,mins:s.mins,quiet:s.quiet,dnd:s.dnd}))}catch(e){}}
 var S=load(),timer=null;
 function inQuiet(){if(!S.quiet)return false;var h=new Date().getHours();return h>=23||h<6}
@@ -69,7 +70,7 @@ function fire(force){
   if(!force&&(!S.on||inQuiet()||inPrayerDnd()))return null;
   var dhikr=ADHKAR[S.idx%ADHKAR.length];
   var wird=(S.idx%4===3)?' — ولا تنسى وردك اليومي 📿':'';
-  S.idx++;S.last=Date.now();save(S);
+  S.idx++;S.last=Date.now();save(S,true);
   notify('🌿 تذكير بالذكر',dhikr+'\n'+SALAWAT+wird);
   return dhikr;
 }
