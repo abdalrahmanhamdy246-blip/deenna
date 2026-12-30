@@ -1,4 +1,4 @@
-/* ديننا v176: إصلاح إذاعتي مكة والقاهرة (radiojar بيحوّل لـhttp فالمتصفح بيحجبه) + زر إيقاف لكل إذاعة. v175: تسجيل صفحات إضافات القرآن في الراوتر الرئيسي (لينك مباشر/refresh) + رسم فوري من غير تأخير */
+/* ديننا v201: الإذاعة ما بتقفش مع تغيير التاب/الراوت ولا الخروج من التطبيق — مشغل واحد ثابت + شريط عائم + MediaSession + خدمة أندرويد أمامية. v176: إصلاح إذاعتي مكة والقاهرة (radiojar بيحوّل لـhttp فالمتصفح بيحجبه) + زر إيقاف لكل إذاعة. v175: تسجيل صفحات إضافات القرآن في الراوتر الرئيسي (لينك مباشر/refresh) + رسم فوري من غير تأخير */
 (function(){
 'use strict';
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
@@ -18,13 +18,49 @@ applyFontScale();
 
 var TAFSIRS=[['ar.muyassar','التفسير الميسر — مجمع الملك فهد'],['ar.jalalayn','تفسير الجلالين'],['ar.waseet','التفسير الوسيط — طنطاوي'],['ar.baghawi','تفسير البغوي'],['ar.qurtubi','تفسير القرطبي'],['ar.miqbas','تنوير المقباس من تفسير ابن عباس']];
 var TRANS=[['en.sahih','English — Saheeh International'],['en.pickthall','English — Pickthall'],['fr.hamidullah','Français — Hamidullah'],['ur.jalandhry','اردو — جالندھری'],['id.indonesian','Bahasa Indonesia'],['tr.diyanet','Türkçe — Diyanet'],['es.cortes','Español — Cortés'],['de.bubenheim','Deutsch — Bubenheim'],['bn.bengali','বাংলা'],['en.transliteration','نطق لاتيني (Transliteration)']];
-var audio=null,hls=null,curUrl='',curLabel='';
+var audio=null,hls=null,curUrl='',curLabel='',nativeMode=false;
+/* ===== v201: مشغل إذاعة واحد ثابت =====
+   عنصر الصوت بيتعمل مرة واحدة وبيعيش بره #app، فتغيير التاب/الراوت ما بيمسحوش.
+   الصوت بيقف بس لما المستخدم يدوس إيقاف (أو من إشعار/قفل الشاشة). */
+function nativeBridge(){try{return (window.DeennaAndroid&&window.DeennaAndroid.playRadio)?window.DeennaAndroid:null}catch(e){return null}}
+function ensureAudio(){if(!audio){audio=document.createElement('audio');audio.id='qp-radio-audio';audio.preload='none';audio.setAttribute('playsinline','');
+  audio.addEventListener('playing',function(){nowMsg('🔊 '+curLabel);updateBar();mediaSessionState('playing')});
+  audio.addEventListener('pause',function(){updateBar();mediaSessionState('paused')});
+  audio.addEventListener('error',function(){if(curUrl&&!hls&&!nativeMode){nowMsg('مش قادر أشغّل الصوت ده — جرّب تاني أو اختار غيره');stopAudio()}});
+  document.body.appendChild(audio);}return audio}
 function refreshBtns(){document.querySelectorAll('[data-qp-radio]').forEach(function(b){
   var on=b.getAttribute('data-qp-radio')===curUrl;
-  b.textContent=on?'⏹ إيقاف':'▶ شغّل';b.setAttribute('aria-pressed',on?'true':'false');});}
-function stopAudio(){if(hls){try{hls.destroy()}catch(e){}hls=null}
-  if(audio){try{audio.pause();audio.removeAttribute('src');audio.load()}catch(e){}audio=null}
-  curUrl='';curLabel='';refreshBtns();}
+  b.textContent=on?'⏹ إيقاف':'▶ شغّل';b.setAttribute('aria-pressed',on?'true':'false');});updateBar();}
+function stopAudio(){if(nativeMode){var nb=nativeBridge();if(nb)try{nb.stopRadio()}catch(e){}nativeMode=false}
+  if(hls){try{hls.destroy()}catch(e){}hls=null}
+  if(audio){try{audio.pause();audio.removeAttribute('src');audio.load()}catch(e){}}
+  curUrl='';curLabel='';mediaSessionState('none');refreshBtns();}
+/* شريط مشغل عائم فوق التابات: اسم الإذاعة + إيقاف، ظاهر في كل الشاشات طول ما الإذاعة شغالة */
+function ensureBar(){var bar=document.getElementById('qp-player-bar');
+  if(!bar){var st=document.createElement('style');st.id='qp-bar-style';st.textContent=
+    '#qp-player-bar{position:fixed;left:8px;right:8px;bottom:calc(70px + env(safe-area-inset-bottom,0px));z-index:900;display:none;align-items:center;gap:10px;background:linear-gradient(120deg,#0a7a52,#123f35);color:#fff;border:2px solid #d4af70;border-radius:999px;padding:8px 14px;box-shadow:0 12px 28px rgba(0,0,0,.4);max-width:560px;margin:0 auto}'+
+    '#qp-player-bar .qp-bar-name{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:800;font-size:14px}'+
+    '#qp-player-bar .qp-bar-live{color:#ffd98a;font-size:12px;font-weight:700;flex:0 0 auto}'+
+    '#qp-player-bar button{background:#e86a4a;color:#fff;border:0;border-radius:999px;padding:9px 16px;font-weight:800;font-size:14px;cursor:pointer;min-height:42px;flex:0 0 auto}';
+    document.head.appendChild(st);
+    bar=document.createElement('div');bar.id='qp-player-bar';bar.setAttribute('role','region');bar.setAttribute('aria-label','مشغل الإذاعة');
+    bar.innerHTML='<span class="qp-bar-live">🔴 بث مباشر</span><span class="qp-bar-name" id="qp-bar-name"></span><button type="button" id="qp-bar-stop">⏹ إيقاف</button>';
+    document.body.appendChild(bar);
+    document.getElementById('qp-bar-stop').onclick=function(){stopAudio();nowMsg('');};}
+  return bar}
+function updateBar(){var bar=ensureBar();var on=!!curUrl;
+  bar.style.display=on?'flex':'none';
+  if(on)document.getElementById('qp-bar-name').textContent=curLabel;
+  document.body.style.paddingBottom=on?'150px':'';}
+/* MediaSession: تحكم من إشعار المتصفح وقفل الشاشة */
+function mediaSessionState(state){try{if(!('mediaSession' in navigator))return;
+  if(state==='none'){navigator.mediaSession.playbackState='none';return}
+  navigator.mediaSession.metadata=new MediaMetadata({title:curLabel||'إذاعة القرآن الكريم',artist:'ديننا — إذاعات القرآن',album:'بث مباشر',artwork:[{src:'deenna-icon-512.png',sizes:'512x512',type:'image/png'},{src:'deenna-icon-192.png',sizes:'192x192',type:'image/png'}]});
+  navigator.mediaSession.playbackState=state;
+  navigator.mediaSession.setActionHandler('play',function(){if(audio&&curUrl)audio.play().catch(function(){})});
+  navigator.mediaSession.setActionHandler('pause',function(){stopAudio();nowMsg('')});
+  navigator.mediaSession.setActionHandler('stop',function(){stopAudio();nowMsg('')});
+}catch(e){}}
 function loadHls(cb){if(window.Hls)return cb();
   var sc=document.createElement('script');sc.src='hls.light.min.js?v=1';
   sc.onload=cb;sc.onerror=function(){nowMsg('مش قادر أشغّل إذاعة مكة دلوقتي — اتأكد من الإنترنت وجرّب تاني')};
@@ -35,22 +71,31 @@ function play(url,label){
   stopAudio();curUrl=url;curLabel=label;refreshBtns();
   store('deenna.lastRadio',{url:url,label:label,at:Date.now()});
   var lb=document.getElementById('qp-last-radio');if(lb)lb.style.display='none';
-  audio=new Audio();audio.preload='none';nowMsg('⏳ بيتصل… '+label);
-  var mine=audio;
-  audio.addEventListener('playing',function(){if(audio===mine)nowMsg('🔊 '+label)});
-  audio.addEventListener('error',function(){if(audio===mine&&!hls){nowMsg('مش قادر أشغّل الصوت ده — جرّب تاني أو اختار غيره');stopAudio()}});
-  audio.addEventListener('ended',function(){if(audio===mine){nowMsg('');stopAudio()}});
-  var start=function(){if(audio!==mine)return;
-    mine.play().catch(function(){if(audio===mine){nowMsg('مش قادر أشغّل الصوت دلوقتي — اتأكد من الإنترنت');stopAudio()}});};
-  if(/\.m3u8($|\?)/.test(url)&&window.MediaSource){ /* كروم بيقول maybe على HLS بس التشغيل الفعلي مش مضمون في WebView */
-    loadHls(function(){if(audio!==mine)return;
+  nowMsg('⏳ بيتصل… '+label);mediaSessionState('playing');
+  var nb=nativeBridge();
+  if(nb){/* جوه تطبيق الأندرويد: خدمة أمامية بتشغّل البث حتى لو طلعت من التطبيق */
+    nativeMode=true;try{nb.playRadio(url,label)}catch(e){nativeMode=false}
+    if(nativeMode){nowMsg('🔊 '+label);updateBar();return}}
+  var mine=ensureAudio();
+  var start=function(){if(!curUrl)return;
+    mine.play().catch(function(){if(curUrl){nowMsg('مش قادر أشغّل الصوت دلوقتي — اتأكد من الإنترنت');stopAudio()}});};
+  if(/\.m3u8($|\?)/.test(url)&&window.MediaSource){
+    loadHls(function(){if(curUrl!==url)return;
       if(!window.Hls||!Hls.isSupported()){nowMsg('المتصفح ده مش بيدعم بث إذاعة مكة');stopAudio();return}
       hls=new Hls({enableWorker:false});
-      hls.on(Hls.Events.ERROR,function(ev,data){if(data&&data.fatal&&audio===mine){
+      hls.on(Hls.Events.ERROR,function(ev,data){if(data&&data.fatal&&curUrl===url){
         nowMsg('بث إذاعة مكة وقف — اضغط شغّل تاني');stopAudio();}});
       hls.loadSource(url);hls.attachMedia(mine);start();});
   }else{mine.src=url;start();}
 }
+/* الأندرويد بيبلّغ الويب لو الإيقاف حصل من الإشعار أو البث فشل */
+function nativeState(state,url,label){
+  if(state==='stopped'&&nativeMode){nativeMode=false;curUrl='';curLabel='';mediaSessionState('none');refreshBtns();nowMsg('')}
+  else if(state==='error'&&nativeMode){nativeMode=false;var u=curUrl,l=curLabel;curUrl='';curLabel='';if(u)playWebOnly(u,l)}
+  else if(state==='playing'&&url){nativeMode=true;curUrl=url;curLabel=label||curLabel;refreshBtns()}}
+function playWebOnly(url,label){var keep=nativeBridge;window.__qpNoNative=true;
+  var orig=window.DeennaAndroid;try{window.DeennaAndroid=null}catch(e){}
+  play(url,label);try{window.DeennaAndroid=orig}catch(e){}}
 var QP_STYLE='<style>'+
 '.qp-radio-row{position:relative;overflow:hidden;display:flex;align-items:center;gap:13px;text-decoration:none;color:#fff!important;border:0!important;border-radius:22px;padding:18px 16px;margin:0 0 12px;box-shadow:0 14px 30px rgba(11,95,110,.38);background:radial-gradient(circle at 6% 10%,rgba(255,209,102,.5) 0 26px,transparent 27px),radial-gradient(circle at 94% 95%,rgba(255,255,255,.22) 0 46px,transparent 47px),linear-gradient(120deg,#0a7a52,#0e7490 52%,#123f35)}'+
 '.qp-radio-ico{display:grid;place-items:center;width:60px;height:60px;flex:0 0 auto;border-radius:19px;background:rgba(255,255,255,.24);font-size:32px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.35)}'+
@@ -212,7 +257,7 @@ function maybeRoute(){var fn=ROUTES[location.hash];if(!fn)return;
   var now=Date.now();
   if(location.hash===lastHash&&now-lastAt<300)return; /* الراوتر الرئيسي واحنا ممكن ننادي في نفس اللحظة */
   lastHash=location.hash;lastAt=now;fn();}
-window.addEventListener('hashchange',function(){if(!ROUTES[location.hash])stopAudio();maybeRoute();});
+window.addEventListener('hashchange',function(){maybeRoute();refreshBtns();}); /* v201: تغيير التاب/الراوت ما بيوقفش الإذاعة */
 maybeRoute();
 /* بطاقة في قسم القرآن + كارت الخط في الإعدادات */
 new MutationObserver(function(){
@@ -233,5 +278,5 @@ new MutationObserver(function(){
     var d=document.createElement('div');d.innerHTML=fontCard();app().appendChild(d.firstChild);bindFont();
   }
 }).observe(document.body,{childList:true,subtree:true});
-window.__QP={fontScale:fontScale,setFontScale:setFontScale,routes:Object.keys(ROUTES),render:maybeRoute,lastRadio:lastRadio,play:play,stopAudio:stopAudio};
+window.__QP={fontScale:fontScale,setFontScale:setFontScale,routes:Object.keys(ROUTES),render:maybeRoute,lastRadio:lastRadio,play:play,stopAudio:stopAudio,nativeState:nativeState,nowPlaying:function(){return curUrl?{url:curUrl,label:curLabel,native:nativeMode}:null}};
 })();
