@@ -361,3 +361,12 @@ html:not([data-theme='dark']) .dh.dhone{background:linear-gradient(170deg,rgba(2
 .share-home{width:100%;font:inherit;cursor:pointer;text-align:start}
 .whatsnew .wn-list,.whatsnew-page .wn-list{display:grid;gap:12px;margin-top:14px;line-height:1.8;font-size:15px}
 .whatsnew-page .sheet-x{display:none}
+
+/* v199: منع أي تمرير أفقي — الشريط ثابت بعرض الشاشة والتابات متساوية */
+html,body{overflow-x:clip!important;max-width:100%;overscroll-behavior-x:none}
+body{position:relative}
+.app,.page{max-width:min(var(--shell-max),100%);overflow-x:clip}
+img,svg,video,canvas{max-width:100%}
+.nav{left:8px!important;right:8px!important;width:auto!important;max-width:calc(100vw - 16px);box-sizing:border-box;overflow:hidden;touch-action:pan-y}
+.nav a,.nav button{flex:1 1 0!important;min-width:0!important}
+.nav a span,.nav button span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
