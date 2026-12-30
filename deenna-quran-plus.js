@@ -29,9 +29,12 @@ function loadHls(cb){if(window.Hls)return cb();
   var sc=document.createElement('script');sc.src='hls.light.min.js?v=1';
   sc.onload=cb;sc.onerror=function(){nowMsg('مش قادر أشغّل إذاعة مكة دلوقتي — اتأكد من الإنترنت وجرّب تاني')};
   document.head.appendChild(sc);}
+function lastRadio(){return store('deenna.lastRadio')||null}
 function play(url,label){
   if(curUrl===url){stopAudio();nowMsg('');return} /* نفس الزر = إيقاف */
   stopAudio();curUrl=url;curLabel=label;refreshBtns();
+  store('deenna.lastRadio',{url:url,label:label,at:Date.now()});
+  var lb=document.getElementById('qp-last-radio');if(lb)lb.style.display='none';
   audio=new Audio();audio.preload='none';nowMsg('⏳ بيتصل… '+label);
   var mine=audio;
   audio.addEventListener('playing',function(){if(audio===mine)nowMsg('🔊 '+label)});
@@ -175,8 +178,12 @@ function viewRadio(){
   app().innerHTML=QP_STYLE+head('📻 إذاعات القرآن','إذاعة القرآن الكريم من مكة المكرمة والقاهرة أولًا، وبعدها إذاعات mp3quran.net على مدار الساعة.')+
   '<div class="card"><div class="search"><span>🔍</span><input id="qp-dq" placeholder="دوّر على إذاعة"></div>'+
   '<div class="small" id="qp-now" style="margin:8px 0"></div>'+
-  '<button class="btn ghost" id="qp-stop">⏹ إيقاف البث</button><div id="qp-dlist">بجيب الإذاعات…</div><div class="small" id="qp-radio-note"></div></div>';
+  '<button class="btn ghost" id="qp-stop">⏹ إيقاف البث</button>'+
+  (function(){var l=lastRadio();return l&&l.url?'<button class="btn" id="qp-last-radio" style="margin-inline-start:8px">▶ أكمل الاستماع — '+esc(l.label||'آخر إذاعة')+'</button>':''})()+
+  '<div id="qp-dlist">بجيب الإذاعات…</div><div class="small" id="qp-radio-note"></div></div>';
   document.getElementById('qp-stop').onclick=function(){stopAudio();document.getElementById('qp-now').textContent=''};
+  var lastBtn=document.getElementById('qp-last-radio');
+  if(lastBtn)lastBtn.onclick=function(){var l=lastRadio();if(l&&l.url)play(l.url,l.label||'آخر إذاعة');};
   document.getElementById('qp-dq').addEventListener('input',function(){draw(radioCache||[])});
   function draw(list){
     var q=(document.getElementById('qp-dq').value||'').trim();
@@ -226,5 +233,5 @@ new MutationObserver(function(){
     var d=document.createElement('div');d.innerHTML=fontCard();app().appendChild(d.firstChild);bindFont();
   }
 }).observe(document.body,{childList:true,subtree:true});
-window.__QP={fontScale:fontScale,setFontScale:setFontScale,routes:Object.keys(ROUTES),render:maybeRoute};
+window.__QP={fontScale:fontScale,setFontScale:setFontScale,routes:Object.keys(ROUTES),render:maybeRoute,lastRadio:lastRadio,play:play,stopAudio:stopAudio};
 })();

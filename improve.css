@@ -253,7 +253,8 @@ input:not([type=file]):not([type=checkbox]):not([type=radio]):not([type=range]){
 .hero.scene-hero{padding:0;min-height:178px;display:flex;flex-direction:column;justify-content:flex-end}
 .hero.scene-hero .scene{position:absolute;inset:0;overflow:hidden;border-radius:inherit}
 .hero.scene-hero .scene svg{width:100%;height:100%;display:block}
-.hero.scene-hero .scene-shade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(5,35,28,.45),rgba(5,35,28,.18) 42%,rgba(5,35,28,.12) 58%,rgba(5,35,28,.6))}
+.hero.scene-hero .scene-photo{width:100%;height:100%;display:block;object-fit:cover;object-position:center}
+.hero.scene-hero .scene-shade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(5,35,28,.52),rgba(5,35,28,.22) 42%,rgba(5,35,28,.28) 62%,rgba(5,35,28,.68))}
 .hero.scene-hero .top,.hero.scene-hero .row,.hero.scene-hero .bar,.hero.scene-hero .foot,.hero.scene-hero .hd,.hero.scene-hero .hijri{position:relative;z-index:1;margin-inline:18px}
 .hero.scene-hero .top{margin-top:14px}
 .hero.scene-hero .label{background:rgba(5,35,28,.55);padding:4px 10px;border-radius:999px;color:#f5f1e8}
@@ -280,16 +281,6 @@ input:not([type=file]):not([type=checkbox]):not([type=radio]):not([type=range]){
 .sectabs a{flex:1 0 auto;text-align:center;padding:10px 8px 9px;font-size:13.5px;font-weight:700;color:var(--ink-3,#9db4aa);text-decoration:none;border-bottom:2.5px solid transparent;margin-bottom:-1px;white-space:nowrap}
 .sectabs a.on{color:#e2b55a;border-bottom-color:#e2b55a}
 html:not([data-theme='dark']) .sectabs a.on{color:#0f6b47;border-bottom-color:#0f6b47}
-/* كروت اختصارات الرئيسية ٢×٢ */
-.htiles{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0 4px}
-.htile{display:flex;align-items:center;gap:10px;padding:14px 12px;border-radius:18px;text-decoration:none;
-  background:linear-gradient(160deg,rgba(21,85,63,.55),rgba(10,40,30,.75));border:1px solid rgba(226,181,90,.28);color:#f5f1e8;min-height:64px}
-.htile:active{transform:scale(.98)}
-.htico{width:40px;height:40px;flex:0 0 auto;border-radius:13px;display:grid;place-items:center;
-  background:rgba(226,181,90,.16);border:1px solid rgba(226,181,90,.35)}
-.htico svg{width:24px;height:24px}
-.htt{font-size:14.5px;font-weight:800;line-height:1.45}
-html:not([data-theme='dark']) .htile{background:linear-gradient(160deg,#14553f,#0c3a2b)}
 /* كروت الرئيسية: حدود ذهبية خفيفة وترتيب أنضف */
 .hcards{gap:10px}
 .hcard{border:1px solid rgba(226,181,90,.22)}
@@ -340,4 +331,33 @@ html:not([data-theme='dark']) .dh.dhone{background:linear-gradient(170deg,rgba(2
   background:linear-gradient(170deg,#0d3b2c,#07231a);border:1px solid rgba(226,181,90,.35)}
 .tb-ring>div{position:relative;z-index:1;text-align:center}
 .tb-ring:active{transform:scale(.985)}
-@media (prefers-reduced-motion:reduce){.htile,.tb-ring{transition:none}}
+@media (prefers-reduced-motion:reduce){.tb-ring{transition:none}}
+
+/* v197: شريط سفلي أبسط وأقصر بطلب عبدالرحمن — من دون كبسولة كبيرة */
+:root{--nav-h:54px}
+.nav{inset-inline:8px!important;bottom:calc(8px + var(--safe-bottom));height:54px;padding:3px 4px;border-radius:16px;box-shadow:0 8px 24px rgba(0,0,0,.35)}
+.nav a,.nav button{gap:1px;padding:3px 0 2px;border-radius:12px;font-size:11px;line-height:1.15;min-height:48px}
+.nav a .tabic,.nav button .tabic{width:22px;height:22px}
+.nav a .tabic svg,.nav button .tabic svg{width:22px;height:22px}
+.nav a.on,.nav button.on{background:transparent;box-shadow:none;color:#f3d98b}
+.nav a.on::after,.nav button.on::after{top:1px;width:4px;height:4px}
+.page,.app{padding-bottom:calc(var(--nav-h) + var(--safe-bottom) + 44px)}
+.mplayer{bottom:calc(var(--nav-h) + var(--safe-bottom) + 16px)}
+
+/* v197 إضافات: بحث سريع، ورد اليوم، ما الجديد */
+.home-search{margin:0 0 12px;position:relative}
+.home-search-box{display:flex;align-items:center;gap:8px;background:var(--surface);border:1px solid rgba(226,181,90,.35);border-radius:16px;padding:0 14px;min-height:52px}
+.home-search-box input{flex:1;min-width:0;border:0;background:transparent;color:inherit;font:inherit;font-size:15px;outline:none;min-height:50px}
+.home-search-results{margin-top:8px;background:var(--surface);border:1px solid rgba(226,181,90,.35);border-radius:16px;overflow:hidden}
+.home-search-hit{display:flex;align-items:center;gap:10px;padding:12px 14px;text-decoration:none;color:inherit;border-bottom:1px solid var(--line);min-height:52px}
+.home-search-hit:last-child{border-bottom:0}
+.home-search-hit span{flex:1;min-width:0}.home-search-hit b{display:block;font-size:15px}
+.home-search-hit i{display:block;font-style:normal;font-size:12.5px;color:var(--ink-3);margin-top:2px}
+.home-search-hit em{font-style:normal;font-size:11.5px;font-weight:800;color:var(--gold-ink);border:1px solid rgba(226,181,90,.45);border-radius:999px;padding:3px 9px}
+.home-search-empty{padding:14px;color:var(--ink-3);font-size:14px}
+.wird-home{margin-bottom:12px}.wird-pct{margin-inline-start:auto;font-weight:800;color:var(--gold-ink)}
+.wird-bar{height:8px;border-radius:99px;background:rgba(226,181,90,.18);overflow:hidden;margin-top:8px}
+.wird-bar>span{display:block;height:100%;background:linear-gradient(90deg,#e2b55a,#f3d98b);border-radius:99px}
+.share-home{width:100%;font:inherit;cursor:pointer;text-align:start}
+.whatsnew .wn-list,.whatsnew-page .wn-list{display:grid;gap:12px;margin-top:14px;line-height:1.8;font-size:15px}
+.whatsnew-page .sheet-x{display:none}

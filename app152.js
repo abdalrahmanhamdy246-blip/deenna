@@ -604,12 +604,12 @@ IL.tasbih=IL.beads; IL.moon=IL.adhkar;
 var APP_URL='https://abdalrahmanhamdy246-blip.github.io/deenna/';
 var FEEDBACK_URL='https://docs.google.com/forms/d/e/1FAIpQLSdR2r9z8HFgIzqMnyE9NF-x-6rkRdckrj6Y9X9TJ0W85-TH1Q/viewform';
 function shareApp(){
-  var msg='شارك ولك الأجر';
+  var msg='جرّب تطبيق «ديننا»: مواقيت الصلاة والأذان، القرآن والمصحف، الأذكار، إذاعات القرآن، وعِظني — مجانًا وبدون إعلانات. شارك ولك الأجر 🌿';
   if(navigator.share){
-    navigator.share({title:'ديننا',text:msg,url:APP_URL}).catch(function(){});
+    navigator.share({title:'ديننا',text:msg,url:UPTODOWN_URL}).catch(function(){});
     return;
   }
-  var full=msg+' — '+APP_URL;
+  var full=msg+'\nحمّله من Uptodown: '+UPTODOWN_URL+'\nأو افتحه من المتصفح: '+APP_URL;
   if(navigator.clipboard && navigator.clipboard.writeText){
     navigator.clipboard.writeText(full).then(function(){ toast('الرابط اتنسخ — ابعته لأي حد'); })
       .catch(function(){ fallbackCopy(full); });
@@ -623,7 +623,7 @@ function fallbackCopy(txt){
     t.style.position='fixed'; t.style.top='-1000px'; document.body.appendChild(t);
     t.select(); document.execCommand('copy'); t.remove();
     toast('الرابط اتنسخ — ابعته لأي حد');
-  }catch(e){ toast('الرابط: '+APP_URL); }
+  }catch(e){ toast('رابط Uptodown: '+UPTODOWN_URL); }
 }
 var FQ=(function(){ try{ var v=getComputedStyle(document.documentElement).getPropertyValue('--font-quran').trim(); return v||'serif'; }catch(e){ return 'serif'; } })();
 var LOGO='deenna-icon-192.png?v=117';
@@ -653,14 +653,7 @@ function navBar(active){
   h+='</div>';
   navEl.innerHTML=h;
 }
-/* v196: كروت اختصارات الرئيسية وتابات الأذكار بروح المرجع، بهوية ديننا الداكنة */
-function homeTiles(){
-  var t=[['#/quran','quran','المصحف الشريف'],['#/adhkar','adhkar','الأذكار اليومية'],
-         ['#/tasbih','beads','السبحة الإلكترونية'],['#/prayer','prayer','اتجاه القبلة']];
-  var h='<div class="htiles">';
-  for(var i=0;i<t.length;i++) h+='<a class="htile" href="'+t[i][0]+'"><span class="htico">'+(IL[t[i][1]]||IC[t[i][1]]||'')+'</span><span class="htt">'+t[i][2]+'</span></a>';
-  return h+'</div>';
-}
+/* v196: تابات الأذكار بروح المرجع، بهوية ديننا الداكنة */
 function adhTabs(active){
   var t=[['#/adhkar/29','morning','أذكار الصباح'],['#/adhkar/30','evening','أذكار المساء'],
          ['#/adhkar/25','prayer','أذكار الصلاة'],['#/tasbih','tasbih','السبحة']];
@@ -694,6 +687,144 @@ function tapSfx(){
 }
 
 function isNewUser(){ return !hasPlace() && !P.lastRead; }
+
+/* ===== v197 إضافات معتمدة: بحث سريع، ورد اليوم، تنبيهات، ما الجديد ===== */
+var WHATS_NEW_KEY='deenna.whatsNew.v197';
+function flagGet(k,def){ try{ var v=localStorage.getItem(k); return v===null?def:v!=='0'; }catch(e){ return def; } }
+function flagSet(k,v){ try{ localStorage.setItem(k,v?'1':'0'); }catch(e){} }
+function dhikrSettings(){
+  try{ var d=JSON.parse(localStorage.getItem('deenna.dhikrReminders')||'{}')||{};
+    return {on:d.on!==false,mins:[15,30,60].indexOf(+d.mins)>-1?+d.mins:15,quiet:d.quiet!==false,dnd:d.dnd===true};
+  }catch(e){ return {on:true,mins:15,quiet:true,dnd:false}; }
+}
+function syncNotifBridge(){
+  var d=dhikrSettings();
+  try{ if(window.DeennaAndroid&&DeennaAndroid.setDhikrReminders)
+    DeennaAndroid.setDhikrReminders(JSON.stringify(d)); }catch(e){}
+  try{ if(window.DeennaAndroid&&DeennaAndroid.setNotificationSettings)
+    DeennaAndroid.setNotificationSettings(JSON.stringify({
+      adhan:S.adhan!==false, dhikr:d,
+      extra_pre:flagGet('deenna.push.pre',true),
+      extra_morning:flagGet('deenna.push.morning',true),
+      extra_evening:flagGet('deenna.push.evening',true),
+      extra_friday:flagGet('deenna.friday.reminder',true),
+      extra_fasting:flagGet('deenna.push.fasting',true)
+    })); }catch(e){}
+  try{ if(window.DeennaPush&&window.DeennaPush.sync) window.DeennaPush.sync(); }catch(e){}
+}
+function notifRow(key,title,sub,on){
+  return '<div class="row"><span><span class="t">'+esc(title)+'</span><br><span class="s">'+esc(sub)+'</span></span>'+
+    '<button class="btn '+(on?'':'ghost')+'" style="margin-inline-start:auto" data-act="notif-toggle" data-k="'+key+'" aria-pressed="'+(on?'true':'false')+'">'+(on?'شغالة ✓':'مقفولة')+'</button></div>';
+}
+function viewNotifications(){
+  navBar('more');
+  var perm=('Notification' in window)?Notification.permission:'unsupported';
+  var permTxt=perm==='granted'?'إشعارات النظام مسموحة ✅':perm==='denied'?'إشعارات النظام محظورة — اسمح بيها من إعدادات المتصفح أو الموبايل':'لسه ما سمحتش بإشعارات النظام';
+  var native=!!(window.DeennaAndroid||window.DeennaNative);
+  var d=dhikrSettings();
+  var h=topbar('التنبيهات والأذان','كل التنبيهات في مكان واحد',{back:true});
+  h+='<div class="card"><div class="card-h"><span class="dot"></span>حالة الأذونات</div>'+
+     '<div class="small">'+permTxt+'</div>'+
+     '<div class="small" style="margin-top:6px">'+(native?'أنت جوه نسخة الأندرويد: التنبيهات والأذان بيشتغلوا من الموبايل نفسه والتطبيق مقفول، بشرط أذونات الإشعارات والمنبهات الدقيقة والبطارية.':'من المتصفح: التذكيرات بتشتغل والتطبيق مفتوح، وتنبيهات Push حسب دعم المتصفح. التشغيل والتطبيق مقفول بيكون من نسخة الأندرويد.')+'</div>'+
+     '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px">'+
+     (perm==='default'?'<button class="btn" data-act="notif-perm">فعّل إشعارات النظام</button>':'')+
+     (native?'<button class="btn" data-act="notif-native">افتح إعدادات أندرويد للتنبيهات</button>':'')+
+     '<button class="btn ghost" data-act="notif-test">جرّب تذكير ذكر دلوقتي</button></div></div>';
+  h+='<div class="card"><div class="card-h"><span class="dot"></span>الصلاة والأذان</div>'+
+     notifRow('adhan','الأذان وقت الصلاة','أذان كامل بصوت المؤذن المختار من الإعدادات',S.adhan!==false)+
+     notifRow('pre','تنبيه قبل الصلاة','قبل كل صلاة بربع ساعة',flagGet('deenna.push.pre',true))+
+     notifRow('friday','تذكير صلاة الجمعة','الخميس بالليل، والجمعة الصبح مع سورة الكهف والصلاة على النبي ﷺ',flagGet('deenna.friday.reminder',true))+
+     '</div>';
+  h+='<div class="card"><div class="card-h"><span class="dot"></span>الأذكار والورد</div>'+
+     notifRow('dhikr','تذكيرات الذكر','ذكر دوّار مع الصلاة على النبي ﷺ — كل '+arNum(d.mins)+' دقيقة',d.on)+
+     '<div style="display:flex;gap:8px;margin:10px 0;flex-wrap:wrap" role="group" aria-label="فترة تذكير الذكر">'+
+     [15,30,60].map(function(m){return '<button class="thbtn'+(d.mins===m?' on':'')+'" data-act="notif-dhmins" data-v="'+m+'">كل '+arNum(m)+' دقيقة</button>';}).join('')+'</div>'+
+     notifRow('dhquiet','هدوء بالليل','مفيش تذكيرات ذكر من ١١ مساءً لـ ٦ صباحًا',d.quiet)+
+     notifRow('dnd','عدم الإزعاج أثناء الصلاة','يكتم تذكيرات الذكر وقت الصلاة وبعدها بربع ساعة',d.dnd)+
+     notifRow('morning','أذكار الصباح','بعد الفجر بنص ساعة',flagGet('deenna.push.morning',true))+
+     notifRow('evening','أذكار المساء','بعد العصر بنص ساعة',flagGet('deenna.push.evening',true))+
+     notifRow('fasting','تنبيه الصيام','الليلة اللي قبل يوم الصيام السنة',flagGet('deenna.push.fasting',true))+
+     '</div>';
+  h+='<div class="note">أي تغيير هنا بيتحفظ على جهازك وبيتزامن مع نسخة الأندرويد. صوت الأذان من المتصفح بيشتغل والتطبيق مفتوح بس.</div>'+QUIET;
+  appEl.innerHTML=h;
+}
+function whatsNewHtml(){
+  return '<div class="sheet-in whatsnew"><button class="sheet-x" data-act="whatsnew-close" aria-label="إغلاق">'+IC.close+'</button>'+
+   '<div class="dd-t">ما الجديد في ديننا؟ 🌿</div>'+
+   '<div class="wn-list">'+
+   '<div>🖼️ <b>صور لكل صلاة</b> — كارت الصلاة القادمة بقى بصورة صحراوية لوقت كل صلاة.</div>'+
+   '<div>📻 <b>إذاعات بصور القراء</b> — مكة والقاهرة أولًا، وصور لقراء كتير، وزر أكمل الاستماع لآخر إذاعة.</div>'+
+   '<div>🔔 <b>تنبيهات وأذان</b> — شاشة واحدة لكل التنبيهات، تذكيرات ذكر، وعدم إزعاج أثناء الصلاة، وتذكير بصلاة الجمعة.</div>'+
+   '<div>🔎 <b>بحث سريع وورد اليوم</b> — دوّر على قسم أو سورة أو ذكر من الرئيسية، وشوف وردك وكمل قراءتك.</div>'+
+   '</div>'+
+   '<div style="display:flex;gap:8px;margin-top:16px;flex-wrap:wrap">'+
+   '<a class="btn" href="#/notifications" data-act="whatsnew-notif" style="flex:1;text-align:center;text-decoration:none">إعدادات التنبيهات</a>'+
+   '<button class="btn ghost" data-act="whatsnew-close" style="flex:1">تمام</button></div></div>';
+}
+function openWhatsNew(){ sheetEl.hidden=false; sheetEl.innerHTML=whatsNewHtml(); }
+function maybeWhatsNew(){
+  try{ if(localStorage.getItem(WHATS_NEW_KEY)==='1') return; }catch(e){ return; }
+  setTimeout(function(){ if(sheetEl.hidden) openWhatsNew(); },700);
+}
+function homeWirdCard(){
+  var k=(P&&P.khamsa&&typeof P.khamsa==='object')?P.khamsa:null;
+  var today=(k&&k.d===todayKey());
+  var cur=today?Math.max(0,+((k.c||{}).quran)||0):0;
+  var tg=Math.max(1,+(((k||{}).t||{}).quran)||1);
+  var pct=Math.min(100,Math.round(cur/tg*100));
+  var mark=pmLast();
+  var cont=mark?{href:'#/mushaf/'+mark.page,label:'أكمل من صفحة '+arNum(mark.page)}
+    :(P.lastRead?{href:'#/quran/'+P.lastRead.s,label:'أكمل القراءة'}:{href:'#/quran',label:'ابدأ القراءة'});
+  return '<div class="card wird-home"><div class="row" style="border-bottom:0;padding-bottom:2px">'+
+    '<span><span class="t">ورد القرآن النهاردة</span><br><span class="s">'+
+    (cur>0?('سجلت '+arNum(cur)+' من '+arNum(tg)+' صفحة'):'لسه ما سجلتش ورد قرآن النهاردة — الهدف '+arNum(tg)+' صفحة')+
+    '</span></span><span class="wird-pct num">'+arNum(pct)+'٪</span></div>'+
+    '<div class="wird-bar" aria-hidden="true"><span style="width:'+pct+'%"></span></div>'+
+    '<div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap">'+
+    '<a class="btn" href="'+cont.href+'" style="flex:1;text-align:center;text-decoration:none">'+cont.label+'</a>'+
+    '<a class="btn ghost" href="#/wird/khamsa" style="flex:1;text-align:center;text-decoration:none">الأوراد الخمسة</a></div></div>';
+}
+function homeSearchHtml(){
+  return '<div class="home-search"><label class="search home-search-box"><span aria-hidden="true">🔍</span>'+
+   '<input id="home-search" type="search" placeholder="دوّر على قسم أو سورة أو ذكر…" aria-label="بحث سريع في ديننا" autocomplete="off"></label>'+
+   '<div id="home-search-results" class="home-search-results" hidden></div></div>';
+}
+function bindHomeSearch(){
+  var inp=document.getElementById('home-search'), box=document.getElementById('home-search-results');
+  if(!inp||!box) return;
+  var sections=[];
+  MORE_GROUPS.forEach(function(g){ g[1].forEach(function(r){ sections.push({t:r[2],s:r[3],href:r[0],kind:'قسم'}); }); });
+  [['التنبيهات والأذان','كل التنبيهات في مكان واحد','#/notifications'],
+   ['إذاعات القرآن','مكة والقاهرة وإذاعات القراء','#/radio'],
+   ['المصحف الشريف','صفحات المصحف والعلامة','#/mushaf/1'],
+   ['السبحة الإلكترونية','عدّاد التسبيح','#/tasbih'],
+   ['اتجاه القبلة ومواقيت الصلاة','الصلاة القادمة والقبلة','#/prayer'],
+   ['ما الجديد','آخر إضافات ديننا','#/whats-new']
+  ].forEach(function(r){ sections.push({t:r[0],s:r[1],href:r[2],kind:'قسم'}); });
+  var surahs=null, adhkar=null, loading=false;
+  function ensure(){
+    if(loading||(surahs&&adhkar)) return; loading=true;
+    Promise.all([qmeta().catch(function(){return null;}),adhkarData().catch(function(){return null;})]).then(function(res){
+      if(res[0]&&res[0].meta) surahs=res[0].meta.map(function(m,i){return {t:'سورة '+m.name,s:'السورة '+arNum(i+1)+' · '+arNum(m.count)+' آية',href:'#/quran/'+(i+1),kind:'سورة'};});
+      if(res[1]) adhkar=res[1].map(function(d){return {t:d.title,s:'أذكار — اضغط وابدأ العدّ',href:'#/adhkar/'+d.id,kind:'ذكر'};});
+      loading=false; draw();
+    });
+  }
+  function draw(){
+    var q=normAr(inp.value||'');
+    if(q.length<2){ box.hidden=true; box.innerHTML=''; return; }
+    ensure();
+    var all=sections.concat(surahs||[]).concat(adhkar||[]);
+    var hits=all.filter(function(x){ return normAr(x.t+' '+x.s).indexOf(q)>-1; }).slice(0,8);
+    box.hidden=false;
+    box.innerHTML=hits.length?hits.map(function(x){
+      return '<a class="home-search-hit" href="'+x.href+'"><span><b>'+esc(x.t)+'</b><i>'+esc(x.s)+'</i></span><em>'+x.kind+'</em></a>';
+    }).join(''):'<div class="home-search-empty">مفيش نتيجة بالاسم ده — جرّب كلمة أقصر.</div>';
+  }
+  inp.addEventListener('input',draw);
+  inp.addEventListener('focus',ensure);
+}
+
 function viewHome(){
   navBar('home');
   var q=[];
@@ -723,12 +854,17 @@ function viewHome(){
      وكل باقي الأقسام في «المزيد». */
   appEl.innerHTML = topbar('ديننا','قرآن وأذكار ومواقيت') +
     (newUser?'<div class="note" style="margin:0 0 14px"><b>أهلًا بيك في ديننا.</b> حدّد مدينتك عشان مواقيت الصلاة والقبلة يبقوا على مكانك، وبعدين ابدأ بآية اليوم أو أذكار الصباح والمساء. باقي الأقسام كلها في «المزيد» تحت.</div>':'') +
-    '<div id="hero"></div>' + homeTiles() +
+    homeSearchHtml() +
+    '<div id="hero"></div>' +
     '<div id="nday"></div>' +
+    homeWirdCard() +
     '<div class="hcards">' + q.join('') + '</div>' +
+    '<button class="hall share-home" data-act="shareapp"><span>شارك التطبيق ولك الأجر 🌿</span><span class="chev">‹</span></button>' +
     '<a class="hall" href="#/more"><span>كل الأقسام</span><span class="chev">‹</span></a>' +
     QUIET;
+  bindHomeSearch();
   fillHomeTracks();
+  maybeWhatsNew();
   if(!newUser) fillNameDay();
   if(P.lastRead){
     qmeta().then(function(Q){
@@ -776,8 +912,11 @@ function heroTick(){
 function heroStart(st){ heroStop(); HERO_S=st; heroTick(); HERO_T=setInterval(heroTick,1000); }
 try{ document.addEventListener('visibilitychange',function(){ if(document.visibilityState==='visible' && HERO_S) heroTick(); }); }catch(e){}
 
-/* منظر طبيعي مرسوم (SVG خفيف، أوفلاين) يتغير حسب الصلاة القادمة */
+/* خلفية صورة صحراوية لكل صلاة (صور عبدالرحمن)، والشروق يفضل بالمنظر المرسوم */
 function prayerScene(key){
+  if(key==='fajr'||key==='dhuhr'||key==='asr'||key==='maghrib'||key==='isha'){
+    return '<div class="scene" aria-hidden="true"><img class="scene-photo" src="img/prayers/'+key+'.jpg" alt="" loading="eager" decoding="async"><div class="scene-shade"></div></div>';
+  }
   var P={
     fajr:   {sky:['#16324f','#7a5a78','#e8a87c'],sun:[318,118,17,'#ffd9a0'],hill:'#1d4a3a',hill2:'#123528',river:'#7fb6c9',stars:1},
     sunrise:{sky:['#8fc7dd','#cfe9ee','#f7e3b0'],sun:[318,86,19,'#fff3c4'],hill:'#3f7d54',hill2:'#2a5c3e',river:'#8fc7dd',stars:0},
@@ -890,6 +1029,8 @@ var MORE_GROUPS=[
     ['#/maw','quran','مواضع القرآن','فهرس كلمات المصحف وبحث فيها']
   ]],
   ['إعدادات وثقة',[
+    ['#/notifications','prayer','التنبيهات والأذان','الأذان وتذكيرات الذكر وكل الإشعارات'],
+    ['#/whats-new','sun','ما الجديد','آخر إضافات ديننا'],
     ['#/settings','more','الإعدادات','الشكل والمكان والبيانات'],
     ['#/privacy','shield','سياسة الخصوصية','إيه بيتحفظ على جهازك وإيه بيطلع بره'],
     ['#/report','dua','بلّغ عن خطأ','تصحيح نص أو مشكلة في التطبيق']
@@ -3111,7 +3252,11 @@ function viewSettings(){
      '<a class="btn ghost" style="margin-inline-start:auto;text-decoration:none" href="#/report">بلّغ</a></div>'+
      '<div class="row"><span><span class="t">سياسة الخصوصية</span><br><span class="s">إيه بيتحفظ على جهازك وإيه بيطلع بره</span></span>'+
      '<a class="btn ghost" style="margin-inline-start:auto;text-decoration:none" href="#/privacy">اقرأ</a></div>'+
-     '<div class="row"><span><span class="t">شارك التطبيق</span><br><span class="s">شارك ولك الأجر</span></span>'+
+     '<div class="row"><span><span class="t">التنبيهات والأذان</span><br><span class="s">كل التنبيهات وتذكيرات الذكر في مكان واحد</span></span>'+
+     '<a class="btn ghost" style="margin-inline-start:auto;text-decoration:none" href="#/notifications">افتح</a></div>'+
+     '<div class="row"><span><span class="t">ما الجديد</span><br><span class="s">آخر إضافات ديننا</span></span>'+
+     '<a class="btn ghost" style="margin-inline-start:auto;text-decoration:none" href="#/whats-new">شوف</a></div>'+
+     '<div class="row"><span><span class="t">شارك التطبيق</span><br><span class="s">رسالة جاهزة ورابط Uptodown — شارك ولك الأجر</span></span>'+
      '<button class="btn ghost" style="margin-inline-start:auto" data-act="shareapp">شارك</button></div></div>';
   h+='<div class="card"><div class="card-h"><span class="dot"></span>عن التطبيق</div>'+
      '<div class="small">ديننا — نسخة '+APP_VERSION+'. المحتوى: قرآن كامل يشتغل أوفلاين، أذكار حصن المسلم، مواقيت الصلاة والقبلة، دروس فقه من دار الإفتاء، قصص وسيرة بالآيات، ومسابقات.</div>'+
@@ -5553,6 +5698,8 @@ function route(){
   if(r==='privacy') return viewPrivacy();
   if(r==='report') return viewReport();
   if(r==='settings') return viewSettings();
+  if(r==='notifications') return viewNotifications();
+  if(r==='whats-new'){ navBar('more'); appEl.innerHTML=topbar('ما الجديد','آخر إضافات ديننا',{back:true})+'<div class="card whatsnew-page">'+whatsNewHtml().replace('sheet-in whatsnew','whatsnew-inner')+'</div>'+QUIET; return; }
   if(r==='install'){ location.hash='#/settings'; return; }
   /* صفحات إضافات القرآن (deenna-quran-plus.js): مسجلة هنا عشان اللينك
      المباشر والـrefresh ما يطلعوش ٤٠٤. الملف الإضافي بيتحمّل بعدنا،
@@ -5771,6 +5918,38 @@ document.addEventListener('click',function(e){
     if(act==='retry'){ route(); return; }
     if(act==='name'){ openName(t.getAttribute('data-i')); return; }
     if(act==='shareapp'){ shareApp(); return; }
+    if(act==='whatsnew-close'){ try{ localStorage.setItem(WHATS_NEW_KEY,'1'); }catch(e){} closeSheet(); return; }
+    if(act==='whatsnew-notif'){ try{ localStorage.setItem(WHATS_NEW_KEY,'1'); }catch(e){} closeSheet(); location.hash='#/notifications'; return; }
+    if(act==='notif-perm'){
+      if(window.DeennaPush&&window.DeennaPush.enable){ window.DeennaPush.enable().then(function(){ viewNotifications(); },function(){ viewNotifications(); }); }
+      else if('Notification' in window){ Notification.requestPermission().then(function(){ viewNotifications(); }); }
+      return; }
+    if(act==='notif-native'){ try{ if(window.DeennaNative&&DeennaNative.openSetup) DeennaNative.openSetup(); }catch(e){} return; }
+    if(act==='notif-test'){ try{ if(window.__DHIKR) window.__DHIKR.fire(true); }catch(e){} return; }
+    if(act==='notif-dhmins'){
+      try{ var _d=dhikrSettings(); _d.mins=+t.getAttribute('data-v')||15;
+        var _raw=JSON.parse(localStorage.getItem('deenna.dhikrReminders')||'{}')||{};
+        _raw.on=_d.on; _raw.mins=_d.mins; _raw.quiet=_d.quiet; _raw.dnd=_d.dnd;
+        localStorage.setItem('deenna.dhikrReminders',JSON.stringify(_raw)); }catch(e){}
+      syncNotifBridge(); viewNotifications(); return; }
+    if(act==='notif-toggle'){
+      var _k=t.getAttribute('data-k');
+      if(_k==='adhan'){ S.adhan=(S.adhan===false); saveS(); if(S.adhan===false) adhanStopPreview(); }
+      else if(_k==='pre') flagSet('deenna.push.pre',!flagGet('deenna.push.pre',true));
+      else if(_k==='morning') flagSet('deenna.push.morning',!flagGet('deenna.push.morning',true));
+      else if(_k==='evening') flagSet('deenna.push.evening',!flagGet('deenna.push.evening',true));
+      else if(_k==='friday') flagSet('deenna.friday.reminder',!flagGet('deenna.friday.reminder',true));
+      else if(_k==='fasting') flagSet('deenna.push.fasting',!flagGet('deenna.push.fasting',true));
+      else if(_k==='dhikr'||_k==='dhquiet'||_k==='dnd'){
+        try{ var _dd=dhikrSettings();
+          if(_k==='dhikr') _dd.on=!_dd.on; else if(_k==='dhquiet') _dd.quiet=!_dd.quiet; else _dd.dnd=!_dd.dnd;
+          var _r2=JSON.parse(localStorage.getItem('deenna.dhikrReminders')||'{}')||{};
+          _r2.on=_dd.on; _r2.mins=_dd.mins; _r2.quiet=_dd.quiet; _r2.dnd=_dd.dnd;
+          localStorage.setItem('deenna.dhikrReminders',JSON.stringify(_r2));
+          if(window.__DHIKR&&window.__DHIKR.set) window.__DHIKR.set(_dd);
+        }catch(e){}
+      }
+      syncNotifBridge(); viewNotifications(); return; }
     if(act==='share'){ shareDhikr(+t.getAttribute('data-door'),+t.getAttribute('data-idx')); return; }
     if(act==='dhikr'){ dhikrTap(+t.getAttribute('data-door'),+t.getAttribute('data-idx'),+t.getAttribute('data-c')); return; }
     if(act==='dhundo'){ dhikrUndo(+t.getAttribute('data-door'),+t.getAttribute('data-idx'),+t.getAttribute('data-c')); return; }

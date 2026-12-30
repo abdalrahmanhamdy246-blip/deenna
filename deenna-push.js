@@ -107,8 +107,9 @@
       fasting: fastingList(60),
       adhkar: { morning: flagOn(MORNING_KEY), evening: flagOn(EVENING_KEY), offsetMin: 30 },
       pre: flagOn(PRE_KEY), preMin: 15,
-      friday: (function(){ try { return localStorage.getItem('deenna.kahf') !== '0'; } catch (e) { return true; } })(),
-      fridayAt: 9,
+      friday: (function(){ try { return localStorage.getItem('deenna.friday.reminder') !== '0'; } catch (e) { return true; } })(),
+      fridayAt: 9, fridayEve: true, fridayEveAt: 20,
+      fastingOn: flagOn('deenna.push.fasting'),
     };
   }
   function post(path, body) {
