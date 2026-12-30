@@ -689,7 +689,7 @@ function tapSfx(){
 function isNewUser(){ return !hasPlace() && !P.lastRead; }
 
 /* ===== v197 إضافات معتمدة: بحث سريع، ورد اليوم، تنبيهات، ما الجديد ===== */
-var WHATS_NEW_KEY='deenna.whatsNew.v197';
+var WHATS_NEW_KEY='deenna.whatsNew.v200';
 function flagGet(k,def){ try{ var v=localStorage.getItem(k); return v===null?def:v!=='0'; }catch(e){ return def; } }
 function flagSet(k,v){ try{ localStorage.setItem(k,v?'1':'0'); }catch(e){} }
 function dhikrSettings(){
@@ -756,6 +756,9 @@ function whatsNewHtml(){
    '<div>📻 <b>إذاعات بصور القراء</b> — مكة والقاهرة أولًا، وصور لقراء كتير، وزر أكمل الاستماع لآخر إذاعة.</div>'+
    '<div>🔔 <b>تنبيهات وأذان</b> — شاشة واحدة لكل التنبيهات، تذكيرات ذكر، وعدم إزعاج أثناء الصلاة، وتذكير بصلاة الجمعة.</div>'+
    '<div>🔎 <b>بحث سريع وورد اليوم</b> — دوّر على قسم أو سورة أو ذكر من الرئيسية، وشوف وردك وكمل قراءتك.</div>'+
+   '<div>📓 <b>مفكرتي</b> — مفكرة تدوين بشكل حقيقي بسطور وحلقات، خواطرك محفوظة على جهازك.</div>'+
+   '<div>🕌 <b>قضاء الصلوات الفائتة</b> — احسب اللي فاتك وتابع تقدمك يوم بيوم.</div>'+
+   '<div>❤️ <b>المفضلة وأموالي</b> — علّم أي قسم أو سورة بقلب، وتابع دخلك ومصروفك على جهازك بس.</div>'+
    '</div>'+
    '<div style="display:flex;gap:8px;margin-top:16px;flex-wrap:wrap">'+
    '<a class="btn" href="#/notifications" data-act="whatsnew-notif" style="flex:1;text-align:center;text-decoration:none">إعدادات التنبيهات</a>'+
@@ -799,6 +802,10 @@ function bindHomeSearch(){
    ['المصحف الشريف','صفحات المصحف والعلامة','#/mushaf/1'],
    ['السبحة الإلكترونية','عدّاد التسبيح','#/tasbih'],
    ['اتجاه القبلة ومواقيت الصلاة','الصلاة القادمة والقبلة','#/prayer'],
+   ['مفكرتي','مفكرة تدوين على جهازك','#/notebook'],
+   ['قضاء الصلوات الفائتة','حاسبة ومتابعة القضاء','#/qada'],
+   ['المفضلة','كل اللي علّمته بقلب','#/favorites'],
+   ['أموالي','دخل ومصروف ورصيد','#/money'],
    ['ما الجديد','آخر إضافات ديننا','#/whats-new']
   ].forEach(function(r){ sections.push({t:r[0],s:r[1],href:r[2],kind:'قسم'}); });
   var surahs=null, adhkar=null, loading=false;
@@ -844,6 +851,14 @@ function viewHome(){
     '<span class="hctx"><b>عِظني</b><i>٥٦ مقطعًا صوتيًا وعظات مكتوبة عن التوبة</i></span><span class="chev">‹</span></a>');
   q.push('<a class="hcard hc-emerald2" href="#/adhkar"><span class="hcico">'+IL.adhkar+'</span>'+
     '<span class="hctx"><b>أذكار الصباح والمساء</b><i>حصن المسلم والعدّاد</i></span><span class="chev">‹</span></a>');
+  q.push('<a class="hcard hc-rose" href="#/notebook"><span class="hcico">'+IL.habits+'</span>'+
+    '<span class="hctx"><b>مفكرتي</b><i>دوّن خواطرك في مفكرة حقيقية الشكل</i></span><span class="chev">‹</span></a>');
+  q.push('<a class="hcard hc-gold" href="#/favorites"><span class="hcico">'+IL.dua+'</span>'+
+    '<span class="hctx"><b>المفضلة</b><i>كل اللي علّمته بقلب ❤️</i></span><span class="chev">‹</span></a>');
+  q.push('<a class="hcard hc-navy" href="#/qada"><span class="hcico">'+IL.prayer+'</span>'+
+    '<span class="hctx"><b>قضاء الصلوات الفائتة</b><i>احسب وتابع تقدمك يوم بيوم</i></span><span class="chev">‹</span></a>');
+  q.push('<a class="hcard hc-emerald" href="#/money"><span class="hcico">'+IL.quiz+'</span>'+
+    '<span class="hctx"><b>أموالي</b><i>دخل ومصروف ورصيد — على جهازك بس</i></span><span class="chev">‹</span></a>');
   if(!newUser){
     q.push('<a class="hcard hc-gold" href="#/muhasaba"><span class="hcico">'+IL.prayer+'</span>'+
       '<span class="hctx"><b>محاسبة النفس</b><i>صلواتك وصيامك وورد أذكارك</i></span><span class="chev">‹</span></a>');
@@ -991,7 +1006,9 @@ var MORE_GROUPS=[
     ['#/dua','dua','الأدعية','أدعية القرآن والسنة مرتبة بالحاجة'],
     ['#/duas-need','dua','أدعية بالحاجة','هم ورزق وشفاء وسفر — ٨ فئات'],
     ['#/habits','habits','عاداتي','عادات يومية وسلسلة أيام'],
-    ['#/izni','izni','عِظني','٥٦ مقطعًا صوتيًا وعظات مكتوبة عن التوبة']
+    ['#/izni','izni','عِظني','٥٦ مقطعًا صوتيًا وعظات مكتوبة عن التوبة'],
+    ['#/notebook','habits','مفكرتي','مفكرة تدوين بشكلها الحقيقي — على جهازك'],
+    ['#/favorites','dua','المفضلة','كل اللي علّمته بقلب في مكان واحد']
   ]],
   ['خاص',[
     ['#/kids','sprout','وضع الأطفال','سور قصيرة وأدعية ونجوم صلاة — من غير حساب'],
@@ -1003,7 +1020,9 @@ var MORE_GROUPS=[
     ['#/ramadan-calendar','moon','تقويم رمضان','عدّاد وإمساك وإفطار ومتابعة ٣٠ يوم'],
     ['#/zakat','quiz','حاسبة الزكاة','مال وذهب وفضة وتجارة'],
     ['#/ruqya','ruqya','الرقية الشرعية','آيات وأدعية — بمراجعها وصوتها'],
-    ['#/names','sun','أسماء الله الحسنى','اسم كل يوم بمعناه']
+    ['#/names','sun','أسماء الله الحسنى','اسم كل يوم بمعناه'],
+    ['#/qada','prayer','قضاء الصلوات الفائتة','حاسبة ومتابعة يوم بيوم'],
+    ['#/money','quiz','أموالي','دخل ومصروف ورصيد — على جهازك بس']
   ]],
   ['تعلّم',[
     ['#/course','learn','تعلم علوم شرعية','مسار: طهارة ← صلاة ← فقه'],
@@ -3190,7 +3209,7 @@ function viewSettings(){
         return h; })()+'</span></div>'+
      '<div class="row"><span><span class="t">صوت الافتتاح</span><br><span class="s">«يا عم صلي على النبي» — بيشتغل مرة واحدة مع أول لمسة</span></span>'+
      '<button class="btn ghost" style="margin-inline-start:auto" data-act="intro">'+((S.intro===true)?'مفتوح':'مقفول')+'</button></div>'+
-     '<div class="row"><span><span class="t">صوت الإجابات</span><br><span class="s">«جزاكم الله خيرًا» و«الله يعلمك» — في المسابقات وأسئلة الدروس</span></span>'+
+     '<div class="row"><span><span class="t">صوت الإجابات</span><br><span class="s">«جزاكم الله خيرًا» و«الله يرزقكم من علمه» — في المسابقات وأسئلة الدروس</span></span>'+
      '<button class="btn ghost" style="margin-inline-start:auto" data-act="qsnd">'+((S.qsnd===false)?'مقفول':'مفتوح')+'</button></div>'+
      '<div class="row"><span><span class="t">اهتزاز عند اللمس</span><br><span class="s">اهتزاز محسوس مع كل ذكر أو عدّة (مش متاح على آيفون)</span></span>'+
      '<button class="btn ghost" style="margin-inline-start:auto" data-act="hap">'+((S.haptic===false)?'مقفول':'مفتوح')+'</button></div>'+
@@ -5699,6 +5718,10 @@ function route(){
   if(r==='report') return viewReport();
   if(r==='settings') return viewSettings();
   if(r==='notifications') return viewNotifications();
+  if(r==='notebook'){ navBar('more'); if(window.DeennaV200) return a?window.DeennaV200.renderNoteEdit(a):window.DeennaV200.renderNotebook(); return viewNotFound(h); }
+  if(r==='qada'){ navBar('more'); if(window.DeennaV200) return window.DeennaV200.renderQada(); return viewNotFound(h); }
+  if(r==='favorites'){ navBar('more'); if(window.DeennaV200) return window.DeennaV200.renderFavorites(); return viewNotFound(h); }
+  if(r==='money'){ navBar('more'); if(window.DeennaV200) return window.DeennaV200.renderMoney(); return viewNotFound(h); }
   if(r==='whats-new'){ navBar('more'); appEl.innerHTML=topbar('ما الجديد','آخر إضافات ديننا',{back:true})+'<div class="card whatsnew-page">'+whatsNewHtml().replace('sheet-in whatsnew','whatsnew-inner')+'</div>'+QUIET; return; }
   if(r==='install'){ location.hash='#/settings'; return; }
   /* صفحات إضافات القرآن (deenna-quran-plus.js): مسجلة هنا عشان اللينك
