@@ -834,48 +834,45 @@ function bindHomeSearch(){
 
 function viewHome(){
   navBar('home');
-  var q=[];
   var newUser=isNewUser();
-  if(P.lastRead){
-    q.push('<a class="hcard hc-emerald" href="#/quran/'+P.lastRead.s+'"><span class="hcico">'+IL.quran+'</span>'+
-      '<span class="hctx"><b>تابع القراءة</b><i id="lr"></i></span><span class="chev">‹</span></a>');
+  function hrow(href,ico,t,sub,id){
+    return '<a class="hrow203" href="'+href+'"><span class="hr-ico">'+ico+'</span>'+
+      '<span class="hr-tx"><b>'+t+'</b><i'+(id?' id="'+id+'"':'')+'>'+sub+'</i></span><span class="chev">‹</span></a>';
   }
-  var _fr=newUser?'':fastRow(); if(_fr) q.unshift(_fr);
-  q.unshift('<a class="hcard hc-navy" href="#/daily"><span class="hcico">'+IL.quran+'</span>'+
-    '<span class="hctx"><b>آية اليوم وحديث اليوم</b><i>تتغيّر كل يوم</i></span><span class="chev">‹</span></a>');
-  if(!newUser && new Date().getDay()===5){
-    q.unshift('<a class="qrow" href="#/quran/18"><span class="ic">'+IL.quran+'</span>'+
-      '<span><span class="qt">سورة الكهف</span><span class="qs">جمعة مباركة — اقرأ سورة الكهف</span></span><span class="chev">‹</span></a>');
-  }
-  q.push('<a class="hcard hc-gold" href="#/izni"><span class="hcico">'+IL.izni+'</span>'+
-    '<span class="hctx"><b>عِظني</b><i>٥٦ مقطعًا صوتيًا وعظات مكتوبة عن التوبة</i></span><span class="chev">‹</span></a>');
-  q.push('<a class="hcard hc-emerald2" href="#/adhkar"><span class="hcico">'+IL.adhkar+'</span>'+
-    '<span class="hctx"><b>أذكار الصباح والمساء</b><i>حصن المسلم والعدّاد</i></span><span class="chev">‹</span></a>');
-  q.push('<a class="hcard hc-rose" href="#/notebook"><span class="hcico">'+IL.habits+'</span>'+
-    '<span class="hctx"><b>مفكرتي</b><i>دوّن خواطرك في مفكرة حقيقية الشكل</i></span><span class="chev">‹</span></a>');
-  q.push('<a class="hcard hc-gold" href="#/favorites"><span class="hcico">'+IL.dua+'</span>'+
-    '<span class="hctx"><b>المفضلة</b><i>كل اللي علّمته بقلب ❤️</i></span><span class="chev">‹</span></a>');
-  q.push('<a class="hcard hc-navy" href="#/qada"><span class="hcico">'+IL.prayer+'</span>'+
-    '<span class="hctx"><b>قضاء الصلوات الفائتة</b><i>احسب وتابع تقدمك يوم بيوم</i></span><span class="chev">‹</span></a>');
-  q.push('<a class="hcard hc-emerald" href="#/money"><span class="hcico">'+IL.quiz+'</span>'+
-    '<span class="hctx"><b>أموالي</b><i>دخل ومصروف ورصيد — على جهازك بس</i></span><span class="chev">‹</span></a>');
+  var day=[];
+  if(!newUser && new Date().getDay()===5)
+    day.push(hrow('#/quran/18',IL.quran,'سورة الكهف','جمعة مباركة — اقرأ سورة الكهف'));
+  var _fc=newUser?null:fastCard(); if(_fc) day.push(hrow('#/fasting',IL.prayer,esc(_fc.t),esc(_fc.s)));
+  if(P.lastRead) day.push(hrow('#/quran/'+P.lastRead.s,IL.quran,'تابع القراءة','', 'lr'));
+  day.push(hrow('#/daily',IL.quran,'آية اليوم وحديث اليوم','تتغيّر كل يوم'));
+  day.push(hrow('#/adhkar',IL.adhkar,'أذكار الصباح والمساء','حصن المسلم والعدّاد'));
+  day.push(hrow('#/izni',IL.izni,'عِظني','٥٦ مقطعًا صوتيًا وعظات عن التوبة'));
   if(!newUser){
-    q.push('<a class="hcard hc-gold" href="#/muhasaba"><span class="hcico">'+IL.prayer+'</span>'+
-      '<span class="hctx"><b>محاسبة النفس</b><i>صلواتك وصيامك وورد أذكارك</i></span><span class="chev">‹</span></a>');
-    q.push('<a class="hcard hc-rose" href="#/quiz/daily"><span class="hcico">'+IL.quiz+'</span>'+
-      '<span class="hctx"><b>تحدي اليوم</b><i>٧ أسئلة من أقسام التطبيق</i></span><span class="chev">‹</span></a>');
+    day.push(hrow('#/muhasaba',IL.prayer,'محاسبة النفس','صلواتك وصيامك وورد أذكارك'));
+    day.push(hrow('#/quiz/daily',IL.quiz,'تحدي اليوم','٧ أسئلة من أقسام التطبيق'));
   }
-  /* الرئيسية المبسّطة: كارت الصلاة، اسم اليوم، وبعدهم ٤ كروت مميزة بس،
-     وكل باقي الأقسام في «المزيد». */
+  function tile(href,ico,t){
+    return '<a class="htile203" href="'+href+'"><span class="ht-ico">'+ico+'</span><b>'+t+'</b></a>';
+  }
+  /* v203: رئيسية مبسطة بجد — بحث، صلاة، ورد، وكارتين مجمعين بس،
+     وكل باقي الأقسام في «المزيد» من غير حذف أي راوت. */
   appEl.innerHTML = topbar('ديننا','قرآن وأذكار ومواقيت') +
     (newUser?'<div class="note" style="margin:0 0 14px"><b>أهلًا بيك في ديننا.</b> حدّد مدينتك عشان مواقيت الصلاة والقبلة يبقوا على مكانك، وبعدين ابدأ بآية اليوم أو أذكار الصباح والمساء. باقي الأقسام كلها في «المزيد» تحت.</div>':'') +
     homeSearchHtml() +
     '<div id="hero"></div>' +
-    '<div id="nday"></div>' +
     homeWirdCard() +
-    '<div class="hcards">' + q.join('') + '</div>' +
-    '<button class="hall share-home" data-act="shareapp"><span>شارك التطبيق ولك الأجر 🌿</span><span class="chev">‹</span></button>' +
-    '<a class="hall" href="#/more"><span>كل الأقسام</span><span class="chev">‹</span></a>' +
+    '<div class="card hgroup203"><div class="hg-head"><b>يومك</b><a href="#/names">اسم الله اليوم ‹</a></div>' +
+      day.join('') + '</div>' +
+    '<div class="card hgroup203"><div class="hg-head"><b>أدواتي</b></div><div class="htiles203">' +
+      tile('#/notebook',IL.habits,'مفكرتي') +
+      tile('#/favorites',IL.dua,'المفضلة') +
+      tile('#/qada',IL.prayer,'قضاء الصلوات') +
+      tile('#/money',IL.quiz,'أموالي') +
+    '</div></div>' +
+    '<div class="hbottom203">' +
+      '<a class="hall" href="#/more"><span>كل الأقسام</span><span class="chev">‹</span></a>' +
+      '<button class="hall share-home" data-act="shareapp"><span>شارك التطبيق 🌿</span><span class="chev">‹</span></button>' +
+    '</div>' +
     QUIET;
   bindHomeSearch();
   fillHomeTracks();

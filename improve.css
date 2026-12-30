@@ -436,3 +436,22 @@ a.seccard .fav-float{top:0;inset-inline-end:0}
 .nav a.on::after,.nav button.on::after{display:none}
 .page,.app{padding-bottom:calc(var(--nav-h) + var(--safe-bottom) + 40px)}
 .mplayer{bottom:calc(var(--nav-h) + var(--safe-bottom) + 18px)}
+
+/* v203: رئيسية مبسطة — كروت مجمعة */
+.hgroup203{padding:8px 14px 6px;margin-top:12px}
+.hg-head{display:flex;align-items:center;justify-content:space-between;padding:8px 2px 4px}
+.hg-head b{font-size:16px;color:var(--gold-ink,var(--gold))}
+.hg-head a{font-size:12.5px;color:var(--ink-2);text-decoration:none}
+.hrow203{display:flex;align-items:center;gap:12px;padding:11px 2px;text-decoration:none;color:var(--ink);border-top:1px solid rgba(226,181,90,.14);min-height:48px}
+.hrow203 .hr-ico{width:38px;height:38px;flex:0 0 38px;border-radius:12px;display:grid;place-items:center;background:rgba(226,181,90,.12);border:1px solid rgba(226,181,90,.25)}
+.hrow203 .hr-ico svg{width:20px;height:20px}
+.hrow203 .hr-tx{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}
+.hrow203 .hr-tx b{font-size:15px}
+.hrow203 .hr-tx i{font-style:normal;font-size:12px;color:var(--ink-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.htiles203{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:8px 0 10px}
+.htile203{display:flex;align-items:center;gap:10px;padding:12px;border-radius:16px;text-decoration:none;color:var(--ink);background:rgba(226,181,90,.07);border:1px solid rgba(226,181,90,.22);min-height:52px}
+.htile203 .ht-ico{width:34px;height:34px;flex:0 0 34px;border-radius:11px;display:grid;place-items:center;background:rgba(226,181,90,.14)}
+.htile203 .ht-ico svg{width:18px;height:18px}
+.htile203 b{font-size:14px}
+.hbottom203{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+.hbottom203 .hall{margin:0;justify-content:space-between}
