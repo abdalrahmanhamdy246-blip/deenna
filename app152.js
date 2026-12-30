@@ -653,6 +653,21 @@ function navBar(active){
   h+='</div>';
   navEl.innerHTML=h;
 }
+/* v196: كروت اختصارات الرئيسية وتابات الأذكار بروح المرجع، بهوية ديننا الداكنة */
+function homeTiles(){
+  var t=[['#/quran','quran','المصحف الشريف'],['#/adhkar','adhkar','الأذكار اليومية'],
+         ['#/tasbih','beads','السبحة الإلكترونية'],['#/prayer','prayer','اتجاه القبلة']];
+  var h='<div class="htiles">';
+  for(var i=0;i<t.length;i++) h+='<a class="htile" href="'+t[i][0]+'"><span class="htico">'+(IL[t[i][1]]||IC[t[i][1]]||'')+'</span><span class="htt">'+t[i][2]+'</span></a>';
+  return h+'</div>';
+}
+function adhTabs(active){
+  var t=[['#/adhkar/29','morning','أذكار الصباح'],['#/adhkar/30','evening','أذكار المساء'],
+         ['#/adhkar/25','prayer','أذكار الصلاة'],['#/tasbih','tasbih','السبحة']];
+  var h='<div class="sectabs" role="tablist" aria-label="أقسام الأذكار">';
+  for(var i=0;i<t.length;i++) h+='<a role="tab" href="'+t[i][0]+'" class="'+(active===t[i][1]?'on':'')+'"'+(active===t[i][1]?' aria-selected="true"':'')+'>'+t[i][2]+'</a>';
+  return h+'</div>';
+}
 var QUIET='<div class="quiet"><div class="line">لا تنسوني من صالح دعائكم</div><div class="sig">أخوكم عبدالرحمن حمدي</div></div>';
 
 /* ============================ الرئيسية ============================ */
@@ -708,7 +723,7 @@ function viewHome(){
      وكل باقي الأقسام في «المزيد». */
   appEl.innerHTML = topbar('ديننا','قرآن وأذكار ومواقيت') +
     (newUser?'<div class="note" style="margin:0 0 14px"><b>أهلًا بيك في ديننا.</b> حدّد مدينتك عشان مواقيت الصلاة والقبلة يبقوا على مكانك، وبعدين ابدأ بآية اليوم أو أذكار الصباح والمساء. باقي الأقسام كلها في «المزيد» تحت.</div>':'') +
-    '<div id="hero"></div>' +
+    '<div id="hero"></div>' + homeTiles() +
     '<div id="nday"></div>' +
     '<div class="hcards">' + q.join('') + '</div>' +
     '<a class="hall" href="#/more"><span>كل الأقسام</span><span class="chev">‹</span></a>' +
@@ -760,6 +775,40 @@ function heroTick(){
 }
 function heroStart(st){ heroStop(); HERO_S=st; heroTick(); HERO_T=setInterval(heroTick,1000); }
 try{ document.addEventListener('visibilitychange',function(){ if(document.visibilityState==='visible' && HERO_S) heroTick(); }); }catch(e){}
+
+/* منظر طبيعي مرسوم (SVG خفيف، أوفلاين) يتغير حسب الصلاة القادمة */
+function prayerScene(key){
+  var P={
+    fajr:   {sky:['#16324f','#7a5a78','#e8a87c'],sun:[318,118,17,'#ffd9a0'],hill:'#1d4a3a',hill2:'#123528',river:'#7fb6c9',stars:1},
+    sunrise:{sky:['#8fc7dd','#cfe9ee','#f7e3b0'],sun:[318,86,19,'#fff3c4'],hill:'#3f7d54',hill2:'#2a5c3e',river:'#8fc7dd',stars:0},
+    dhuhr:  {sky:['#6db9dc','#bfe6f2','#eef8f4'],sun:[318,42,21,'#fff7d6'],hill:'#4c8a5a',hill2:'#33684a',river:'#7fc4de',stars:0},
+    asr:    {sky:['#e9b96f','#f2d49a','#f9ecc8'],sun:[318,74,20,'#ffe9b0'],hill:'#5c7d46',hill2:'#3d5c36',river:'#a8c8b8',stars:0},
+    maghrib:{sky:['#33254f','#8a4460','#e86a4a'],sun:[318,122,18,'#ffb27a'],hill:'#2a3d33',hill2:'#1a2b24',river:'#c98a7a',stars:1},
+    isha:   {sky:['#081a33','#122c4d','#1c3a5e'],sun:[318,44,15,'#f5efdc'],hill:'#14352a',hill2:'#0c261e',river:'#3a6a8a',stars:1,moon:1}
+  }[key]||null;
+  if(!P) P={sky:['#6db9dc','#bfe6f2','#eef8f4'],sun:[318,42,21,'#fff7d6'],hill:'#4c8a5a',hill2:'#33684a',river:'#7fc4de',stars:0};
+  var id='sc'+key;
+  var stars=P.stars?'<g fill="#fff" opacity=".85"><circle cx="40" cy="26" r="1.6"/><circle cx="96" cy="14" r="1.2"/><circle cx="150" cy="34" r="1.5"/><circle cx="210" cy="18" r="1.1"/><circle cx="262" cy="30" r="1.4"/><circle cx="356" cy="16" r="1.2"/><circle cx="70" cy="52" r="1.1"/><circle cx="240" cy="52" r="1"/></g>':'';
+  var orb=P.moon
+    ? '<circle cx="'+P.sun[0]+'" cy="'+P.sun[1]+'" r="'+P.sun[2]+'" fill="'+P.sun[3]+'"/><circle cx="'+(P.sun[0]+7)+'" cy="'+(P.sun[1]-4)+'" r="'+(P.sun[2]-3)+'" fill="'+P.sky[1]+'"/>'
+    : '<circle cx="'+P.sun[0]+'" cy="'+P.sun[1]+'" r="'+(P.sun[2]+9)+'" fill="'+P.sun[3]+'" opacity=".35"/><circle cx="'+P.sun[0]+'" cy="'+P.sun[1]+'" r="'+P.sun[2]+'" fill="'+P.sun[3]+'"/>';
+  function palm(x,y,h,c){return '<g stroke="'+c+'" fill="none" stroke-linecap="round"><path d="M'+x+' '+y+' q3 '+(-h*.55)+' 8 '+(-h)+'" stroke-width="4"/><g stroke-width="3.4">'
+    +'<path d="M'+(x+8)+' '+(y-h)+' q-16 -10 -28 -4"/><path d="M'+(x+8)+' '+(y-h)+' q-10 -14 -22 -15"/>'
+    +'<path d="M'+(x+8)+' '+(y-h)+' q2 -16 12 -22"/><path d="M'+(x+8)+' '+(y-h)+' q14 -10 26 -6"/>'
+    +'<path d="M'+(x+8)+' '+(y-h)+' q16 -2 24 8"/></g></g>';}
+  return '<div class="scene" aria-hidden="true"><svg viewBox="0 0 400 180" preserveAspectRatio="xMidYMid slice">'
+    +'<defs><linearGradient id="'+id+'" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="'+P.sky[0]+'"/><stop offset=".55" stop-color="'+P.sky[1]+'"/><stop offset="1" stop-color="'+P.sky[2]+'"/></linearGradient></defs>'
+    +'<rect width="400" height="180" fill="url(#'+id+')"/>'+stars+orb
+    +'<g fill="#ffffff" opacity=".55"><ellipse cx="80" cy="46" rx="34" ry="8"/><ellipse cx="104" cy="40" rx="22" ry="7"/><ellipse cx="228" cy="64" rx="28" ry="7"/></g>'
+    +'<path d="M0 128 Q70 104 150 120 T400 112 V180 H0 Z" fill="'+P.hill+'" opacity=".75"/>'
+    +'<path d="M0 146 Q90 126 200 140 T400 134 V180 H0 Z" fill="'+P.hill2+'"/>'
+    +'<path d="M0 166 Q120 156 240 164 T400 160 V180 H0 Z" fill="'+P.river+'" opacity=".9"/>'
+    +'<g fill="'+P.hill2+'"><rect x="262" y="120" width="42" height="22" rx="2"/><path d="M262 120 a21 15 0 0 1 42 0 Z"/><rect x="312" y="96" width="7" height="46"/><path d="M309 96 a6.5 8 0 0 1 13 0 Z"/><rect x="314.6" y="82" width="1.8" height="8"/><rect x="278" y="128" width="10" height="14" rx="5" fill="#ffd98a" opacity=".85"/></g>'
+    +palm(52,152,58,P.hill2)+palm(112,158,42,P.hill2)+palm(372,156,48,P.hill2)
+    +'</svg><div class="scene-shade"></div></div>';
+}
+
+window.__prayerScene=prayerScene;
 function renderHero(t){
   if(!t) return;
   ptReady().then(function(PT){
@@ -777,7 +826,7 @@ function renderHero(t){
     if(prev==null) prev=nx.at-1;
     var el=document.getElementById('hero');
     if(!el) return;
-    el.innerHTML='<div class="hero"><div class="pattern"></div>'+
+    el.innerHTML='<div class="hero scene-hero scene-'+nx.key+'">'+prayerScene(nx.key)+
       '<div class="top"><span class="label">الصلاة القادمة</span><button class="locchip" data-act="locsheet" aria-label="تغيير المدينة">'+PINSVG+'<span>مدينتك: <b>'+esc(placeName())+'</b></span><span class="locswap" title="تغيير المدينة" aria-hidden="true">'+SWAPSVG+'</span></button></div>'+
       '<div class="row"><span class="name">'+nx.label+'</span><span class="time num">'+tm+' <small>'+per+'</small></span></div>'+
       '<div class="bar"><i id="hbar" style="width:0%"></i></div>'+
@@ -1802,7 +1851,7 @@ function viewSurah(n){
     if(mshPaperOn()){
       var _jz=MSH?juzOfVerse(n,1).juz:0;
       h+='<div class="msh-read paper"><div class="pg-frame">'+
-         '<div class="pg-head"><span class="pg-sura">'+(_jz?'الجزء '+arNum(_jz):'سورة '+esc(m.name))+'</span></div><div class="pg-body">'+
+         '<div class="pg-head"><span class="pg-sura">سُورَةُ '+esc(m.name)+'</span></div>'+(_jz?'<div class="pg-juz">الجزء '+arNum(_jz)+' · '+esc(m.type)+' · '+arNum(m.count)+' آية</div>':'')+'<div class="pg-body">'+
          ((n!==1&&n!==9)?'<div class="bism">بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ</div>':'')+
          '<div class="qtext quran-text" id="qt" style="font-size:'+S.qsize+'px">'+qtBody(ay,n,m.count)+'</div></div>'+
          '<div class="pg-foot"><span class="pg-side">'+esc(m.type)+'</span>'+
@@ -1811,6 +1860,11 @@ function viewSurah(n){
     } else {
       h+='<div class="qtext quran-text" id="qt" style="font-size:'+S.qsize+'px">'+qtBody(ay,n,m.count)+'</div>';
     }
+    h+='<div class="mplayer">'+playBtn(n,m.name)+
+       '<span class="mp-txt"><b>سورة '+esc(m.name)+'</b><i>بصوت <span data-qrecname>'+esc(reciter().name)+'</span></i></span>'+
+       '<button class="mp-btn" data-act="qsize" data-d="-1" aria-label="تصغير الخط">أ−</button>'+
+       '<button class="mp-btn" data-act="qsize" data-d="1" aria-label="تكبير الخط">أ+</button>'+
+       '<button class="mp-btn" data-act="pmsethere" aria-label="علّم مكاني هنا">🔖</button></div>';
     h+='<div class="note">النص بالرسم العثماني من مشروع تنزيل، والتفسير من «الميسر» لمجمع الملك فهد. <a href="#/sources">المصادر</a></div>';
     if(n===55) h+='<div class="note">سورة الرحمن: جمهور العلماء على أنها مكية، وقيل مدنية — عشان كده هتلاقي تصنيفها مختلف بين بعض المصاحف والمواقع.</div>';
     h+='<div class="readerbar" style="margin-top:16px">'+
@@ -1914,6 +1968,7 @@ function viewAdhkar(){
   loader('بجيب الأذكار…');
   adhkarData().then(function(A){
     var h=topbar('ديننا','الأذكار والتسبيح');
+    h+=adhTabs('');
     h+='<div class="search"><span>🔍</span><input id="adhs" type="search" placeholder="دوّر على باب أذكار… مثال: الأذان" value="'+esc(adhkarSearch)+'" aria-label="بحث في أبواب الأذكار"></div>';
     h+='<div id="adhfeat"></div>';
     h+='<a class="qrow" href="#/tasbih" style="margin:12px 0"><span class="ic" style="width:38px;height:38px;border-radius:11px;background:linear-gradient(145deg,#15553f,#0a2e23);display:grid;place-items:center;color:#e7c87a">'+IL.adhkar+'</span>'+
@@ -2062,6 +2117,7 @@ function viewDoor(id){
     var allDone=doneN>=tot;
     var off=(119.4*(1-(it.c?Math.min(1,v/it.c):0))).toFixed(1);
     var h=topbar(d.title,'',{back:true});
+    h+=adhTabs(id===29?'morning':id===30?'evening':id===25?'prayer':'');
     h+='<div class="doorbar"><span class="prog">خلصت <b class="num">'+arNum(doneN)+'</b> من <b class="num">'+arNum(tot)+'</b> ذكر النهاردة</span>'+
        '<button class="btn ghost" type="button" data-act="dhresetall" data-door="'+id+'">تصفير المجموعة</button></div>';
     h+='<div class="dhpos"><span>الذكر <b class="num">'+arNum(pos+1)+'</b> من <b class="num">'+arNum(tot)+'</b></span>'+
@@ -2502,6 +2558,7 @@ function viewTasbih(){
   var cur=store.get('deenna.tb',{p:0,n:0});
   if(cur.p>=presets.length){ cur.p=0; cur.n=0; store.set('deenna.tb',cur); }
   var h=topbar('المسبحة','عدّاد تسبيح',{back:true});
+  h+=adhTabs('tasbih');
   h+='<div class="tasbih"><div class="presets" id="pres">';
   for(var i=0;i<presets.length;i++){
     if(i<base.length){
@@ -2512,7 +2569,7 @@ function viewTasbih(){
     }
   }
   h+='<button class="cadd" data-act="tbadd">+ إضافة ذكر</button>';
-  h+='</div><div class="tb-ring" id="ring"><div><div class="n" id="tbn">'+arNum(cur.n)+'</div><div class="l" id="tbl">'+presets[cur.p][0]+' · من '+arNum(presets[cur.p][1])+'</div></div></div>';
+  h+='</div><div class="tb-ring" id="ring" style="--tbp:'+(presets[cur.p][1]?Math.round(cur.n/presets[cur.p][1]*100):0)+'"><div><div class="n" id="tbn">'+arNum(cur.n)+'</div><div class="l" id="tbl">'+presets[cur.p][0]+' · من '+arNum(presets[cur.p][1])+'</div></div></div>';
   h+='<div style="display:flex;gap:8px;justify-content:center"><button class="btn ghost" data-act="tbreset">تصفير</button></div>';
   h+='<div class="note">العدّاد محفوظ على جهازك ويشتغل من غير إنترنت.</div></div>';
   appEl.innerHTML=h;
@@ -2524,6 +2581,7 @@ function viewTasbih(){
     if(c.n>=presets[c.p][1]){ haptic([18,40,18]); toast('تمّ العدد ✓'); c.n=0; }
     store.set('deenna.tb',c);
     document.getElementById('tbn').textContent=arNum(c.n);
+    ring.style.setProperty('--tbp', presets[c.p][1]?Math.round(c.n/presets[c.p][1]*100):0);
     document.getElementById('tbl').textContent=presets[c.p][0]+' · من '+arNum(presets[c.p][1]);
   });
   var pres=document.getElementById('pres');
@@ -2587,7 +2645,7 @@ function drawPrayer(){
       '<button class="btn ghost wide" style="margin-top:8px" data-act="geoloc">استخدم موقعي الحالي</button>'+
       '<div class="note">الموقع الحالي بيتحسب على جهازك وبنقرّبه لأقرب مدينة في القائمة؛ مفيش خدمة خرائط بتستقبل إحداثياتك. <a href="#/privacy">الخصوصية</a></div></div>';
     var cityNow=(function(){ var pp=PT.tzParts(new Date(), p.tz||''); return pp? new Date(pp.y, pp.mo-1, pp.d, 12) : new Date(); })();
-    h+='<div class="hero np" style="margin-top:12px"><div class="hd"><div><div class="nx">الصلاة القادمة</div>'+
+    h+='<div class="hero np scene-hero scene-'+nx.key+'" style="margin-top:12px">'+prayerScene(nx.key)+'<div class="hd"><div><div class="nx">الصلاة القادمة</div>'+
        '<div class="nn">'+nx.label+' '+PT.fmtTime(nx.at)+'</div><div class="cd">بعد '+PT.fmtRemaining(nx.remaining)+(nx.tomorrow?' (بكرة)':'')+'</div></div>'+
        '<button class="locchip" data-act="locsheet" aria-label="تغيير المدينة">'+PINSVG+'<span>مدينتك: <b>'+esc(p.city)+'</b></span><span class="locswap" title="تغيير المدينة" aria-hidden="true">'+SWAPSVG+'</span></button></div>'+
        '<div class="hijri">'+hijriTxt(cityNow)+' · '+arNum(PT.gregorian(cityNow))+'</div></div>';

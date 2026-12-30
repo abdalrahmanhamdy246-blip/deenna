@@ -62,6 +62,7 @@ var QP_STYLE='<style>'+
 '.qp-pin b{display:block;font-size:18px;line-height:1.55;margin-bottom:5px}.qp-pin span{display:block;color:rgba(255,255,255,.93);font-size:13px;line-height:1.7;margin-bottom:12px}'+
 '.qp-pin-btn{background:#ffd166!important;color:#4a2c00!important;border:0!important;font-weight:800;border-radius:999px!important;padding:11px 20px!important}'+
 '@media(max-width:420px){.qp-pin-grid{grid-template-columns:1fr}}'+
+'.qp-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:10px 0 4px}.qp-card{border:2px solid #d4af70;border-radius:26px;overflow:hidden;background:linear-gradient(165deg,#0e4a38,#082e23);color:#f5f1e8;display:flex;flex-direction:column;box-shadow:0 10px 24px rgba(0,0,0,.28)}.qp-card .ph{aspect-ratio:1/.92;display:grid;place-items:center;overflow:hidden;background:radial-gradient(circle at 50% 32%,rgba(212,175,112,.35),transparent 62%),linear-gradient(160deg,#15553f,#0a2e23)}.qp-card .ph img{width:100%;height:100%;object-fit:cover;object-position:top center;display:block}.qp-card .mono{width:92px;height:92px;border-radius:50%;border:2px solid #d4af70;display:grid;place-items:center;font-size:34px;font-weight:800;color:#e7c87a;background:rgba(5,35,28,.55)}.qp-card .pinico{font-size:64px;line-height:1}.qp-card .nm{padding:10px 12px 2px;font-weight:800;font-size:16px;line-height:1.5;text-align:center;min-height:48px}.qp-card .lv{text-align:center;color:#ffd98a;font-size:12px;font-weight:700;padding-bottom:8px}.qp-card .qp-play{margin:auto 12px 12px;background:#d4af70;color:#2a1f05;border:0;border-radius:999px;padding:12px;font-weight:800;font-size:15px;cursor:pointer;min-height:46px}.qp-card .qp-play[aria-pressed="true"]{background:#e86a4a;color:#fff}'+
 '</style>';
 function head(t,sub){return '<div class="card"><div class="card-h"><span class="dot"></span>'+esc(t)+'</div><div class="small">'+esc(sub)+'</div></div>'}
 function app(){return document.getElementById('app')}
@@ -139,6 +140,36 @@ function viewReciters(){
     .catch(function(){document.getElementById('qp-rlist').innerHTML='مش قادر أوصل لمكتبة القرّاء — محتاجة إنترنت.'});
 }
 
+
+/* صور قراء بعتها عبدالرحمن 2026-12-30 بأسمائها، مطابقة لأسماء إذاعات mp3quran */
+var QP_PHOTOS=[['العفاسي','img/reciters/alafasy.jpg'],['السديس','img/reciters/sudais.jpg'],['المعيقلي','img/reciters/maher.jpg'],
+['إبراهيم الأخضر','img/reciters/ibrahim-alakhdar.jpg'],['أبو بكر الشاطري','img/reciters/abu-bakr-alshatri.jpg'],
+['أحمد العجمي','img/reciters/ahmad-alajmy.jpg'],['أحمد الحواشي','img/reciters/ahmad-alhawashi.jpg'],
+['أحمد نعينع','img/reciters/ahmad-nueina.jpg'],['أكرم العلاقمي','img/reciters/akram-alalaqmi.jpg'],
+['إدريس أبكر','img/reciters/idris-abkar.jpg'],['الزين محمد','img/reciters/alzain-mohammad.jpg'],
+['العيون الكوشي','img/reciters/aloyoun-alkoshi.jpg'],['توفيق الصايغ','img/reciters/tawfiq-alsayegh.jpg'],
+['جمال شاكر','img/reciters/jamal-shaker.jpg'],['خالد القحطاني','img/reciters/khaled-alqahtani.jpg'],
+['سعد الغامدي','img/reciters/saad-alghamdi.jpg'],['سعود الشريم','img/reciters/saud-alshuraim.jpg'],
+['عبدالباسط عبدالصمد','img/reciters/abdulbasit-abdulsamad.jpg'],['عبدالرشيد صوفي','img/reciters/abdulrasheed-soufi.jpg'],
+['علي الحذيفي','img/reciters/ali-alhuthaifi.jpg'],['علي جابر','img/reciters/ali-jaber.jpg'],
+['فارس عباد','img/reciters/fares-abbad.jpg'],['ياسر الدوسري','img/reciters/yasser-aldosari.jpg'],
+['محمد الطبلاوي','img/reciters/mohammad-altablawi.jpg'],['محمد اللحيدان','img/reciters/mohammad-alluhaidan.jpg'],
+['محمد أيوب','img/reciters/mohammad-ayyoub.jpg'],['محمد جبريل','img/reciters/mohammad-jibreel.jpg'],
+['المنشاوي','img/reciters/alminshawi.jpg'],['الحصري','img/reciters/alhussary.jpg'],
+['محمود علي البنا','img/reciters/mahmoud-ali-albanna.jpg'],['مصطفى إسماعيل','img/reciters/mustafa-ismail.jpg'],
+['خالد الجليل','img/reciters/khaled-aljaleel.jpg'],['بندر بليلة','img/reciters/bandar-balila.jpg'],
+['بدر التركي','img/reciters/badr-alturki.jpg'],['هزاع البلوشي','img/reciters/hazza-albalushi.jpg'],
+['ناصر القطامي','img/reciters/nasser-alqatami.jpg'],['أحمد طالب بن حميد','img/reciters/ahmad-taleb-bin-humaid.jpg']];
+function qpPhoto(name){var n=norm(name);for(var i=0;i<QP_PHOTOS.length;i++)if(n.indexOf(norm(QP_PHOTOS[i][0]))>-1)return QP_PHOTOS[i][1];return ''}
+function qpMono(name){var w=String(name).replace(/^(الشيخ|شيخ|إذاعة|اذاعة)\s+/,'').split(/\s+/).filter(Boolean);return esc((w[0]?w[0][0]:'ق')+(w[1]?' '+w[1][0]:''))}
+function qpCard(r,pin){
+  var ph=pin?(r.url.indexOf('kwikmotion.com')>-1?'<img src="img/reciters/makkah.jpg" alt="الكعبة المشرفة" loading="lazy">':'<img src="img/reciters/cairo.jpg" alt="إذاعة القرآن الكريم من القاهرة" loading="lazy">')
+    :(qpPhoto(r.name)?'<img src="'+qpPhoto(r.name)+'" alt="صورة '+esc(r.name)+'" loading="lazy">':'<span class="mono" aria-hidden="true">'+qpMono(r.name)+'</span>');
+  return '<div class="qp-card"><div class="ph">'+ph+'</div><div class="nm">'+esc(r.name)+'</div>'
+    +'<div class="lv">🔴 بث مباشر</div>'
+    +'<button class="qp-play" data-qp-radio="'+esc(r.url)+'" data-qp-name="'+esc(r.name)+'">▶ شغّل</button></div>';
+}
+
 var radioCache=null;
 function viewRadio(){
   app().innerHTML=QP_STYLE+head('📻 إذاعات القرآن','إذاعة القرآن الكريم من مكة المكرمة والقاهرة أولًا، وبعدها إذاعات mp3quran.net على مدار الساعة.')+
@@ -154,17 +185,10 @@ function viewRadio(){
     var rest=list.filter(function(r){return r.url.indexOf('radiojar.com')<0&&r.url.indexOf('radio.xecod.com')<0&&r.url.indexOf('kwikmotion.com')<0&&r.url.indexOf('translation_quran_Korean')<0 /* 401 عند الفحص 2026-12-23 */});
     var sorted=pinned.concat(rest);
     var match=function(r){return !q||norm(r.name).indexOf(norm(q))>-1};
-    var pinHtml=pinned.filter(match).map(function(r){
-      var haram=r.url.indexOf('kwikmotion.com')>-1;
-      return '<div class="qp-pin '+(haram?'qp-pin-makkah':'qp-pin-cairo')+'"><span class="qp-pin-ico" aria-hidden="true">'+(haram?'🕋':'🇪🇬')+'</span>'+
-      '<b>'+esc(r.name)+'</b><span>🔴 بث مباشر على مدار الساعة</span>'+
-      '<button class="btn qp-pin-btn" data-qp-radio="'+esc(r.url)+'" data-qp-name="'+esc(r.name)+'">▶ شغّل</button></div>'}).join('');
-    var rows=rest.filter(match).map(function(r){
-      return '<div class="row"><span><span class="t">📻 '+esc(r.name)+'</span></span>'+
-      '<button class="btn ghost" style="margin-inline-start:auto" data-qp-radio="'+esc(r.url)+'" data-qp-name="'+esc(r.name)+'">▶ شغّل</button></div>'}).join('');
+    var cards=pinned.filter(match).map(function(r){return qpCard(r,true)}).join('')
+      +rest.filter(match).map(function(r){return qpCard(r,false)}).join('');
     document.getElementById('qp-dlist').innerHTML='<div class="small" style="margin:10px 0">عدد الإذاعات: '+sorted.length+'</div>'+
-      (pinHtml?'<div class="qp-pin-grid">'+pinHtml+'</div>':'')+
-      (rows||(pinHtml?'':'<div class="empty">مفيش إذاعة بالاسم ده</div>'));
+      (cards?'<div class="qp-grid">'+cards+'</div>':'<div class="empty">مفيش إذاعة بالاسم ده</div>');
     document.querySelectorAll('[data-qp-radio]').forEach(function(b){b.onclick=function(){
       play(b.getAttribute('data-qp-radio'),b.getAttribute('data-qp-name'));}});refreshBtns();
   }
