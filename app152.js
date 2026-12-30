@@ -744,7 +744,7 @@ function viewNotifications(){
      notifRow('evening','أذكار المساء','بعد العصر بنص ساعة',flagGet('deenna.push.evening',true))+
      notifRow('fasting','تنبيه الصيام','الليلة اللي قبل يوم الصيام السنة',flagGet('deenna.push.fasting',true))+
      '</div>';
-  h+='<div class="note">أي تغيير هنا بيتحفظ على جهازك وبيتزامن مع نسخة الأندرويد. صوت الأذان من المتصفح بيشتغل والتطبيق مفتوح بس.</div>'+QUIET;
+  h+='<div class="note">أي تغيير هنا بيتحفظ على جهازك وبيتزامن مع نسخة الأندرويد. صوت الأذان من المتصفح بيشتغل والتطبيق مفتوح بس.</div>';
   appEl.innerHTML=h;
 }
 function homeWirdCard(){
@@ -851,8 +851,7 @@ function viewHome(){
       '<a class="hall" href="#/more"><span>كل الأقسام</span><span class="chev">‹</span></a>' +
       '<a class="hall" href="#/works"><span>أعمالي ✨</span><span class="chev">‹</span></a>' +
       '<button class="hall share-home" data-act="shareapp"><span>شارك التطبيق 🌿</span><span class="chev">‹</span></button>' +
-    '</div>' +
-    QUIET;
+    '</div>';
   bindHomeSearch();
   fillHomeTracks();
   if(!newUser) fillNameDay();
@@ -987,7 +986,7 @@ function viewWorks(){
   h+=wcard('📘','صفحة الباشمترجم English','فيديوهات شرح ودروس على فيسبوك','https://facebook.com/AlBashmotargem74','افتح الصفحة');
   h+='<div class="card"><div class="card-h"><span class="dot"></span>شارك ولك الأجر 🌿</div>'+
      '<div class="small">لو ديننا أو أي عمل من دول نفعك، شاركه مع أهلك وأصحابك، فالدال على الخير كفاعله.</div>'+
-     '<button class="btn wide" data-act="shareapp" style="margin-top:12px">شارك تطبيق ديننا</button></div>'+QUIET;
+     '<button class="btn wide" data-act="shareapp" style="margin-top:12px">شارك تطبيق ديننا</button></div>';
   appEl.innerHTML=h;
 }
 var MORE_GROUPS=[
@@ -1112,7 +1111,6 @@ function viewMore(){
     h+='</div></div>';
   }
   h+=QUIET;
-  h+='<div class="foot">ديننا · نسخة '+APP_VERSION+'</div>';
   appEl.innerHTML=h;
   var inp=document.getElementById('more-search');
   if(inp) inp.addEventListener('input',function(){
@@ -3451,7 +3449,7 @@ function viewFasting(){
     }
     h+='</div>';
     h+='<div class="section"><h3>'+esc(F.niyyah.title)+'</h3></div><div class="card"><div class="fx">'+esc(F.niyyah.text)+'</div>'+srcRow(F.niyyah.src)+'</div>';
-    h+=QUIET;
+    
     appEl.innerHTML=h;
   }).catch(function(){ fail(); });
 }
@@ -3490,7 +3488,7 @@ function viewSheikhs(){
       var nx=SH.sheikhs[i+1];
       if(!nx || (nx.group && nx.group!==s.group)) h+='</div>';
     }
-    h+=QUIET;
+    
     appEl.innerHTML=h;
   }).catch(function(){ fail(); });
 }
@@ -3519,7 +3517,7 @@ function viewAsk(){
   h+='</div>';
   h+='<div class="caveat"><b>قبل ما تدوس «ابحث»:</b> سؤالك بيتبعت في رابط البحث للموقع الخارجي اللي اخترته (أو لجوجل مقصورًا على الموقع)، وبيخضع لسياسة خصوصية الموقع ده. ديننا نفسه مش بيحفظ سؤالك ولا بيبعته لأي نموذج. ولو استخدمت نموذج «اقتراح أو شكوى» في الإعدادات، ده نموذج Google خارجي واللي تكتبه بيروح لجوجل وصاحب التطبيق.</div>'+
      '<div class="note">بعض المواقع مش بتقبل لينك فيه السؤال، فبنفتح جوجل مقصور على الموقع نفسه — النتيجة بتفضل من الموقع الرسمي.</div>';
-  h+=QUIET;
+  
   appEl.innerHTML=h;
 }
 function askQuery(){
@@ -3570,7 +3568,7 @@ function viewCourse(){
       }
       h+='</div>';
     }
-    h+=QUIET;
+    
     appEl.innerHTML=h;
   }).catch(function(){ fail(); });
 }
@@ -3626,7 +3624,7 @@ function viewCourseLesson(id){
     h+='</div>';
     h+='<div class="card"><button class="btn '+(isDone?'ghost':'')+'" style="width:100%" data-act="coursedone" data-id="'+esc(id)+'">'+
        (isDone?'تم ✓ — تقدر تعيد الدرس':'خلصت الدرس')+'</button></div>';
-    h+=QUIET;
+    
     appEl.innerHTML=h;
   }).catch(function(){ fail(); });
 }
@@ -3719,7 +3717,7 @@ function viewSilsila(id){
     h+=silCard(T);
     h+=silSeriesCard(T);
     h+=silRows(T, silDone()[T.id]||{});
-    h+=QUIET;
+    
     appEl.innerHTML=h;
   }).catch(function(){ fail(); });
 }
@@ -3736,7 +3734,7 @@ function viewSilsilaIndex(){
     }
     h+='</div>';
     h+='<div class="note">السلاسل دي لدعاة على قنواتهم الرسمية على يوتيوب، والتطبيق بيفتحلك الفيديو عندهم — مفيش صوت ولا فيديو مستضاف هنا.</div>';
-    h+=QUIET;
+    
     appEl.innerHTML=h;
   }).catch(function(){ fail(); });
 }
@@ -3790,7 +3788,7 @@ function dailyCards(D){
 function viewDaily(){
   navBar('home');
   appEl.innerHTML=topbar('آية اليوم وحديث اليوم','تتغيّر كل يوم',{back:true})+
-    '<div id="dl"><div class="loader"><div class="spin"></div><div>لحظة…</div></div></div>'+QUIET;
+    '<div id="dl"><div class="loader"><div class="spin"></div><div>لحظة…</div></div></div>';
   dailyPick().then(function(D){
     var b=document.getElementById('dl'); if(b) b.innerHTML=dailyCards(D);
   }).catch(function(){
@@ -3965,7 +3963,7 @@ function viewMuhasaba(){
      '<div style="font-size:17px;font-weight:600;color:var(--emerald-ink);padding:2px 0 6px">'+(st?arNum(st)+' يوم':'لسه ما بدأتش')+'</div>'+
      '<div class="note">اليوم الكامل = الخمس صلوات</div>'+
      '<div class="muhstat" style="margin-top:6px"><span>أيام كاملة في النوافل متتابعة</span><b>'+(nawStreak()?arNum(nawStreak())+' يوم':'—')+'</b></div></div>';
-  h+=QUIET;
+  
   appEl.innerHTML=h;
 }
 function muhDaySheet(dstr){
@@ -4111,7 +4109,7 @@ function hifzSetup(P0){
      (editing? '<button class="btn ghost" data-act="hfreset" style="width:100%;margin-top:10px">'+(HIFZ_CONFIRM?'متأكد؟ امسح الخطة كلها':'امسح الخطة وابدأ من جديد')+'</button>'+
        (HIFZ_CONFIRM?'<div class="note" style="color:#b3261e">ده هيمسح كل اللي حفظته في الخطة.</div>':'') : '')+
      '</div>';
-  h+=QUIET;
+  
   appEl.innerHTML=h;
   var sel=document.getElementById('hfs');
   if(sel) sel.addEventListener('change',function(){
@@ -4191,7 +4189,7 @@ function viewHifz(){
       if(doneToday>0){
         h+='<div class="card" style="text-align:center"><button class="btn ghost" data-act="hfundo">تراجع عن آخر آية حفظتها النهاردة</button></div>';
       }
-      h+=QUIET;
+      
       appEl.innerHTML=h;
       if(!today.length) return;
       var need={}, surahs=[], k;
@@ -4328,7 +4326,7 @@ function viewHabits(){
      '<div class="habadd"><input id="habNew" type="text" maxlength="40" placeholder="اسم العادة" aria-label="اسم العادة">'+
      '<button class="btn" data-act="habadd">أضف</button></div>'+
      '<div class="note">كل عادة ليها سجل يومي وسلسلة أيام، وكله محفوظ على جهازك.</div></div>';
-  h+=QUIET;
+  
   appEl.innerHTML=h;
   var inp=document.getElementById('habNew');
   if(inp) inp.addEventListener('keydown',function(e){ if(e.key==='Enter') habAdd(inp.value); });
@@ -4373,7 +4371,7 @@ function viewStats(){
      '<div class="muhstat"><span>دروس السلاسل</span><b>'+arNum(sN)+'</b></div>'+
      '<div class="muhstat"><span>أفضل نتيجة في المسابقات</span><b>'+(qb?arNum(qb):'—')+'</b></div></div>';
   h+='<div class="note">كل الأرقام دي من المحفوظ على جهازك، ومفيش أي حاجة بتطلع بره الجهاز.</div>';
-  h+=QUIET;
+  
   appEl.innerHTML=h;
   var lr=document.getElementById('stLR');
   if(lr){
@@ -4477,7 +4475,7 @@ function viewRamadan(){
        '<div class="note">تقبّل الله. تقدر تفتح خطة الحفظ وتكمل عليها.</div>'+
        '<a class="btn ghost wide" href="#/hifz" style="margin-top:10px">خطة الحفظ</a></div>';
   }
-  h+='<div class="note">الخطة محفوظة على جهازك.</div>'+QUIET;
+  h+='<div class="note">الخطة محفوظة على جهازك.</div>';
   appEl.innerHTML=h;
 }
 
@@ -4602,7 +4600,7 @@ function viewWird(){
   }
   h+='</div>';
   h+='<div class="note">كل اللي تحت هنا محفوظ على جهازك، وبيتفتح من مكان واحد بدل ما الأقسام تتكرر.</div>';
-  h+=QUIET;
+  
   appEl.innerHTML=h;
 }
 
@@ -5516,7 +5514,7 @@ function viewPrivacy(){
   '<li><b>إحصائيات الزيارات:</b> الموقع بيستخدم Google Analytics لعدّ الزيارات بشكل إجمالي.</li></ul>'+
   '<h4>الأطفال</h4><p>التطبيق مش بيجمع بيانات شخصية من الأطفال ولا بيطلب حسابًا.</p>'+
   '<h4>التواصل</h4><p>لأي سؤال عن الخصوصية أو طلب حذف بيانات تنبيهات: <a href="#/report">صفحة بلّغ عن خطأ</a>.</p></div>';
-  h+=QUIET;
+  
   appEl.innerHTML=h;
 }
 function viewReport(){
@@ -5526,7 +5524,7 @@ function viewReport(){
      '<p class="small">خطأ في نص آية أو ذكر أو فتوى، مواقيت مدينة، اسم محافظة، أو مشكلة في التطبيق — ابعته وهنراجعه من مصدره الأصلي.</p>'+
      '<a class="btn wide" style="display:block;text-align:center;text-decoration:none;margin-top:12px" href="'+REPORT_FORM_URL+'" target="_blank" rel="noopener">افتح نموذج البلاغ</a>'+
      '<div class="note">النموذج خارجي على Google Forms وبيتقبل البلاغ من غير تسجيل دخول ومن غير بريد إلكتروني — تقدر تبلغ من غير ما تقول إنت مين. اللي تكتبه بيروح لجوجل وصاحب التطبيق. خانة التواصل اختيارية لو حابب رد. ما تكتبش بيانات حساسة مش لازمة للبلاغ.</div></div>';
-  h+=QUIET;
+  
   appEl.innerHTML=h;
 }
 
@@ -5619,7 +5617,7 @@ function viewNotFound(h){
     '<div style="display:grid;gap:8px;margin-top:14px">'+
     '<a class="btn wide" href="#/home">الرئيسية</a>'+
     '<a class="btn ghost wide" href="#/more">كل الأقسام</a>'+
-    '<a class="btn ghost wide" href="#/report">بلّغ عن رابط مكسور</a></div></div>'+QUIET;
+    '<a class="btn ghost wide" href="#/report">بلّغ عن رابط مكسور</a></div></div>';
 }
 
 /* الإضافات التسع موزعة على أقسامها الطبيعية — مفيش صفحة تجميع.
@@ -5638,7 +5636,7 @@ var LEGACY_ROADMAP={tilawa:'tilawa',plan:'khatma-plan',adhkar:'adhkar',stories:'
 function viewFeature(key){
   var f=FEATURES[key]; if(!f) return viewNotFound(key);
   navBar(f.nav);
-  appEl.innerHTML=topbar(f.t,f.sub,{back:true})+'<div id="feat-body"></div>'+QUIET;
+  appEl.innerHTML=topbar(f.t,f.sub,{back:true})+'<div id="feat-body"></div>';
   var el=document.getElementById('feat-body');
   var m=window[f.mod];
   if(m&&m[f.fn]) m[f.fn](el); else el.innerHTML='<div class="card">القسم ده لسه بيجهز.</div>';

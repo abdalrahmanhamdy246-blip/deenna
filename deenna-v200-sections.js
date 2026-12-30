@@ -7,7 +7,6 @@ function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return
 function arNum(n){return String(n).replace(/[0-9]/g,function(d){return '٠١٢٣٤٥٦٧٨٩'[d];});}
 function toast(msg){var t=document.getElementById('toast');if(!t)return;t.innerHTML='<span>'+esc(msg)+'</span>';t.hidden=false;clearTimeout(toast._t);toast._t=setTimeout(function(){t.hidden=true;},2100);}
 function topbar(title,sub){return '<div class="topbar"><button class="iconbtn" data-act="back" aria-label="رجوع">›</button><div class="brand" style="margin-inline-start:6px"><span><span class="bt">'+esc(title)+'</span>'+(sub?'<span class="bs">'+esc(sub)+'</span>':'')+'</span></div><div class="spacer"></div><button class="iconbtn" data-act="go" data-href="#/settings" aria-label="الإعدادات">⚙️</button></div>';}
-var QUIET='<div class="quiet"><div class="line">لا تنسوني من صالح دعائكم</div><div class="sig">أخوكم عبدالرحمن حمدي</div></div>';
 function load(k,d){ try{ var v=JSON.parse(localStorage.getItem(k)||'null'); return v==null?d:v; }catch(e){ return d; } }
 function save(k,v){ try{ localStorage.setItem(k,JSON.stringify(v)); }catch(e){} }
 function uid(){ return Date.now().toString(36)+Math.random().toString(36).slice(2,7); }
@@ -76,7 +75,7 @@ function renderFavorites(){
         heartBtn(x)+'</div>';
     }).join('');
   }
-  appEl.innerHTML=h+QUIET;
+  appEl.innerHTML=h;
 }
 
 /* ================= مفكرتي ================= */
@@ -93,7 +92,7 @@ function renderNotebook(){
     h+='<label class="search nb-search"><span aria-hidden="true">🔍</span><input id="nb-q" type="search" placeholder="دوّر في تدويناتك…" aria-label="بحث في مفكرتي"></label>'+
        '<div id="nb-list"></div>';
   }
-  appEl.innerHTML=h+QUIET;
+  appEl.innerHTML=h;
   var box=document.getElementById('nb-list'), q=document.getElementById('nb-q');
   function draw(){
     if(!box) return;
@@ -121,7 +120,7 @@ function renderNoteEdit(id){
      '</div></div>'+
      '<div class="nb-actions"><button class="btn" id="nb-save">💾 احفظ التدوينة</button>'+
      (note?'<button class="btn ghost nb-del" id="nb-del">🗑️ احذف</button>':'')+'</div>';
-  appEl.innerHTML=h+QUIET;
+  appEl.innerHTML=h;
   document.getElementById('nb-save').addEventListener('click',function(){
     var title=document.getElementById('nb-title').value.trim();
     var body=document.getElementById('nb-body').value.trim();
@@ -178,7 +177,7 @@ function renderQada(){
     }).join('')+
     '<button class="btn ghost" id="q-reset" style="width:100%;margin-top:10px">ابدأ حساب جديد من الصفر</button></div>';
   }
-  appEl.innerHTML=h+QUIET;
+  appEl.innerHTML=h;
   var mode='dates';
   appEl.querySelectorAll('[data-qmode]').forEach(function(b){ b.addEventListener('click',function(){
     mode=b.getAttribute('data-qmode');
@@ -257,7 +256,7 @@ function renderMoney(filter){
       '<span class="money-amt '+(x.type==='in'?'in':'out')+'">'+(x.type==='in'?'+':'−')+num(x.amount)+'</span>'+
       '<button type="button" class="money-del" data-mdel="'+x.id+'" aria-label="احذف الحركة">🗑️</button></div>';
   }).join(''):'<div class="note">لسه مفيش حركات هنا — ضيف أول دخل أو مصروف من فوق.</div>';
-  appEl.innerHTML=h+QUIET;
+  appEl.innerHTML=h;
   var type='in';
   appEl.querySelectorAll('[data-mtype]').forEach(function(b){ b.addEventListener('click',function(){
     type=b.getAttribute('data-mtype');
