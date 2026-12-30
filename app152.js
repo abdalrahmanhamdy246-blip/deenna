@@ -688,8 +688,7 @@ function tapSfx(){
 
 function isNewUser(){ return !hasPlace() && !P.lastRead; }
 
-/* ===== v197 إضافات معتمدة: بحث سريع، ورد اليوم، تنبيهات، ما الجديد ===== */
-var WHATS_NEW_KEY='deenna.whatsNew.v200';
+/* ===== v197 إضافات معتمدة: بحث سريع، ورد اليوم، تنبيهات، أعمالي ===== */
 function flagGet(k,def){ try{ var v=localStorage.getItem(k); return v===null?def:v!=='0'; }catch(e){ return def; } }
 function flagSet(k,v){ try{ localStorage.setItem(k,v?'1':'0'); }catch(e){} }
 function dhikrSettings(){
@@ -748,27 +747,6 @@ function viewNotifications(){
   h+='<div class="note">أي تغيير هنا بيتحفظ على جهازك وبيتزامن مع نسخة الأندرويد. صوت الأذان من المتصفح بيشتغل والتطبيق مفتوح بس.</div>'+QUIET;
   appEl.innerHTML=h;
 }
-function whatsNewHtml(){
-  return '<div class="sheet-in whatsnew"><button class="sheet-x" data-act="whatsnew-close" aria-label="إغلاق">'+IC.close+'</button>'+
-   '<div class="dd-t">ما الجديد في ديننا؟ 🌿</div>'+
-   '<div class="wn-list">'+
-   '<div>🖼️ <b>صور لكل صلاة</b> — كارت الصلاة القادمة بقى بصورة صحراوية لوقت كل صلاة.</div>'+
-   '<div>📻 <b>إذاعات بصور القراء</b> — مكة والقاهرة أولًا، وصور لقراء كتير، وزر أكمل الاستماع لآخر إذاعة.</div>'+
-   '<div>🔔 <b>تنبيهات وأذان</b> — شاشة واحدة لكل التنبيهات، تذكيرات ذكر، وعدم إزعاج أثناء الصلاة، وتذكير بصلاة الجمعة.</div>'+
-   '<div>🔎 <b>بحث سريع وورد اليوم</b> — دوّر على قسم أو سورة أو ذكر من الرئيسية، وشوف وردك وكمل قراءتك.</div>'+
-   '<div>📓 <b>مفكرتي</b> — مفكرة تدوين بشكل حقيقي بسطور وحلقات، خواطرك محفوظة على جهازك.</div>'+
-   '<div>🕌 <b>قضاء الصلوات الفائتة</b> — احسب اللي فاتك وتابع تقدمك يوم بيوم.</div>'+
-   '<div>❤️ <b>المفضلة وأموالي</b> — علّم أي قسم أو سورة بقلب، وتابع دخلك ومصروفك على جهازك بس.</div>'+
-   '</div>'+
-   '<div style="display:flex;gap:8px;margin-top:16px;flex-wrap:wrap">'+
-   '<a class="btn" href="#/notifications" data-act="whatsnew-notif" style="flex:1;text-align:center;text-decoration:none">إعدادات التنبيهات</a>'+
-   '<button class="btn ghost" data-act="whatsnew-close" style="flex:1">تمام</button></div></div>';
-}
-function openWhatsNew(){ sheetEl.hidden=false; sheetEl.innerHTML=whatsNewHtml(); }
-function maybeWhatsNew(){
-  try{ if(localStorage.getItem(WHATS_NEW_KEY)==='1') return; }catch(e){ return; }
-  setTimeout(function(){ if(sheetEl.hidden) openWhatsNew(); },700);
-}
 function homeWirdCard(){
   var k=(P&&P.khamsa&&typeof P.khamsa==='object')?P.khamsa:null;
   var today=(k&&k.d===todayKey());
@@ -806,7 +784,7 @@ function bindHomeSearch(){
    ['قضاء الصلوات الفائتة','حاسبة ومتابعة القضاء','#/qada'],
    ['المفضلة','كل اللي علّمته بقلب','#/favorites'],
    ['أموالي','دخل ومصروف ورصيد','#/money'],
-   ['ما الجديد','آخر إضافات ديننا','#/whats-new']
+   ['أعمالي','قولها وتُرْجُمان وقناة الباشمترجم','#/works']
   ].forEach(function(r){ sections.push({t:r[0],s:r[1],href:r[2],kind:'قسم'}); });
   var surahs=null, adhkar=null, loading=false;
   function ensure(){
@@ -871,12 +849,12 @@ function viewHome(){
     '</div></div>' +
     '<div class="hbottom203">' +
       '<a class="hall" href="#/more"><span>كل الأقسام</span><span class="chev">‹</span></a>' +
+      '<a class="hall" href="#/works"><span>أعمالي ✨</span><span class="chev">‹</span></a>' +
       '<button class="hall share-home" data-act="shareapp"><span>شارك التطبيق 🌿</span><span class="chev">‹</span></button>' +
     '</div>' +
     QUIET;
   bindHomeSearch();
   fillHomeTracks();
-  maybeWhatsNew();
   if(!newUser) fillNameDay();
   if(P.lastRead){
     qmeta().then(function(Q){
@@ -993,6 +971,25 @@ function featCard(href,icon,title,sub){
     '<span><span class="qt">'+title+'</span><br><span class="qs">'+sub+'</span></span><span class="chev">‹</span></a>';
 }
 IL.izni='<svg viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg">'+tile(TILE_G,'.20')+'<path d="M24 10c2.6 3.4 4 5.6 4 7.6a4 4 0 0 1-8 0c0-2 1.4-4.2 4-7.6z" fill="#D4AF70"/><path d="M14 38c3-6.5 6.5-9.5 10-9.5S31 31.5 34 38" fill="none" stroke="#123F35" stroke-width="2.4" stroke-linecap="round"/><path d="M11 41h26" stroke="#123F35" stroke-width="2.4" stroke-linecap="round"/></svg>';
+
+function viewWorks(){
+  navBar('more');
+  function wcard(ico,t,sub,href,btn){
+    return '<div class="card works-card"><div class="row" style="border-bottom:0">'+
+      '<span class="works-ico" aria-hidden="true">'+ico+'</span>'+
+      '<span><span class="t">'+t+'</span><br><span class="s">'+sub+'</span></span></div>'+
+      '<a class="btn wide" href="'+href+'" target="_blank" rel="noopener" style="display:block;text-align:center;text-decoration:none;margin-top:10px">'+btn+'</a></div>';
+  }
+  var h=topbar('أعمالي','مشاريع عبدالرحمن حمدي — نفع وصدقة جارية بإذن الله',{back:true});
+  h+=wcard('🗣️','تطبيق قولها Qulha','تعلّم الإنجليزية من الصفر: دروس ومحادثة وشادوينج وصوتيات','https://qulha.ar.uptodown.com/android','حمّل قولها على أندرويد');
+  h+=wcard('📚','موقع تُرْجُمان','تأسيس الترجمة عربي ⇄ إنجليزي من الصفر، للطلاب والمبتدئين','https://abdalrahmanhamdy246-blip.github.io/english-spark/turjuman/','افتح تُرْجُمان');
+  h+=wcard('▶️','قناة الباشمترجم English','دروس إنجليزية وشادوينج وصوتيات على يوتيوب — اشتركوا في القناة','https://youtube.com/@abdalrahmanhamdy8458','اشترك في القناة');
+  h+=wcard('📘','صفحة الباشمترجم English','فيديوهات شرح ودروس على فيسبوك','https://facebook.com/AlBashmotargem74','افتح الصفحة');
+  h+='<div class="card"><div class="card-h"><span class="dot"></span>شارك ولك الأجر 🌿</div>'+
+     '<div class="small">لو ديننا أو أي عمل من دول نفعك، شاركه مع أهلك وأصحابك، فالدال على الخير كفاعله.</div>'+
+     '<button class="btn wide" data-act="shareapp" style="margin-top:12px">شارك تطبيق ديننا</button></div>'+QUIET;
+  appEl.innerHTML=h;
+}
 var MORE_GROUPS=[
   ['كل يوم',[
     ['#/wird','adhkar','وردي','خطة الحفظ ورمضان والإحصائيات'],
@@ -1046,7 +1043,7 @@ var MORE_GROUPS=[
   ]],
   ['إعدادات وثقة',[
     ['#/notifications','prayer','التنبيهات والأذان','الأذان وتذكيرات الذكر وكل الإشعارات'],
-    ['#/whats-new','sun','ما الجديد','آخر إضافات ديننا'],
+    ['#/works','sun','أعمالي','قولها وتُرْجُمان وقناة الباشمترجم English'],
     ['#/settings','more','الإعدادات','الشكل والمكان والبيانات'],
     ['#/privacy','shield','سياسة الخصوصية','إيه بيتحفظ على جهازك وإيه بيطلع بره'],
     ['#/report','dua','بلّغ عن خطأ','تصحيح نص أو مشكلة في التطبيق']
@@ -3270,8 +3267,8 @@ function viewSettings(){
      '<a class="btn ghost" style="margin-inline-start:auto;text-decoration:none" href="#/privacy">اقرأ</a></div>'+
      '<div class="row"><span><span class="t">التنبيهات والأذان</span><br><span class="s">كل التنبيهات وتذكيرات الذكر في مكان واحد</span></span>'+
      '<a class="btn ghost" style="margin-inline-start:auto;text-decoration:none" href="#/notifications">افتح</a></div>'+
-     '<div class="row"><span><span class="t">ما الجديد</span><br><span class="s">آخر إضافات ديننا</span></span>'+
-     '<a class="btn ghost" style="margin-inline-start:auto;text-decoration:none" href="#/whats-new">شوف</a></div>'+
+     '<div class="row"><span><span class="t">أعمالي</span><br><span class="s">قولها وتُرْجُمان وقناة الباشمترجم English</span></span>'+
+     '<a class="btn ghost" style="margin-inline-start:auto;text-decoration:none" href="#/works">افتح</a></div>'+
      '<div class="row"><span><span class="t">شارك التطبيق</span><br><span class="s">رسالة جاهزة ورابط Uptodown — شارك ولك الأجر</span></span>'+
      '<button class="btn ghost" style="margin-inline-start:auto" data-act="shareapp">شارك</button></div></div>';
   h+='<div class="card"><div class="card-h"><span class="dot"></span>عن التطبيق</div>'+
@@ -5719,7 +5716,7 @@ function route(){
   if(r==='qada'){ navBar('more'); if(window.DeennaV200) return window.DeennaV200.renderQada(); return viewNotFound(h); }
   if(r==='favorites'){ navBar('more'); if(window.DeennaV200) return window.DeennaV200.renderFavorites(); return viewNotFound(h); }
   if(r==='money'){ navBar('more'); if(window.DeennaV200) return window.DeennaV200.renderMoney(); return viewNotFound(h); }
-  if(r==='whats-new'){ navBar('more'); appEl.innerHTML=topbar('ما الجديد','آخر إضافات ديننا',{back:true})+'<div class="card whatsnew-page">'+whatsNewHtml().replace('sheet-in whatsnew','whatsnew-inner')+'</div>'+QUIET; return; }
+  if(r==='works') return viewWorks();
   if(r==='install'){ location.hash='#/settings'; return; }
   /* صفحات إضافات القرآن (deenna-quran-plus.js): مسجلة هنا عشان اللينك
      المباشر والـrefresh ما يطلعوش ٤٠٤. الملف الإضافي بيتحمّل بعدنا،
@@ -5938,8 +5935,6 @@ document.addEventListener('click',function(e){
     if(act==='retry'){ route(); return; }
     if(act==='name'){ openName(t.getAttribute('data-i')); return; }
     if(act==='shareapp'){ shareApp(); return; }
-    if(act==='whatsnew-close'){ try{ localStorage.setItem(WHATS_NEW_KEY,'1'); }catch(e){} closeSheet(); return; }
-    if(act==='whatsnew-notif'){ try{ localStorage.setItem(WHATS_NEW_KEY,'1'); }catch(e){} closeSheet(); location.hash='#/notifications'; return; }
     if(act==='notif-perm'){
       if(window.DeennaPush&&window.DeennaPush.enable){ window.DeennaPush.enable().then(function(){ viewNotifications(); },function(){ viewNotifications(); }); }
       else if('Notification' in window){ Notification.requestPermission().then(function(){ viewNotifications(); }); }

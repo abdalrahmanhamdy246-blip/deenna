@@ -455,3 +455,7 @@ a.seccard .fav-float{top:0;inset-inline-end:0}
 .htile203 b{font-size:14px}
 .hbottom203{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
 .hbottom203 .hall{margin:0;justify-content:space-between}
+
+/* v204 أعمالي */
+.works-card .works-ico{font-size:30px;line-height:1;margin-inline-end:12px}
+.hbottom203{flex-wrap:wrap}
