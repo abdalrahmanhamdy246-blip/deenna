@@ -34,6 +34,22 @@ function urls(type,theme,page){
          'https://cdn.jsdelivr.net/gh/SakinaDevGroup/'+REPO[type]+'@main/'+theme+'/p'+page+'.png'];
 }
 function lastPage(){var p=+store('deenna.mushafPage');return p>=1&&p<=604?p:1}
+/* v210: علامة صفحة لكل مصحف مصوّر لوحده، محفوظة على الجهاز */
+function marks(){var m=store('deenna.mushafMarks');return (m&&typeof m==='object'&&!Array.isArray(m))?m:{}}
+function markOf(kind){var p=+marks()[kind];return p>=1?p:0}
+function markBar(kind,page){
+ var m=markOf(kind),on=m===page;
+ var h='<div class="pmbar" style="margin:0 0 12px">';
+ if(on)h+='<span class="pmdone">🔖 صفحتي المعلّمة هنا ✓</span><button class="btn ghost" id="mf-mark-del">شيل العلامة</button>';
+ else h+='<button class="btn gold" id="mf-mark-set">🔖 علّم الصفحة دي</button>';
+ if(m&&!on)h+='<a class="btn ghost" style="text-decoration:none" href="#/mushaf-page/'+kind+'/'+m+'">🔖 ارجع لصفحتي المعلّمة · صفحة '+ar(m)+'</a>';
+ return h+'</div>';
+}
+function bindMark(kind,page){
+ var s=document.getElementById('mf-mark-set'),d=document.getElementById('mf-mark-del');
+ if(s)s.onclick=function(){var m=marks();m[kind]=page;store('deenna.mushafMarks',m);render();};
+ if(d)d.onclick=function(){var m=marks();delete m[kind];store('deenna.mushafMarks',m);render();};
+}
 function head(t,sub){return '<div class="card"><div class="card-h"><span class="dot"></span>'+esc(t)+'</div><div class="small">'+esc(sub)+'</div></div>'}
 var SRC='<div class="note">المصدر: خطوط مصحف مجمع الملك فهد لطباعة المصحف الشريف (KFGQPC V4) عبر المكتبة القرآنية الشاملة QUL، والصفحات مولّدة ومستضافة مفتوحة عند SakinaDevGroup على GitHub من غير تعديل في النص. الصفحات المصورة محتاجة إنترنت أول مرة، ومصحف التطبيق الأصلي النصي شغال أوفلاين زي ما هو.</div>';
 
@@ -54,6 +70,13 @@ function viewList(){
     '<img src="'+riwUrl(slug,1)+'" alt="" loading="lazy" style="width:52px;height:76px;object-fit:cover;border-radius:8px;border:1px solid rgba(128,128,128,.35);flex:none" onerror="this.style.display=\'none\'">'+
     '<span><span class="t">🕌 مصحف المدينة — '+RIW[slug].name+'</span><br><span class="s">صفحات الطبعة المدنية زي المطبوع، '+ar(RIW[slug].pages)+' صفحة. محتاج إنترنت.</span></span><span class="chev">‹</span></a>';
  });
+ var mk=marks(),mkKeys=Object.keys(mk);
+ if(mkKeys.length){h+='<div class="sc-h">🔖 صفحاتي المعلّمة</div>';
+  mkKeys.forEach(function(k){
+   var nm=k.indexOf('riw-')===0?('مصحف المدينة — '+((RIW[k.slice(4)]||{}).name||k))
+     :((TYPES[k.split('-')[0]]||{}).name||k)+' — '+(THEMES[k.split('-')[1]]||'');
+   h+='<a class="row card" href="#/mushaf-page/'+k+'/'+mk[k]+'" style="text-decoration:none;color:inherit"><span><span class="t">🔖 '+esc(nm)+'</span><br><span class="s">ارجع لصفحتي المعلّمة · صفحة '+ar(mk[k])+'</span></span><span class="chev">‹</span></a>';
+  });}
  h+=SRC+RIW_SRC;
  app().innerHTML=h;
 }
@@ -86,6 +109,7 @@ function viewPage(kind,page){
     swBtn('مصحف المدينة','madani-'+theme,type==='madani')+swBtn('التجويد الملون','tajweed-'+theme,type==='tajweed')+'</div>';
  h+='<div style="display:flex;gap:8px;margin-bottom:12px">'+
     swBtn('☀️ فاتح',type+'-light',theme==='light')+swBtn('🌙 داكن',type+'-dark',theme==='dark')+'</div>';
+ h+=markBar(kind,page);
  h+='<div class="card" style="padding:10px"><div class="small" id="mf-msg">⏳ بنجيب الصفحة…</div>'+
     '<div id="mf-wrap" style="overflow:auto;border-radius:10px"><img id="mf-img" alt="صفحة '+ar(page)+' من '+esc(TYPES[type].name)+'" '+
     'style="width:100%;height:auto;display:block" src="'+u[0]+'"></div>'+
@@ -103,6 +127,7 @@ function viewPage(kind,page){
     '<div style="margin-top:12px"><label class="small">أو روح لسورة<br><select id="mf-surah" style="width:100%;padding:10px"><option value="">بنجهز فهرس السور…</option></select></label></div></div>';
  h+=SRC;
  app().innerHTML=h;
+ bindMark(kind,page);
  var img=document.getElementById('mf-img'),msg=document.getElementById('mf-msg'),tried=0;
  img.onload=function(){msg.textContent='';};
  img.onerror=function(){tried++;
@@ -141,6 +166,7 @@ function viewRiwaya(slug,page){
  Object.keys(RIW).forEach(function(k){
    h+='<a class="chip'+(k===slug?' on':'')+'" href="#/mushaf-page/riw-'+k+'/'+Math.min(RIW[k].pages,page)+'">'+RIW[k].name.split(' (')[0]+'</a>';});
  h+='</div>';
+ h+=markBar('riw-'+slug,page);
  h+='<div class="card" style="padding:10px"><div class="small" id="mf-msg">⏳ بنجيب الصفحة…</div>'+
     '<div id="mf-wrap" style="overflow:auto;border-radius:10px"><img id="mf-img" alt="صفحة '+ar(page)+' من مصحف '+esc(R.name)+'" '+
     'style="width:100%;height:auto;display:block" src="'+riwUrl(slug,page)+'"></div>'+
@@ -158,6 +184,7 @@ function viewRiwaya(slug,page){
     '<div class="small" style="margin-top:8px">للتفسير ومعنى الكلمة ونطقها افتح «مصحف ديننا — حفص» ودوس على الكلمة.</div></div>';
  h+=RIW_SRC;
  app().innerHTML=h;
+ bindMark('riw-'+slug,page);
  var img=document.getElementById('mf-img'),msg=document.getElementById('mf-msg');
  img.onload=function(){msg.textContent='';};
  img.onerror=function(){msg.innerHTML='مش قادر أجيب الصفحة دي دلوقتي — اتأكد من الإنترنت وجرّب تاني، أو افتح مصحف ديننا الأصلي الأوفلاين.';img.style.display='none';};

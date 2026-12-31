@@ -1356,9 +1356,9 @@ function pmCard(){
 function pmPageBar(page,s,a){
   var on=pmOf(page), x=pmLast();
   return '<div class="pmbar">'+
-    (on?'<span class="pmdone">العلامة محفوظة هنا ✓</span><button class="btn ghost" data-act="pmdel" data-page="'+page+'">شيل العلامة</button>'
-       :'<button class="btn ghost" data-act="pmset" data-page="'+page+'" data-s="'+s+'" data-a="'+a+'">علّم الصفحة دي</button>')+
-    (x&&x.page!==page?'<a class="btn ghost" href="#/mushaf/'+x.page+'">كمّل من هنا · صفحة '+arNum(x.page)+'</a>':'')+
+    (on?'<span class="pmdone">🔖 صفحتي المعلّمة هنا ✓</span><button class="btn ghost" data-act="pmdel" data-page="'+page+'">شيل العلامة</button>'
+       :'<button class="btn gold" data-act="pmset" data-page="'+page+'" data-s="'+s+'" data-a="'+a+'">🔖 علّم الصفحة دي</button>')+
+    (x&&x.page!==page?'<a class="btn ghost" href="#/mushaf/'+x.page+'">🔖 ارجع لصفحتي المعلّمة · صفحة '+arNum(x.page)+'</a>':'')+
     '<span class="pmplay">'+playBtn(s,'')+'</span>'+
     '</div>';
 }
@@ -1879,6 +1879,7 @@ function renderMushafPage(page,PG,Q){
       '<div class="msh-zoombar"><button class="btn ghost" id="msh-zout">➖ تصغير</button>'+
       '<span class="small" id="msh-zlbl">١٠٠٪</span>'+
       '<button class="btn ghost" id="msh-zin">➕ تكبير</button></div>';
+    h+=pmPageBar(page,prow[1],prow[2]); /* v210: العلامة فوق الصفحة كمان عشان تبقى باينة */
     h+= _pp ? '<div class="msh-zoomwrap" id="mshzoomwrap"><div class="msh paper" id="mshpage"><div class="pg-frame"><div class="pg-head"><span class="pg-sura">'+esc(_pn[0]||'')+'</span><span class="pg-juzh">الجزء '+arNum(starts.juz)+' · الحزب '+arNum(starts.hizb)+'</span></div><div class="pg-body" id="mshbody" data-pg="'+page+'">'
             : '<div class="msh-zoomwrap" id="mshzoomwrap"><div class="msh" id="mshpage"><div class="msh-pg" id="mshbody" data-pg="'+page+'">';
     for(i=0;i<L.length;i++){

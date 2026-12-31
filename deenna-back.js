@@ -32,6 +32,12 @@
     if (bar.classList.contains("show") !== show) bar.classList.toggle("show", show);
   }
   function goBack() {
+    /* v210: جوه المصحف، «رجوع» من فوق يطلع لقائمة القرآن/المصاحف،
+       مش يرجع للصفحة اللي قبلها (تقليب الصفحات بزراير السابق/التالي). */
+    var r = route();
+    if (r === "mushaf") { location.hash = "#/quran"; return; }
+    if (r === "mushaf-page") { location.hash = "#/mushafs"; return; }
+    if (r === "mushafs") { location.hash = "#/quran"; return; }
     if (stack.length > 1) history.back();
     else location.hash = "#/home";
   }
