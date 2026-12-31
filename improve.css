@@ -459,3 +459,35 @@ a.seccard .fav-float{top:0;inset-inline-end:0}
 /* v204 أعمالي */
 .works-card .works-ico{font-size:30px;line-height:1;margin-inline-end:12px}
 .hbottom203{flex-wrap:wrap}
+
+/* v208: محاذاة طبيعية لنص المصحف — من غير تمديد الكلمات */
+/* v209: صفحة مصحف حقيقية — ١٥ سطر مصحف المدينة، كل سطر في مكانه من غير كسر،
+   مضبوط من الجانبين، والخط بيتصغّر تلقائيًا (JS) عشان أطول سطر يكفي العرض. */
+.msh-ln{white-space:nowrap!important;text-align:justify!important;text-align-last:justify!important;
+  word-spacing:normal!important;letter-spacing:0!important;line-height:2.3!important;padding:0!important;
+  font-size:var(--msh-fit,21px)!important;overflow:visible}
+.msh-ln.short{text-align:center!important;text-align-last:center!important}
+.msh .bism{white-space:nowrap;line-height:2.3!important;margin:0!important;font-size:calc(var(--msh-fit,21px)*1.05)!important}
+.msh.paper .pg-body>.msh-sh{margin:0!important;padding:0!important}
+.msh.paper .msh-sn{font-size:calc(var(--msh-fit,21px)*.82)!important;line-height:2.1}
+.msh.paper .msh-sm{display:none}
+.pg-head{justify-content:space-between!important;align-items:center;gap:8px}
+.pg-juzh{font-family:var(--font-quran);font-size:13px;color:var(--pg-green);white-space:nowrap}
+html[data-theme='dark'] .pg-juzh{color:#E2B55A}
+.msh-jump{display:flex;gap:8px;align-items:center;margin-bottom:12px}
+.msh-jump input{width:90px;padding:9px;border-radius:10px;border:1px solid var(--line);background:var(--surface);color:inherit;text-align:center}
+.msh-t{text-align:right!important;text-align-last:right!important;word-spacing:normal!important;letter-spacing:0!important}
+.qtext{text-align-last:right;word-spacing:normal;letter-spacing:0}
+
+/* v209: حواف أضيق ومسافة سطور أقرب للمطبوع عشان الصفحة كلها تبان */
+.msh.paper .pg-frame{padding:30px 12px 12px!important}
+.msh-ln{line-height:2.15!important}
+.msh .bism{line-height:2.15!important}
+.pg-sura{white-space:nowrap}
+
+/* v209: اختيار المصحف/الرواية + تكبير الصفحة */
+.msh-sel{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}
+.msh-sel .chip{text-decoration:none}
+.msh-zoombar{display:flex;gap:8px;align-items:center;justify-content:center;margin-bottom:8px}
+.msh-zoombar .btn{flex:1}
+.msh-zoomwrap{overflow-x:auto;-webkit-overflow-scrolling:touch;border-radius:12px}

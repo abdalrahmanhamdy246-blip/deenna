@@ -1869,11 +1869,21 @@ function renderMushafPage(page,PG,Q){
     var _pp=mshPaperOn(), _pn=[], _k;
     for(_k=prow[1];_k<=prow[3];_k++) if(Q.meta[_k-1]) _pn.push('سورة '+Q.meta[_k-1].name);
     var h=topbar('المصحف','الجزء '+arNum(starts.juz)+' · الحزب '+arNum(starts.hizb),{back:true,left:'<button class="asmini" data-act="autoscroll" id="asbtn">تمرير تلقائي</button><button class="asmini" data-act="asspeed" id="assp" hidden>'+asLabel()+'</button>'});
-    h+= _pp ? '<div class="msh paper"><div class="pg-frame"><div class="pg-head"><span class="pg-sura">'+esc(_pn.join(' · '))+'</span></div><div class="pg-body">'
-            : '<div class="msh"><div class="msh-pg">';
+    h+='<div class="msh-sel">'+
+      '<a class="chip on" href="#/mushaf/'+page+'">📖 ديننا — حفص</a>'+
+      '<a class="chip" href="#/mushaf-page/madani-dark/'+page+'">🕌 المدينة مطبوع</a>'+
+      '<a class="chip" href="#/mushaf-page/tajweed-dark/'+page+'">🎨 تجويد</a>'+
+      '<a class="chip" href="#/mushaf-page/riw-warsh/'+page+'">ورش</a>'+
+      '<a class="chip" href="#/mushaf-page/riw-qalun/'+page+'">قالون</a>'+
+      '<a class="chip" href="#/mushafs">كل المصاحف والروايات ‹</a></div>'+
+      '<div class="msh-zoombar"><button class="btn ghost" id="msh-zout">➖ تصغير</button>'+
+      '<span class="small" id="msh-zlbl">١٠٠٪</span>'+
+      '<button class="btn ghost" id="msh-zin">➕ تكبير</button></div>';
+    h+= _pp ? '<div class="msh-zoomwrap" id="mshzoomwrap"><div class="msh paper" id="mshpage"><div class="pg-frame"><div class="pg-head"><span class="pg-sura">'+esc(_pn[0]||'')+'</span><span class="pg-juzh">الجزء '+arNum(starts.juz)+' · الحزب '+arNum(starts.hizb)+'</span></div><div class="pg-body" id="mshbody" data-pg="'+page+'">'
+            : '<div class="msh-zoomwrap" id="mshzoomwrap"><div class="msh" id="mshpage"><div class="msh-pg" id="mshbody" data-pg="'+page+'">';
     for(i=0;i<L.length;i++){
       var line=L[i];
-      if(line.length&&line[0][0]&&line[0][2]===1&&line[0][3]===1){
+      if(line.length&&line[0][0]&&line[0][1]===1&&line[0][2]===1){ /* v209: عنوان السورة والبسملة سطرين من الـ١٥ */
         var ss=line[0][0];
         h+='<div class="msh-sh"><div class="msh-sn">سورة '+esc(Q.meta[ss-1].name)+'</div>'+
            '<div class="msh-sm">'+esc(Q.meta[ss-1].type)+' · '+arNum(Q.meta[ss-1].count)+' آية</div></div>';
@@ -1884,15 +1894,22 @@ function renderMushafPage(page,PG,Q){
       for(j=0;j<line.length;j++){
         var r=line[j], s=r[0], ay=r[1], w1=r[2], w2=r[3];
         var toks=String((T[s]||[])[ay-1]||'').split(/\s+/).filter(function(x){return x;});
-        var wordsOnly=[], k;
-        for(k=0;k<toks.length;k++) wordsOnly.push(toks[k]);
-        var upto=(ay===((PG[page-1][4]&&s===PG[page-1][3])?PG[page-1][4]:0));
-        for(k=w1;k<=w2;k++){
-          var tok=wordsOnly[k-1]; if(!tok) continue;
-          if(isMarkTok(tok)) h+='<span class="msh-mk">'+esc(tok)+'</span> ';
-          else h+='<span class="w" data-sid="'+s+'" data-i="'+ay+'" data-w="'+k+'">'+esc(tok)+'</span> ';
+        /* v209-fix: ترتيب الكلمات في lines.json بيعدّ الكلمات الحقيقية بس،
+           وعلامات الوقف (ۖ ۗ ۚ...) رموز منفصلة في النص. لو عدّيناها كلمات
+           السطر بيخلص بدري وآخر الآية بيقع (زي البقرة ٧: ولهم عذاب عظيم).
+           فبنلزق كل علامة في الكلمة اللي قبلها ونعدّ الكلمات الحقيقية بس. */
+        var units=[], k;
+        for(k=0;k<toks.length;k++){
+          if(isMarkTok(toks[k])){ if(units.length) units[units.length-1].m+=toks[k]; }
+          else units.push({w:toks[k],m:''});
         }
-        var isVerseEnd=(r[3]===lastWordOf(ay,(T[s]||[])[ay-1]));
+        /* الصافات ١٣٠: «إِلْ يَاسِينَ» كلمتين في النص وكلمة واحدة في عدّ السطور */
+        if(s===37&&ay===130&&units.length===4){ units[2].w+=' '+units[3].w; units[2].m+=units[3].m; units.pop(); }
+        for(k=w1;k<=w2;k++){
+          var u=units[k-1]; if(!u) continue;
+          h+='<span class="w" data-sid="'+s+'" data-i="'+ay+'" data-w="'+k+'">'+esc(u.w)+'</span>'+(u.m?'<span class="msh-mk">'+esc(u.m)+'</span>':'')+' ';
+        }
+        var isVerseEnd=(r[3]===units.length);
         if(isVerseEnd) h+=' <span class="an mo ayah" data-sid="'+s+'" data-i="'+ay+'">'+arNum(ay)+'</span> ';
       }
       h+='</div>';
@@ -1901,19 +1918,50 @@ function renderMushafPage(page,PG,Q){
     if(_pp){
       h+='<div class="pg-foot"><span class="pg-side">الجزء '+arNum(starts.juz)+'</span>'+
          '<span class="pg-num">'+arNum(page)+'</span>'+
-         '<span class="pg-side">'+esc((prow[3]&&Q.meta[prow[3]-1])?Q.meta[prow[3]-1].name:'')+'</span></div></div></div>';
-    }
+         '<span class="pg-side">'+esc((prow[3]&&Q.meta[prow[3]-1])?Q.meta[prow[3]-1].name:'')+'</span></div></div></div></div>';
+    } else { h+='</div></div>'; }
     h+='<div class="msh-ft"'+(_pp?' style="margin-top:12px"':'')+'><span>صفحة '+arNum(page)+' من '+arNum(PG.length)+'</span></div>';
     h+=pmPageBar(page,prow[1],prow[2]);
     h+='<div class="msh-nav">'+
        (page>1?'<a class="btn ghost" href="#/mushaf/'+(page-1)+'">الصفحة السابقة</a>':'<span></span>')+
        (page<PG.length?'<a class="btn ghost" href="#/mushaf/'+(page+1)+'">الصفحة التالية</a>':'<span></span>')+
        '</div>';
-    h+='<div class="note">ده تقسيم الصفحات والسطور بتاع مصحف المدينة (٦٠٤ صفحة، ١٥ سطر للصفحة). لو سطر طال شوية على شاشتك، صغّر «حجم خط القرآن» من الإعدادات. دوس على أي كلمة تسمع نطقها، وعلى رقم الآية تفتح تفسيرها.</div>';
+    h+='<div class="msh-jump"><label class="small">روح لصفحة (١–٦٠٤)</label><input id="msh-jump-pg" type="number" min="1" max="604" value="'+page+'"><button class="btn ghost" id="msh-jump-go">روح</button>'+
+       '<a class="btn ghost" style="text-decoration:none" href="#/mushaf-page/madani-dark/'+page+'">🖼 صورة الصفحة المطبوعة</a></div>';
+    h+='<div class="note">دي صفحة مصحف المدينة بسطورها الحقيقية (٦٠٤ صفحة، ١٥ سطر للصفحة)، والخط بيتصغّر لوحده عشان كل سطر يفضل في مكانه من غير ما يتكسر. دوس على أي كلمة يجيب نطقها وتفسير آيتها، وعلى رقم الآية يفتح التفسير. وكبّر الصفحة بأزرار التكبير، وبدّل المصحف أو الرواية من فوق.</div>';
     appEl.innerHTML=h;
     window.scrollTo(0,0);
+    mshFitPage();
+    var _zi=document.getElementById('msh-zin'),_zo=document.getElementById('msh-zout');
+    if(_zi)_zi.onclick=function(){ MSH_ZOOM=Math.min(2.5,Math.round((MSH_ZOOM+0.25)*100)/100); mshFitPage(); };
+    if(_zo)_zo.onclick=function(){ MSH_ZOOM=Math.max(1,Math.round((MSH_ZOOM-0.25)*100)/100); mshFitPage(); };
+    var _jg=document.getElementById('msh-jump-go');
+    if(_jg)_jg.onclick=function(){var v=+document.getElementById('msh-jump-pg').value;
+      if(v>=1&&v<=604)location.hash='#/mushaf/'+v;};
   }).catch(fail);
 }
+/* v209: تصغير خط الصفحة تلقائيًا عشان أطول سطر حقيقي يكفي عرض الشاشة من غير كسر */
+var MSH_ZOOM=1;
+function mshFitPage(){
+  var body=document.getElementById('mshbody'); if(!body)return;
+  var lines=body.querySelectorAll('.msh-ln'); if(!lines.length)return;
+  var wrap=document.getElementById('mshzoomwrap'), pg=document.getElementById('mshpage');
+  var BASE=24;
+  if(pg) pg.style.width=(MSH_ZOOM*100)+'%';
+  body.style.setProperty('--msh-fit',BASE+'px');
+  var avail=body.clientWidth/MSH_ZOOM; if(!avail)return; /* عرض جسم الصفحة نفسه بعد خصم حواف الإطار */
+  var max=0,i,w;
+  for(i=0;i<lines.length;i++){ w=lines[i].scrollWidth; if(w>max)max=w; }
+  if(!max)return;
+  var size=Math.max(14,Math.floor(BASE*avail/max*MSH_ZOOM*10)/10);
+  body.style.setProperty('--msh-fit',size+'px');
+  var zl=document.getElementById('msh-zlbl'); if(zl) zl.textContent=arNum(Math.round(MSH_ZOOM*100))+'٪';
+  /* السطر القصير فعلًا (آخر سورة/صفحة) في المنتصف زي المطبوع، والباقي مضبوط من الجانبين */
+  for(i=0;i<lines.length;i++){
+    lines[i].classList.toggle('short',(+body.getAttribute('data-pg')<=2)||lines[i].scrollWidth<avail*MSH_ZOOM*0.62); /* صفحتا الفاتحة وأول البقرة في المنتصف زي المطبوع */
+  }
+}
+window.addEventListener('resize',function(){ if(document.getElementById('mshbody'))mshFitPage(); });
 function lastWordOf(ay,txt){
   var toks=String(txt||'').split(/\s+/).filter(function(x){return x&&!isMarkTok(x);});
   return toks.length;
@@ -1968,7 +2016,7 @@ function viewMushaf(arg){
          (page>1?'<a class="btn ghost" href="#/mushaf/'+(page-1)+'">الصفحة السابقة</a>':'<span></span>')+
          (page<PG.length?'<a class="btn ghost" href="#/mushaf/'+(page+1)+'">الصفحة التالية</a>':'<span></span>')+
          '</div>';
-      h+='<div class="note">وضع المصحف: تقسيم الصفحات هو تقسيم مصحف المدينة (٦٠٤ صفحة)، لكن ده <b>ستايل قراءة</b> — علامات آيات وعناوين سور وأرقام صفحات — مش تخطيط الصفحة المطبوعة سطر بسطر. دوس على أي كلمة تسمع نطقها، وعلى رقم الآية تفتح تفسيرها.</div>';
+      h+='<div class="note">وضع المصحف: تقسيم الصفحات هو تقسيم مصحف المدينة (٦٠٤ صفحة)، لكن ده <b>ستايل قراءة</b> — علامات آيات وعناوين سور وأرقام صفحات — مش تخطيط الصفحة المطبوعة سطر بسطر. دوس على أي كلمة يجيب نطقها وتفسير آيتها، وعلى رقم الآية يفتح التفسير. وكبّر الصفحة بأزرار التكبير، وبدّل المصحف أو الرواية من فوق.</div>';
       appEl.innerHTML=h;
       window.scrollTo(0,0);
     }).catch(fail);
@@ -2102,6 +2150,32 @@ function openAyah(sid,idx){
       var e=document.getElementById('tf'); if(!e) return;
       e.classList.remove('load');
       e.textContent = (txt2 || 'التفسير مش متاح دلوقتي.').replace(/\s*[-–—]\s*$/,'');
+    }).catch(function(){
+      var e=document.getElementById('tf');
+      if(e){ e.classList.remove('load'); e.textContent='التفسير لسه بيتحمّل — محتاج اتصال بالإنترنت أول مرة، وبعدها بيتخزن.'; }
+    });
+    });
+  });
+}
+function openWordSheet(sid,idx,w,word){
+  qmeta().then(function(Q){
+    var m=Q.meta[sid-1];
+    return surahText(sid).then(function(ay){
+    var txt=ay[idx-1];
+    sheetEl.hidden=false;
+    sheetEl.innerHTML='<div class="sheet-in"><button class="sheet-x" data-act="closesheet">'+IC.close+'</button>'+
+      '<div class="tiny muted">سورة '+esc(m.name)+' — الآية '+arNum(idx)+'</div>'+
+      '<div class="at" style="text-align:center;font-size:34px">'+esc(word)+'</div>'+
+      '<button class="btn" id="ws-play" style="width:100%">🔊 اسمع نطق الكلمة</button>'+
+      '<div class="at" style="margin-top:12px">'+esc(txt)+' <span class="an">'+arNum(idx)+'</span></div>'+
+      '<h4>معنى الكلمة في سياق الآية — التفسير الميسر</h4><div class="tf load" id="tf">بجيب التفسير…</div>'+
+      '<div class="src">تفسير «الميسر في تفسير القرآن الكريم» — مجمع الملك فهد لطباعة المصحف الشريف.</div></div>';
+    var pb=document.getElementById('ws-play');
+    if(pb) pb.onclick=function(){ waPlay(sid,idx,w,null); };
+    tafsirFor(sid,idx).then(function(txt2){
+      var e=document.getElementById('tf'); if(!e) return;
+      e.classList.remove('load');
+      e.textContent=(txt2||'التفسير مش متاح دلوقتي.').replace(/\s*[-–—]\s*$/,'');
     }).catch(function(){
       var e=document.getElementById('tf');
       if(e){ e.classList.remove('load'); e.textContent='التفسير لسه بيتحمّل — محتاج اتصال بالإنترنت أول مرة، وبعدها بيتخزن.'; }
@@ -6177,7 +6251,10 @@ document.addEventListener('click',function(e){
     return;
   }
   var wd=e.target.closest('.qtext .w, .msh-ln .w');
-  if(wd){ waPlay(+wd.getAttribute('data-sid'),+wd.getAttribute('data-i'),+wd.getAttribute('data-w'),wd); return; }
+  if(wd){
+    if(wd.closest('.msh-ln')) openWordSheet(+wd.getAttribute('data-sid'),+wd.getAttribute('data-i'),+wd.getAttribute('data-w'),wd.textContent);
+    else waPlay(+wd.getAttribute('data-sid'),+wd.getAttribute('data-i'),+wd.getAttribute('data-w'),wd);
+    return; }
   var ay=e.target.closest('.ayah');
   if(ay){ openAyah(+ay.getAttribute('data-sid'),+ay.getAttribute('data-i')); }
 });

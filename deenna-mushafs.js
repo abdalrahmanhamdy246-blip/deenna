@@ -15,6 +15,20 @@ var TYPES={
  tajweed:{name:'مصحف التجويد الملون',desc:'نفس صفحات مصحف المدينة، بس أحكام التجويد ملونة عشان تساعدك في التلاوة والتعلم.'}
 };
 var THEMES={light:'فاتح — ورق أبيض',dark:'داكن — مريح للعين بالليل'};
+/* v209: روايات مصحف المدينة بصور الصفحات المطبوعة (مجمع الملك فهد) عبر مشروع
+   motakafi-mushaf المفتوح على Cloudflare Pages. كل رواية ٦٠٤ صفحة بتقسيمها هي،
+   ورقم الصفحة مش واحد بين الروايات. محتاجة إنترنت. */
+var RIW={
+ warsh:{name:'ورش عن نافع',pages:604},
+ qalun:{name:'قالون عن نافع',pages:604},
+ shubah:{name:'شعبة عن عاصم',pages:604},
+ duri:{name:'الدوري عن أبي عمرو',pages:604},
+ susi:{name:'السوسي عن أبي عمرو',pages:604},
+ 'warsh-mashriqi':{name:'ورش بالنقط المشرقي (المصحف الجزائري)',pages:606}
+};
+function riwUrl(slug,page){var p=String(page);while(p.length<3)p='0'+p;
+ return 'https://motakafi-mushaf.pages.dev/images/'+slug+'/'+p+'.webp';}
+var RIW_SRC='<div class="note">صفحات الروايات من طبعات مصحف المدينة لمجمع الملك فهد لطباعة المصحف الشريف، مستضافة مفتوحة عبر مشروع motakafi-mushaf على GitHub/Cloudflare Pages من غير تعديل في النص. كل رواية بتقسيم صفحاتها هي (٦٠٤ صفحة)، فرقم الصفحة بيختلف من رواية للتانية. الصفحات المصورة محتاجة إنترنت، ومصحف ديننا النصي (حفص) شغال أوفلاين وفيه التفسير ونطق الكلمات.</div>';
 function urls(type,theme,page){
  return ['https://raw.githubusercontent.com/SakinaDevGroup/'+REPO[type]+'/main/'+theme+'/p'+page+'.png',
          'https://cdn.jsdelivr.net/gh/SakinaDevGroup/'+REPO[type]+'@main/'+theme+'/p'+page+'.png'];
@@ -33,7 +47,14 @@ function viewList(){
      '<span><span class="t">'+(type==='tajweed'?'🎨 ':'🕌 ')+TYPES[type].name+' — '+THEMES[theme]+'</span><br><span class="s">'+TYPES[type].desc+'</span></span><span class="chev">‹</span></a>';
   });
  });
- h+=SRC;
+ h+='<div class="sc-h">روايات مصحف المدينة — صفحات مطبوعة</div>';
+ Object.keys(RIW).forEach(function(slug){
+  var rp=Math.min(RIW[slug].pages,p);
+  h+='<a class="row card" href="#/mushaf-page/riw-'+slug+'/'+rp+'" style="text-decoration:none;color:inherit;align-items:center">'+
+    '<img src="'+riwUrl(slug,1)+'" alt="" loading="lazy" style="width:52px;height:76px;object-fit:cover;border-radius:8px;border:1px solid rgba(128,128,128,.35);flex:none" onerror="this.style.display=\'none\'">'+
+    '<span><span class="t">🕌 مصحف المدينة — '+RIW[slug].name+'</span><br><span class="s">صفحات الطبعة المدنية زي المطبوع، '+ar(RIW[slug].pages)+' صفحة. محتاج إنترنت.</span></span><span class="chev">‹</span></a>';
+ });
+ h+=SRC+RIW_SRC;
  app().innerHTML=h;
 }
 
@@ -51,6 +72,7 @@ function loadSurahs(cb){
 }
 
 function viewPage(kind,page){
+ if(kind.indexOf('riw-')===0)return viewRiwaya(kind.slice(4),page);
  var parts=kind.split('-'),type=parts[0],theme=parts[1];
  if(!TYPES[type]||!THEMES[theme]){location.hash='#/mushafs';return}
  page=Math.min(604,Math.max(1,+page||1));
@@ -68,7 +90,9 @@ function viewPage(kind,page){
     '<div id="mf-wrap" style="overflow:auto;border-radius:10px"><img id="mf-img" alt="صفحة '+ar(page)+' من '+esc(TYPES[type].name)+'" '+
     'style="width:100%;height:auto;display:block" src="'+u[0]+'"></div>'+
     '<div style="display:flex;gap:8px;margin-top:10px">'+
-    '<button class="btn ghost" id="mf-zoom" style="flex:1">🔍 تكبير</button>'+
+    '<button class="btn ghost" id="mf-zout" style="flex:1">➖ تصغير</button>'+
+    '<span class="small" id="mf-zlbl" style="align-self:center">١٠٠٪</span>'+
+    '<button class="btn ghost" id="mf-zin" style="flex:1">➕ تكبير</button>'+
     '<a class="btn ghost" style="flex:1;text-align:center;text-decoration:none" href="#/mushafs">كل المصاحف</a></div></div>';
  h+='<div style="display:flex;gap:8px;margin:12px 0">'+
     navBtn('‹ الصفحة اللي قبلها',page-1,page<=1)+
@@ -86,9 +110,13 @@ function viewPage(kind,page){
    else{msg.innerHTML='مش قادر أجيب الصفحة دي دلوقتي — اتأكد من الإنترنت وجرّب تاني، أو افتح مصحف ديننا الأصلي الأوفلاين.';img.style.display='none';}};
  if(img.complete&&img.naturalWidth)msg.textContent='';
  [page-1,page+1].forEach(function(pg){if(pg>=1&&pg<=604){var i=new Image();i.src=urls(type,theme,pg)[0];}});
- var zoom=false;
- document.getElementById('mf-zoom').onclick=function(){zoom=!zoom;
-   img.style.width=zoom?'200%':'100%';this.textContent=zoom?'🔍 تصغير':'🔍 تكبير';};
+ var zoom=1;
+ function setZoom(z){zoom=Math.min(3,Math.max(1,Math.round(z*100)/100));
+   img.style.width=(zoom*100)+'%';
+   document.getElementById('mf-zlbl').textContent=ar(Math.round(zoom*100))+'٪';}
+ document.getElementById('mf-zin').onclick=function(){setZoom(zoom+0.5);};
+ document.getElementById('mf-zout').onclick=function(){setZoom(zoom-0.5);};
+ img.ondblclick=function(){setZoom(zoom>1?1:2);};
  document.getElementById('mf-go').onclick=function(){
    var v=+document.getElementById('mf-pg').value;
    if(v>=1&&v<=604)location.hash='#/mushaf-page/'+kind+'/'+v;};
@@ -99,6 +127,52 @@ function viewPage(kind,page){
      return '<option value="'+s.page+'">'+ar(s.n)+' — سورة '+esc(s.name)+' · صفحة '+ar(s.page)+'</option>'}).join('');
    sel.onchange=function(){if(sel.value)location.hash='#/mushaf-page/'+kind+'/'+sel.value;};
  });
+}
+
+function viewRiwaya(slug,page){
+ var R=RIW[slug]; if(!R){location.hash='#/mushafs';return}
+ page=Math.min(R.pages,Math.max(1,+page||1));
+ store('deenna.mushafPage',Math.min(604,page));
+ function navBtn(label,pg,dis){return dis?'<span class="btn ghost" style="opacity:.4;text-align:center">'+label+'</span>':
+   '<a class="btn ghost" style="text-align:center;text-decoration:none" href="#/mushaf-page/riw-'+slug+'/'+pg+'">'+label+'</a>'}
+ var h=head('مصحف المدينة — '+R.name,'صفحة '+ar(page)+' من '+ar(R.pages)+' · تقسيم صفحات الرواية دي نفسها');
+ h+='<div class="msh-sel"><a class="chip" href="#/mushaf/'+Math.min(604,page)+'">📖 ديننا — حفص</a>'+
+    '<a class="chip" href="#/mushaf-page/madani-dark/'+Math.min(604,page)+'">🕌 المدينة مطبوع</a>';
+ Object.keys(RIW).forEach(function(k){
+   h+='<a class="chip'+(k===slug?' on':'')+'" href="#/mushaf-page/riw-'+k+'/'+Math.min(RIW[k].pages,page)+'">'+RIW[k].name.split(' (')[0]+'</a>';});
+ h+='</div>';
+ h+='<div class="card" style="padding:10px"><div class="small" id="mf-msg">⏳ بنجيب الصفحة…</div>'+
+    '<div id="mf-wrap" style="overflow:auto;border-radius:10px"><img id="mf-img" alt="صفحة '+ar(page)+' من مصحف '+esc(R.name)+'" '+
+    'style="width:100%;height:auto;display:block" src="'+riwUrl(slug,page)+'"></div>'+
+    '<div style="display:flex;gap:8px;margin-top:10px">'+
+    '<button class="btn ghost" id="mf-zout" style="flex:1">➖ تصغير</button>'+
+    '<span class="small" id="mf-zlbl" style="align-self:center">١٠٠٪</span>'+
+    '<button class="btn ghost" id="mf-zin" style="flex:1">➕ تكبير</button>'+
+    '<a class="btn ghost" style="flex:1;text-align:center;text-decoration:none" href="#/mushafs">كل المصاحف</a></div></div>';
+ h+='<div style="display:flex;gap:8px;margin:12px 0">'+
+    navBtn('‹ الصفحة اللي قبلها',page-1,page<=1)+
+    '<span style="align-self:center" class="small">'+ar(page)+' / '+ar(R.pages)+'</span>'+
+    navBtn('الصفحة اللي بعدها ›',page+1,page>=R.pages)+'</div>';
+ h+='<div class="card"><label class="small">روح لصفحة (١–'+ar(R.pages)+') <input id="mf-pg" type="number" min="1" max="'+R.pages+'" value="'+page+'" style="width:90px"></label> '+
+    '<button class="btn" id="mf-go">روح</button>'+
+    '<div class="small" style="margin-top:8px">للتفسير ومعنى الكلمة ونطقها افتح «مصحف ديننا — حفص» ودوس على الكلمة.</div></div>';
+ h+=RIW_SRC;
+ app().innerHTML=h;
+ var img=document.getElementById('mf-img'),msg=document.getElementById('mf-msg');
+ img.onload=function(){msg.textContent='';};
+ img.onerror=function(){msg.innerHTML='مش قادر أجيب الصفحة دي دلوقتي — اتأكد من الإنترنت وجرّب تاني، أو افتح مصحف ديننا الأصلي الأوفلاين.';img.style.display='none';};
+ if(img.complete&&img.naturalWidth)msg.textContent='';
+ [page-1,page+1].forEach(function(pg){if(pg>=1&&pg<=R.pages){var i=new Image();i.src=riwUrl(slug,pg);}});
+ var zoom=1;
+ function setZoom(z){zoom=Math.min(3,Math.max(1,Math.round(z*100)/100));
+   img.style.width=(zoom*100)+'%';
+   document.getElementById('mf-zlbl').textContent=ar(Math.round(zoom*100))+'٪';}
+ document.getElementById('mf-zin').onclick=function(){setZoom(zoom+0.5);};
+ document.getElementById('mf-zout').onclick=function(){setZoom(zoom-0.5);};
+ img.ondblclick=function(){setZoom(zoom>1?1:2);};
+ document.getElementById('mf-go').onclick=function(){
+   var v=+document.getElementById('mf-pg').value;
+   if(v>=1&&v<=R.pages)location.hash='#/mushaf-page/riw-'+slug+'/'+v;};
 }
 
 function render(){
