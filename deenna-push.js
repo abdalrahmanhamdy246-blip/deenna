@@ -183,7 +183,7 @@
     if (window.Notification && Notification.permission === 'denied') return 'denied';
     return isOn() ? 'on' : 'off';
   }
-  var NOTE = 'هيوصلك تنبيه بوقت كل صلاة، وتنبيه قبلها بربع ساعة، وتنبيه بالصيام قبلها بيوم. تنبيه مهم: صوت الأذان بيشتغل والتطبيق مفتوح بس، وتنبيهات Push ممكن تتأخر أو ما توصلش حسب المتصفح والنظام وتوفير البطارية — ما تعتمدش عليها لوحدها. تثبيت التطبيق على الشاشة الرئيسية بيحسّن فرص الوصول، وعلى آيفون هو شرط التنبيهات.';
+  var NOTE = 'هيوصلك تنبيه بوقت كل صلاة، وتنبيه قبلها بربع ساعة، وتنبيه بالصيام قبلها بيوم.';
   var flash = '';
   function adhkarRow(label, key, on) {
     return '<div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:10px">' +
@@ -212,7 +212,7 @@
     /* في نسخة الأندرويد الإشعارات بقت أصلية جوه التطبيق — مفيش كارت هنا خالص */
     if (isNativeApp()) return '';
     if (st === 'unsupported') {
-      body = '<div class="note">المتصفح ده مش بيدعم تنبيهات Push. صوت الأذان بيشتغل والتطبيق مفتوح بس — ثبّت التطبيق على الشاشة الرئيسية وجرّب من متصفح بيدعم التنبيهات.</div>';
+      body = '<div class="note">المتصفح ده مش بيدعم تنبيهات Push — ثبّت التطبيق على الشاشة الرئيسية وجرّب من متصفح بيدعم التنبيهات.</div>';
       var installU = '<button class="btn ghost wide" style="margin-top:10px" data-act="install">ثبّت التطبيق على الشاشة الرئيسية</button>' +
         '<div class="note">آيفون: سفاري ← زر المشاركة ← «إضافة إلى الشاشة الرئيسية» ← «إضافة»، وبعدين افتحه من الأيقونة وفعّل التنبيهات.</div>';
       return '<div class="card" id="pushCard"><div class="card-h"><span class="dot"></span>تنبيهات المواقيت</div><div id="pushBody">' + body + installU + '</div></div>';
@@ -233,8 +233,7 @@
         '<div class="note">' + NOTE + '</div>';
     }
     var msg = flash ? '<div class="note" style="color:#b3261e">' + flash + '</div>' : '';
-    var install = '<div class="caveat">تنبيه مهم: صوت الأذان بيشتغل والتطبيق مفتوح بس، وتنبيهات Push ممكن تتأخر أو ما توصلش حسب المتصفح والنظام وتوفير البطارية — ما تعتمدش عليها لوحدها.</div>' +
-      '<button class="btn ghost wide" style="margin-top:10px" data-act="install">ثبّت التطبيق على الشاشة الرئيسية</button>' +
+    var install = '<button class="btn ghost wide" style="margin-top:10px" data-act="install">ثبّت التطبيق على الشاشة الرئيسية</button>' +
       '<div class="note">آيفون: سفاري ← زر المشاركة ← «إضافة إلى الشاشة الرئيسية» ← «إضافة»، وبعدين افتحه من الأيقونة وفعّل التنبيهات.</div>';
     return '<div class="card" id="pushCard"><div class="card-h"><span class="dot"></span>تنبيهات المواقيت</div>' +
       '<div id="pushBody">' + msg + body + install + '</div></div>';

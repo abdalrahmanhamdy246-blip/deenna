@@ -724,7 +724,7 @@ function viewNotifications(){
   var h=topbar('التنبيهات والأذان','كل التنبيهات في مكان واحد',{back:true});
   h+='<div class="card"><div class="card-h"><span class="dot"></span>حالة الأذونات</div>'+
      '<div class="small">'+permTxt+'</div>'+
-     '<div class="small" style="margin-top:6px">'+(native?'أنت جوه نسخة الأندرويد: التنبيهات والأذان بيشتغلوا من الموبايل نفسه والتطبيق مقفول، بشرط أذونات الإشعارات والمنبهات الدقيقة والبطارية.':'من المتصفح: التذكيرات بتشتغل والتطبيق مفتوح، وتنبيهات Push حسب دعم المتصفح. التشغيل والتطبيق مقفول بيكون من نسخة الأندرويد.')+'</div>'+
+     '<div class="small" style="margin-top:6px">'+(native?'أنت جوه نسخة الأندرويد: التنبيهات والأذان بيشتغلوا من الموبايل نفسه والتطبيق مقفول، بشرط أذونات الإشعارات والمنبهات الدقيقة والبطارية.':'من المتصفح: فعّل التنبيهات من صفحة الصلاة.')+'</div>'+
      '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px">'+
      (perm==='default'?'<button class="btn" data-act="notif-perm">فعّل إشعارات النظام</button>':'')+
      (native?'<button class="btn" data-act="notif-native">افتح إعدادات أندرويد للتنبيهات</button>':'')+
@@ -744,7 +744,7 @@ function viewNotifications(){
      notifRow('evening','أذكار المساء','بعد العصر بنص ساعة',flagGet('deenna.push.evening',true))+
      notifRow('fasting','تنبيه الصيام','الليلة اللي قبل يوم الصيام السنة',flagGet('deenna.push.fasting',true))+
      '</div>';
-  h+='<div class="note">أي تغيير هنا بيتحفظ على جهازك وبيتزامن مع نسخة الأندرويد. صوت الأذان من المتصفح بيشتغل والتطبيق مفتوح بس.</div>';
+  h+='<div class="note">أي تغيير هنا بيتحفظ على جهازك وبيتزامن مع نسخة الأندرويد.</div>';
   appEl.innerHTML=h;
 }
 function homeWirdCard(){
@@ -3323,7 +3323,6 @@ function viewSettings(){
      '<div style="font-family:var(--font-quran);font-size:'+(S.dhsize||19)+'px;line-height:2.6;padding:10px 12px;border-radius:12px;background:var(--surface-2);margin:2px 0 4px">سُبْحَانَ اللَّهِ وَبِحَمْدِهِ، سُبْحَانَ اللَّهِ الْعَظِيمِ<div style="font-family:var(--font-ui);font-size:11px;color:var(--ink-3);margin-top:2px">متفق عليه</div></div></div>';
   h+='<div class="card"><div class="card-h"><span class="dot"></span>صوت الأذان</div>'+
      '<div class="small">أذان كامل بصوت مؤذن حقيقي، محفوظ جوه التطبيق.</div>'+
-     '<div class="caveat"><b>تنبيه مهم:</b> صوت الأذان بيشتغل والتطبيق مفتوح بس. تنبيهات Push (من صفحة الصلاة) ممكن تتأخر أو ما توصلش حسب المتصفح ونظام التشغيل وتوفير البطارية — ما تعتمدش عليها لوحدها لصلاة الفجر. تثبيت التطبيق على الشاشة الرئيسية بيحسّن فرص وصول التنبيهات، وعلى آيفون هو شرط لتشغيلها.</div>'+
      '<button class="btn ghost wide" style="margin-top:10px" data-act="install">ثبّت التطبيق على الشاشة الرئيسية</button>'+
      '<div class="note">آيفون: افتح في سفاري ← زر المشاركة ← «إضافة إلى الشاشة الرئيسية» ← «إضافة»، وبعدين افتحه من الأيقونة وفعّل التنبيهات من صفحة الصلاة.</div>'+
      '<div class="row"><span><span class="t">الأذان وقت الصلاة</span><br><span class="s">بيتشغّل أول ما يدخل الوقت</span></span>'+
@@ -3348,7 +3347,6 @@ function viewSettings(){
      '<div class="note">النهاردة بالتعديل الحالي: '+hijriTxt()+' — وبيتطبق على الرئيسية والصلاة وتقويم الصيام والمناسبات.</div></div>';
   h+='<div class="card"><div class="card-h"><span class="dot"></span>التثبيت</div>'+
      '<div class="small">ثبّت ديننا كتطبيق ويب (PWA) على الشاشة الرئيسية: بيفتح بسرعة، وبيشتغل أوفلاين في أجزاء كبيرة، وهو شرط تنبيهات آيفون.</div>'+
-     '<div class="caveat">حتى بعد التثبيت: صوت الأذان بيشتغل والتطبيق مفتوح بس، وتنبيهات Push ممكن تتأخر حسب النظام وتوفير البطارية.</div>'+
      '<div style="margin-top:10px"><button class="btn wide" data-act="install">ثبّت التطبيق</button></div>'+
      '<div class="src" style="margin-top:8px">آيفون: افتح في سفاري ← زر المشاركة ← «إضافة إلى الشاشة الرئيسية» ← «إضافة». أندرويد/كمبيوتر: لو ما ظهرش زرار التثبيت، من قائمة المتصفح اختار «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية».</div>'+
      '<div style="margin-top:10px"><button class="btn wide" data-act="apkpage">📱 نسخة الأندرويد على Uptodown</button></div></div>';
