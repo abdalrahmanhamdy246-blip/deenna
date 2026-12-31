@@ -5992,7 +5992,7 @@ document.addEventListener('click',function(e){
   var t=e.target.closest('[data-act]');
   if(t){
     var act=t.getAttribute('data-act');
-    if(act==='back'){ if(history.length>1) history.back(); else location.hash='#/home'; return; }
+    if(act==='back'){ if(window.deennaGoBack) deennaGoBack(); else location.hash='#/home'; return; }
     if(act==='autoscroll'){ AS.on?asStop():asStart(); return; }
     if(act==='asspeed'){ var si=AS_STEPS.indexOf(asSpeed()); S.asSpeed=AS_STEPS[(si+1)%AS_STEPS.length]; saveS(); asPaint(); toast('سرعة التمرير: '+asLabel()); return; }
     if(act==='qsmode'){ QS.mode=t.getAttribute('data-m'); var hi=document.getElementById('qshint'); if(hi) hi.textContent=QS_HINT[QS.mode];
