@@ -2204,6 +2204,11 @@ function closeSheet(){ sheetEl.hidden=true; sheetEl.innerHTML=''; MUH_DAY=null; 
 function adhkarData(){ return data('adhkar').then(function(A){ try{ A.forEach(function(d){ if(d.title==='أذكار الآذان') d.title='أذكار الأذان'; }); }catch(e){} return A; }); }
 var adhkarSearch='';
 function adhDoneCount(d){ var n=0; for(var i=0;i<d.items.length;i++) if(dhikrState(d.id,i)>=d.items[i].c) n++; return n; }
+/* v212: ترتيب العرض واحد في كل الحسابات (أذكار المائة مرة آخرًا)،
+   والإكمال بيتحسب من كل الأذكار مش من موضع آخر ذكر. */
+function doorOrder(d){ var order=[],late=[],j; for(j=0;j<d.items.length;j++){ (d.items[j].c>=100?late:order).push(j); } return order.concat(late); }
+function doorRemainingPos(d){ var order=doorOrder(d),out=[],k; for(k=0;k<order.length;k++) if(dhikrState(d.id,order[k])<d.items[order[k]].c) out.push(k); return out; }
+function doorAllDone(d){ return d.items.length>0 && adhDoneCount(d)>=d.items.length; }
 function viewAdhkar(){
   navBar('adhkar');
   loader('بجيب الأذكار…');
@@ -2343,9 +2348,7 @@ function viewDoor(id){
     var d=null;
     for(var i=0;i<A.length;i++) if(A[i].id===id) d=A[i];
     if(!d){ location.hash='#/adhkar'; return; }
-    var order=[], late=[], j;
-    for(j=0;j<d.items.length;j++){ (d.items[j].c>=100?late:order).push(j); }
-    order=order.concat(late);
+    var order=doorOrder(d);
     var tot=order.length;
     var pos=doorPos[id];
     if(pos==null || pos<0 || pos>=tot){
@@ -2356,6 +2359,7 @@ function viewDoor(id){
     var jj=order[pos], it=d.items[jj], v=dhikrState(id,jj), done=v>=it.c;
     var doneN=0; for(var q2=0;q2<tot;q2++) if(dhikrState(id,order[q2])>=d.items[order[q2]].c) doneN++;
     var allDone=doneN>=tot;
+    var remainPos=doorRemainingPos(d);
     var off=(119.4*(1-(it.c?Math.min(1,v/it.c):0))).toFixed(1);
     var h=topbar(d.title,'',{back:true});
     h+=adhTabs(id===29?'morning':id===30?'evening':id===25?'prayer':'');
@@ -2381,7 +2385,9 @@ function viewDoor(id){
       '<button class="btn ghost" type="button" id="dhprev" '+(pos>0?'':'disabled')+'>السابق</button>'+
       (pos<tot-1
         ? '<button class="btn primary dhnext" type="button" id="dhnext">الذكر اللي بعده ‹</button>'
-        : '<a class="btn primary dhnext" href="#/adhkar">خلصت المجموعة · رجوع للأذكار</a>')+
+        : (allDone
+          ? '<a class="btn primary dhnext" href="#/adhkar">خلصت المجموعة ✓ · رجوع للأذكار</a>'
+          : '<button class="btn primary dhnext" type="button" id="dhremain">باقي '+arNum(remainPos.length)+' ذكر لسه ما خلصش — روح لأول ذكر ناقص</button>'))+
       '</div>';
     h+='<details class="dhall"><summary>كل أذكار الباب ('+arNum(tot)+') — اختار ذكر</summary><div class="dhall-list">';
     for(var k=0;k<tot;k++){
@@ -2398,6 +2404,7 @@ function viewDoor(id){
     function go(npos){ doorPos[id]=Math.max(0,Math.min(tot-1,npos)); viewDoor(id); window.scrollTo(0,0); }
     var nb=document.getElementById('dhnext'); if(nb) nb.addEventListener('click',function(){ go(pos+1); });
     var pb=document.getElementById('dhprev'); if(pb) pb.addEventListener('click',function(){ go(pos-1); });
+    var rb=document.getElementById('dhremain'); if(rb) rb.addEventListener('click',function(){ if(remainPos.length) go(remainPos[0]); });
     var jumps=appEl.querySelectorAll('.dhjump');
     for(var m=0;m<jumps.length;m++) jumps[m].addEventListener('click',function(){ go(+this.getAttribute('data-pos')); });
   }).catch(fail);
@@ -5857,12 +5864,13 @@ function dhikrPaint(door,idx,c){
   var ctls=document.querySelectorAll('[data-act="dhundo"][data-door="'+door+'"][data-idx="'+idx+'"],[data-act="dhreset"][data-door="'+door+'"][data-idx="'+idx+'"]');
   for(var i=0;i<ctls.length;i++) ctls[i].disabled=!(v>0);
   var prog=document.querySelector('.doorbar .prog');
-  if(prog && curDoor===door){
+  if(prog){
     adhkarData().then(function(A){
       var d=null,j,done=0;
       for(j=0;j<A.length;j++) if(A[j].id===door) d=A[j];
       if(!d) return;
       for(j=0;j<d.items.length;j++) if(dhikrState(door,j)>=d.items[j].c) done++;
+      curDoor=(done>=d.items.length)?null:door;
       prog.innerHTML='خلصت <b class="num">'+arNum(done)+'</b> من <b class="num">'+arNum(d.items.length)+'</b> ذكر النهاردة';
     });
   }
@@ -5918,8 +5926,9 @@ function dhikrSetCheck(door){
     var d=null, i, j;
     for(i=0;i<A.length;i++) if(A[i].id===door) d=A[i];
     if(!d) return;
-    for(j=0;j<d.items.length;j++){ if(dhikrState(door,j)<d.items[j].c) return; }
+    for(j=0;j<d.items.length;j++){ if(dhikrState(door,j)<d.items[j].c){ curDoor=door; return; } }
     curDoor=null;
+    viewDoor(door);
     showSetDone(d.title);
   });
 }
@@ -5956,15 +5965,25 @@ function installHelp(){
     '</div>';
 }
 try{ window.__deennaInstall={help:installHelp,steps:installSteps,hasPrompt:function(){return !!deferredPrompt;}}; }catch(e){}
+var exitRemainPos=null;
 function askExit(target){
-  sheetEl.hidden=false;
-  sheetEl.innerHTML='<div class="sheet-in">'+
-    '<div class="dd-t">متأكد إنك عايز تخرج؟</div>'+
-    '<div class="dd-s">لسه ما خلصتش أذكار المجموعة. اللي عدّيته محفوظ، وتقدر ترجع تكمّل من نفس المكان.</div>'+
-    '<div style="display:flex;gap:8px;margin-top:16px">'+
-      '<button class="btn" data-act="exitok" data-href="'+esc(target)+'" style="flex:1">خروج</button>'+
-      '<button class="btn ghost" data-act="closesheet" style="flex:1">أكمل</button>'+
-    '</div></div>';
+  var door=curDoor;
+  adhkarData().then(function(A){
+    var d=null,i;
+    for(i=0;i<A.length;i++) if(A[i].id===door) d=A[i];
+    /* v212: لو المجموعة خلصت فعلًا مفيش تحذير خروج */
+    if(!d || doorAllDone(d)){ EXIT_OK=true; curDoor=null; location.hash=target; return; }
+    var remain=doorRemainingPos(d);
+    exitRemainPos=remain.length?remain[0]:null;
+    sheetEl.hidden=false;
+    sheetEl.innerHTML='<div class="sheet-in">'+
+      '<div class="dd-t">متأكد إنك عايز تخرج؟</div>'+
+      '<div class="dd-s">لسه باقي '+arNum(remain.length)+' ذكر ما خلصش في '+esc(d.title)+'. اللي عدّيته محفوظ، وتقدر ترجع تكمّل من نفس المكان.</div>'+
+      '<div style="display:flex;gap:8px;margin-top:16px">'+
+        '<button class="btn" data-act="exitok" data-href="'+esc(target)+'" style="flex:1">خروج</button>'+
+        '<button class="btn ghost" data-act="exitremain" style="flex:1">أكمل الذكر الناقص</button>'+
+      '</div></div>';
+  }).catch(function(){ EXIT_OK=true; curDoor=null; location.hash=target; });
 }
 document.addEventListener('click',function(e){
   try{
@@ -6087,6 +6106,7 @@ document.addEventListener('click',function(e){
     if(act==='dhreset'){ dhikrResetOne(+t.getAttribute('data-door'),+t.getAttribute('data-idx'),+t.getAttribute('data-c')); return; }
     if(act==='dhresetall'){ dhikrResetAll(+t.getAttribute('data-door')); return; }
     if(act==='exitok'){ EXIT_OK=true; closeSheet(); location.hash=(t.getAttribute('data-href')||'#/home'); return; }
+    if(act==='exitremain'){ var _d=curDoor; closeSheet(); if(_d!==null){ if(exitRemainPos!==null) doorPos[_d]=exitRemainPos; viewDoor(_d); window.scrollTo(0,0); } return; }
     if(act==='tbpreset'){ return; }
     if(act==='tbadd'){
       var txt=prompt('اكتب الذكر اللي عايز تضيفه');
