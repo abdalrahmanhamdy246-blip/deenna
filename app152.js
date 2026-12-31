@@ -1864,7 +1864,10 @@ function renderMushafPage(page,PG,Q){
   for(i=0;i<L.length;i++) for(j=0;j<L[i].length;j++) need[L[i][j][0]]=1;
   var sids=Object.keys(need);
   var jobs=sids.map(function(s){ return surahText(+s); });
+  jobs.push(data('qnav').catch(function(){return null;}));
   Promise.all(jobs).then(function(texts){
+    var QN=texts.pop(), RUB={};
+    if(QN&&QN.rub) for(var ri=0;ri<QN.rub.length;ri++) RUB[QN.rub[ri][0]+':'+QN.rub[ri][1]]=ri;
     var T={}; for(i=0;i<sids.length;i++) T[sids[i]]=texts[i];
     var _pp=mshPaperOn(), _pn=[], _k;
     for(_k=prow[1];_k<=prow[3];_k++) if(Q.meta[_k-1]) _pn.push('سورة '+Q.meta[_k-1].name);
@@ -1906,6 +1909,13 @@ function renderMushafPage(page,PG,Q){
         }
         /* الصافات ١٣٠: «إِلْ يَاسِينَ» كلمتين في النص وكلمة واحدة في عدّ السطور */
         if(s===37&&ay===130&&units.length===4){ units[2].w+=' '+units[3].w; units[2].m+=units[3].m; units.pop(); }
+        if(w1===1&&RUB[s+':'+ay]!==undefined){
+          var ridx=RUB[s+':'+ay], rord=['الأول','الثاني','الثالث','الرابع'][ridx%4], rhizb=Math.floor(ridx/4)+1;
+          var rlbl=(ridx%8===0)?('الجزء '+arNum(ridx/8+1)+' · الربع '+rord)
+                  :(ridx%4===0)?('الحزب '+arNum(rhizb)+' · الربع '+rord)
+                  :('الربع '+rord);
+          h+='<span class="rub-mark" data-rub="'+(ridx+1)+'">۞ '+rlbl+'</span> ';
+        }
         for(k=w1;k<=w2;k++){
           var u=units[k-1]; if(!u) continue;
           h+='<span class="w" data-sid="'+s+'" data-i="'+ay+'" data-w="'+k+'">'+esc(u.w)+'</span>'+(u.m?'<span class="msh-mk">'+esc(u.m)+'</span>':'')+' ';
@@ -1929,7 +1939,7 @@ function renderMushafPage(page,PG,Q){
        '</div>';
     h+='<div class="msh-jump"><label class="small">روح لصفحة (١–٦٠٤)</label><input id="msh-jump-pg" type="number" min="1" max="604" value="'+page+'"><button class="btn ghost" id="msh-jump-go">روح</button>'+
        '<a class="btn ghost" style="text-decoration:none" href="#/mushaf-page/madani-dark/'+page+'">🖼 صورة الصفحة المطبوعة</a></div>';
-    h+='<div class="note">دي صفحة مصحف المدينة بسطورها الحقيقية (٦٠٤ صفحة، ١٥ سطر للصفحة)، والخط بيتصغّر لوحده عشان كل سطر يفضل في مكانه من غير ما يتكسر. دوس على أي كلمة يجيب نطقها وتفسير آيتها، وعلى رقم الآية يفتح التفسير. وكبّر الصفحة بأزرار التكبير، وبدّل المصحف أو الرواية من فوق.</div>';
+    h+='<div class="note">دي صفحة مصحف المدينة بسطورها الحقيقية (٦٠٤ صفحة، ١٥ سطر للصفحة)، والخط بيتصغّر لوحده عشان كل سطر يفضل في مكانه من غير ما يتكسر. دوس على أي كلمة يجيب نطقها وتفسير آيتها، وعلى رقم الآية يفتح التفسير. وكبّر الصفحة بأزرار التكبير، وبدّل المصحف أو الرواية من فوق. وعلامة ۞ الذهبية عند بداية كل ربع وحزب وجزء.</div>';
     appEl.innerHTML=h;
     window.scrollTo(0,0);
     mshFitPage();
@@ -1948,13 +1958,17 @@ function mshFitPage(){
   var lines=body.querySelectorAll('.msh-ln'); if(!lines.length)return;
   var wrap=document.getElementById('mshzoomwrap'), pg=document.getElementById('mshpage');
   var BASE=24;
-  if(pg) pg.style.width=(MSH_ZOOM*100)+'%';
+  /* v211: نقيس على عرض ١٠٠٪ الأول، وبعدين نكبّر الخط والعرض بنفس النسبة
+     عشان كل ضغطة تكبير تكبّر فعليًا وما تقفش عند حد */
+  if(pg) pg.style.width='100%';
   body.style.setProperty('--msh-fit',BASE+'px');
-  var avail=body.clientWidth/MSH_ZOOM; if(!avail)return; /* عرض جسم الصفحة نفسه بعد خصم حواف الإطار */
+  var avail=body.clientWidth; if(!avail)return;
   var max=0,i,w;
   for(i=0;i<lines.length;i++){ w=lines[i].scrollWidth; if(w>max)max=w; }
   if(!max)return;
-  var size=Math.max(14,Math.floor(BASE*avail/max*MSH_ZOOM*10)/10);
+  var baseSize=Math.max(14,Math.floor(BASE*avail/max*10)/10);
+  if(pg) pg.style.width=(MSH_ZOOM*100)+'%';
+  var size=Math.round(baseSize*MSH_ZOOM*10)/10;
   body.style.setProperty('--msh-fit',size+'px');
   var zl=document.getElementById('msh-zlbl'); if(zl) zl.textContent=arNum(Math.round(MSH_ZOOM*100))+'٪';
   /* السطر القصير فعلًا (آخر سورة/صفحة) في المنتصف زي المطبوع، والباقي مضبوط من الجانبين */

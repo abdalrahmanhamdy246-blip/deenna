@@ -491,3 +491,7 @@ html[data-theme='dark'] .pg-juzh{color:#E2B55A}
 .msh-zoombar{display:flex;gap:8px;align-items:center;justify-content:center;margin-bottom:8px}
 .msh-zoombar .btn{flex:1}
 .msh-zoomwrap{overflow-x:auto;-webkit-overflow-scrolling:touch;border-radius:12px}
+
+/* v211: علامة الربع/الحزب/الجزء في المصحف النصي */
+.rub-mark{display:inline-block;vertical-align:middle;font-size:.52em;line-height:1.5;font-weight:700;color:#0d2b23;background:linear-gradient(180deg,#e2b55a,#c9974f);border-radius:999px;padding:1px 8px;margin:0 2px;white-space:nowrap}
+#mf-img{max-width:none!important}

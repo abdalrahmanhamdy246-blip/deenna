@@ -112,7 +112,7 @@ function viewPage(kind,page){
  h+=markBar(kind,page);
  h+='<div class="card" style="padding:10px"><div class="small" id="mf-msg">⏳ بنجيب الصفحة…</div>'+
     '<div id="mf-wrap" style="overflow:auto;border-radius:10px"><img id="mf-img" alt="صفحة '+ar(page)+' من '+esc(TYPES[type].name)+'" '+
-    'style="width:100%;height:auto;display:block" src="'+u[0]+'"></div>'+
+    'style="width:100%;max-width:none;height:auto;display:block" src="'+u[0]+'"></div>'+
     '<div style="display:flex;gap:8px;margin-top:10px">'+
     '<button class="btn ghost" id="mf-zout" style="flex:1">➖ تصغير</button>'+
     '<span class="small" id="mf-zlbl" style="align-self:center">١٠٠٪</span>'+
@@ -169,7 +169,7 @@ function viewRiwaya(slug,page){
  h+=markBar('riw-'+slug,page);
  h+='<div class="card" style="padding:10px"><div class="small" id="mf-msg">⏳ بنجيب الصفحة…</div>'+
     '<div id="mf-wrap" style="overflow:auto;border-radius:10px"><img id="mf-img" alt="صفحة '+ar(page)+' من مصحف '+esc(R.name)+'" '+
-    'style="width:100%;height:auto;display:block" src="'+riwUrl(slug,page)+'"></div>'+
+    'style="width:100%;max-width:none;height:auto;display:block" src="'+riwUrl(slug,page)+'"></div>'+
     '<div style="display:flex;gap:8px;margin-top:10px">'+
     '<button class="btn ghost" id="mf-zout" style="flex:1">➖ تصغير</button>'+
     '<span class="small" id="mf-zlbl" style="align-self:center">١٠٠٪</span>'+
