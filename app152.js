@@ -758,7 +758,7 @@ function homeWirdCard(){
     :(P.lastRead?{href:'#/quran/'+P.lastRead.s,label:'أكمل القراءة'}:{href:'#/quran',label:'ابدأ القراءة'});
   return '<div class="card wird-home"><div class="row" style="border-bottom:0;padding-bottom:2px">'+
     '<span><span class="t">ورد القرآن النهاردة</span><br><span class="s">'+
-    (cur>0?('سجلت '+arNum(cur)+' من '+arNum(tg)+' صفحة'):'لسه ما سجلتش ورد قرآن النهاردة — الهدف '+arNum(tg)+' صفحة')+
+    (cur>0?('سجلت '+khQFmt(cur,khQUnit(k))+' من '+khQFmt(tg,khQUnit(k))):'لسه ما سجلتش ورد قرآن النهاردة — الهدف '+khQFmt(tg,khQUnit(k)))+
     '</span></span><span class="wird-pct num">'+arNum(pct)+'٪</span></div>'+
     '<div class="wird-bar" aria-hidden="true"><span style="width:'+pct+'%"></span></div>'+
     '<div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap">'+
@@ -4519,6 +4519,20 @@ var KH_META = [
   { k:'istighfar', t:'الاستغفار',          u:'مرة',  ic:'beads',  pre:[33,100,300,1000] },
   { k:'dua',       t:'ورد الدعاء',         u:'دعوة', ic:'dua',    pre:[1,3,5,10] }
 ];
+/* ورد القرآن: الحساب الداخلي بالصفحات دائمًا (604 صفحة ÷ 30 جزءًا ≈ 20 صفحة للجزء، وربع الجزء ≈ 5 صفحات) */
+var KH_QUNITS={page:{t:'صفحات',one:'صفحة',pages:1,pre:[1,2,3,5,10]},rub:{t:'أرباع',one:'ربع',pages:5,pre:[1,2,3,4]},juz:{t:'أجزاء',one:'جزء',pages:20,pre:[1,2,3,5]}};
+function khQUnit(k){ return (k&&KH_QUNITS[k.qu])?k.qu:'page'; }
+function khQName(n,unit){
+  if(unit==='rub') return n===1?'ربع':(n===2?'ربعين':arNum(n)+' أرباع');
+  if(unit==='juz') return n===1?'جزء':(n===2?'جزئين':arNum(n)+' أجزاء');
+  return arNum(n)+' صفحة';
+}
+function khQFmt(pages,unit){
+  if(unit==='page') return arNum(pages)+' صفحة';
+  var per=KH_QUNITS[unit].pages, n=pages/per;
+  var label=(n===Math.floor(n))?khQName(n,unit):(arNum(Math.round(n*10)/10)+' '+KH_QUNITS[unit].one);
+  return label+' ('+arNum(pages)+' صفحة)';
+}
 function khState(){
   var tk=todayKey(), k=P.khamsa;
   if(!k || typeof k!=='object'){ k={d:tk,t:{},c:{}}; }
@@ -4530,6 +4544,7 @@ function khState(){
     if(!(m.k in k.c)) k.c[m.k]=0;
   }
   if(k.d!==tk){ k.d=tk; for(i=0;i<KH_META.length;i++) k.c[KH_META[i].k]=0; }
+  if(!KH_QUNITS[k.qu]) k.qu='page';
   P.khamsa=k;
   return k;
 }
@@ -4556,26 +4571,37 @@ function viewKhamsa(){
        '<div class="row" style="border-bottom:0;padding-bottom:4px">'+
          '<span class="ic">'+(IC[m.ic]||'')+'</span>'+
          '<span style="flex:1;min-width:0"><span class="t">'+esc(m.t)+'</span>'+
-         '<span class="s">الهدف: '+arNum(tg)+' '+esc(m.u)+(full?' — خلص ✓':'')+'</span></span>'+
+         '<span class="s">الهدف: '+(m.k==='quran'?khQFmt(tg,khQUnit(k)):arNum(tg)+' '+esc(m.u))+(full?' — خلص ✓':'')+'</span></span>'+
          '<span style="font-family:var(--font-num);font-weight:700;color:'+(full?'var(--emerald-ink)':'var(--gold-ink)')+'" dir="ltr">'+pctOf(cur,tg)+'%</span></div>'+
        '<div style="height:7px;border-radius:99px;background:rgba(18,63,53,.10);overflow:hidden;margin:4px 2px 10px">'+
          '<div style="height:100%;width:'+p+'%;background:'+(full?'var(--emerald)':'linear-gradient(90deg,var(--gold),#EBD3A3)')+';border-radius:99px"></div></div>'+
+       (m.k==='quran'?('<div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:10px"><span class="tiny muted">الوحدة:</span>'+
+         ['page','rub','juz'].map(function(u){return '<button class="btn '+(khQUnit(k)===u?'':'ghost')+'" style="padding:4px 14px;font-size:var(--fs-12)" data-act="khqunit" data-v="'+u+'">'+KH_QUNITS[u].t+'</button>';}).join('')+'</div>'):'')+
        '<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">'+
-         '<button class="btn" data-act="khadd" data-k="'+m.k+'" data-v="1" style="flex:1">+ '+arNum(1)+' '+esc(m.u)+'</button>'+
+         (m.k==='quran'&&khQUnit(k)!=='page'?'<button class="btn" data-act="khadd" data-k="quran" data-v="'+KH_QUNITS[khQUnit(k)].pages+'" style="flex:1">+ '+KH_QUNITS[khQUnit(k)].one+'</button>':'')+
+         '<button class="btn '+(m.k==='quran'&&khQUnit(k)!=='page'?'ghost':'')+'" data-act="khadd" data-k="'+m.k+'" data-v="1" style="flex:1">+ '+arNum(1)+' '+esc(m.u)+'</button>'+
          (m.k==='quran'?'':'<button class="btn ghost" data-act="khadd" data-k="'+m.k+'" data-v="10">+ '+arNum(10)+'</button>')+
          '<button class="btn ghost" data-act="khundo" data-k="'+m.k+'">تراجع</button>'+
        '</div>'+
        '<div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:10px">'+
          '<span class="tiny muted" style="margin-inline-end:2px">غيّر الهدف:</span>';
-    for(var j=0;j<m.pre.length;j++){
-      var v=m.pre[j];
-      h+='<button class="btn '+(v===k.t[m.k]?'':'ghost')+'" style="padding:4px 12px;font-size:var(--fs-12)" data-act="khtarget" data-k="'+m.k+'" data-v="'+v+'">'+arNum(v)+'</button>';
+    if(m.k==='quran'){
+      var qu=KH_QUNITS[khQUnit(k)];
+      for(var j=0;j<qu.pre.length;j++){
+        var qv=qu.pre[j]*qu.pages;
+        h+='<button class="btn '+(qv===k.t.quran?'':'ghost')+'" style="padding:4px 12px;font-size:var(--fs-12)" data-act="khtarget" data-k="quran" data-v="'+qv+'">'+khQName(qu.pre[j],khQUnit(k))+'</button>';
+      }
+    } else {
+      for(var j=0;j<m.pre.length;j++){
+        var v=m.pre[j];
+        h+='<button class="btn '+(v===k.t[m.k]?'':'ghost')+'" style="padding:4px 12px;font-size:var(--fs-12)" data-act="khtarget" data-k="'+m.k+'" data-v="'+v+'">'+arNum(v)+'</button>';
+      }
     }
     h+='</div>'+
-       '<div class="tiny" style="margin-top:8px;color:var(--ink-3)">عدّيت '+arNum(cur)+' من '+arNum(tg)+' '+esc(m.u)+'</div>'+
+       '<div class="tiny" style="margin-top:8px;color:var(--ink-3)">عدّيت '+(m.k==='quran'?(khQFmt(cur,khQUnit(k))+' من '+khQFmt(tg,khQUnit(k))):arNum(cur)+' من '+arNum(tg)+' '+esc(m.u))+'</div>'+
        '</div>';
   }
-  h+='<div class="note">كل ورد بيتصفّر لوحده مع بداية يوم جديد، والهدف بتاعك محفوظ على جهازك. لو خلصت ورد بتقدر تزوّد فوق الهدف — النسبة بتقف عند ١٠٠٪.</div>';
+  h+='<div class="note">كل ورد بيتصفّر لوحده مع بداية يوم جديد، والهدف بتاعك محفوظ على جهازك. لو خلصت ورد بتقدر تزوّد فوق الهدف — النسبة بتقف عند ١٠٠٪. الربع ربع جزء ≈ ٥ صفحات والجزء ≈ ٢٠ صفحة من مصحف ٦٠٤ صفحة.</div>';
   h+='<div class="readerbar"><a class="btn ghost" href="#/wird/today">الورد اليومي</a><a class="btn ghost" href="#/hifz">خطة الحفظ</a></div>';
   appEl.innerHTML=h;
   window.scrollTo(0,0);
@@ -5890,11 +5916,14 @@ document.addEventListener('click',function(e){
     }
     if(act==='khadd'){
       var kk=khState(), kk1=t.getAttribute('data-k'), kk2=+t.getAttribute('data-v')||1;
-      kk.c[kk1]=(kk.c[kk1]||0)+kk2; khSave(); haptic(10); viewKhamsa(); return;
+      kk.c[kk1]=(kk.c[kk1]||0)+kk2; if(kk1==='quran') kk.qlast=kk2; khSave(); haptic(10); viewKhamsa(); return;
     }
     if(act==='khundo'){
       var ku=khState(), ku1=t.getAttribute('data-k');
-      ku.c[ku1]=Math.max(0,(ku.c[ku1]||0)-1); khSave(); viewKhamsa(); return;
+      ku.c[ku1]=Math.max(0,(ku.c[ku1]||0)-(ku1==='quran'?(ku.qlast||1):1)); khSave(); viewKhamsa(); return;
+    }
+    if(act==='khqunit'){
+      var kq=khState(); kq.qu=t.getAttribute('data-v'); khSave(); viewKhamsa(); return;
     }
     if(act==='khtarget'){
       var kt=khState(), kt1=t.getAttribute('data-k'), kt2=+t.getAttribute('data-v')||1;
