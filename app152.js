@@ -2209,6 +2209,17 @@ function adhDoneCount(d){ var n=0; for(var i=0;i<d.items.length;i++) if(dhikrSta
 function doorOrder(d){ var order=[],late=[],j; for(j=0;j<d.items.length;j++){ (d.items[j].c>=100?late:order).push(j); } return order.concat(late); }
 function doorRemainingPos(d){ var order=doorOrder(d),out=[],k; for(k=0;k<order.length;k++) if(dhikrState(d.id,order[k])<d.items[order[k]].c) out.push(k); return out; }
 function doorAllDone(d){ return d.items.length>0 && adhDoneCount(d)>=d.items.length; }
+/* v216: استدراك أذكار الصباح والمساء — أهم الأذكار مختصرة لو فات وقتها.
+   العدّادات الأصلية زي ما هي، والعدّ بيتحسب في المجموعة الكاملة نفسها. */
+var curIstidrak=null;
+function istidrakOrder(d){
+  /* آية الكرسي، المعوذات، أصبحنا/أمسينا، سيد الاستغفار، حسبي الله،
+     بسم الله الذي لا يضر، رضيت بالله، يا حي يا قيوم، سبحان الله وبحمده،
+     (المساء: أعوذ بكلمات الله) والصلاة على النبي */
+  var base=(d.id===30)?[0,1,2,4,8,11,12,13,16,19,20]:[0,1,2,4,8,11,12,13,16,22];
+  return base.filter(function(j){ return j<d.items.length; });
+}
+function istidrakDone(d){ var o=istidrakOrder(d); for(var k=0;k<o.length;k++) if(dhikrState(d.id,o[k])<d.items[o[k]].c) return false; return o.length>0; }
 function viewAdhkar(){
   navBar('adhkar');
   loader('بجيب الأذكار…');
@@ -2341,29 +2352,36 @@ function shareDhikr(doorId,idx){
   }).catch(fail);
 }
 var doorPos={};
-function viewDoor(id){
+function viewDoor(id,istidrak){
   navBar('adhkar');
-  id=+id;
+  id=+id; istidrak=!!istidrak&&(id===29||id===30); curIstidrak=istidrak?id:null;
   adhkarData().then(function(A){
     var d=null;
     for(var i=0;i<A.length;i++) if(A[i].id===id) d=A[i];
     if(!d){ location.hash='#/adhkar'; return; }
-    var order=doorOrder(d);
+    var order=istidrak?istidrakOrder(d):doorOrder(d);
     var tot=order.length;
-    var pos=doorPos[id];
+    var posKey=istidrak?id+'-i':id;
+    var pos=doorPos[posKey];
     if(pos==null || pos<0 || pos>=tot){
       pos=0;
       for(var q=0;q<tot;q++){ if(dhikrState(id,order[q])<d.items[order[q]].c){ pos=q; break; } if(q===tot-1) pos=tot-1; }
     }
-    doorPos[id]=pos;
+    doorPos[posKey]=pos;
     var jj=order[pos], it=d.items[jj], v=dhikrState(id,jj), done=v>=it.c;
     var doneN=0; for(var q2=0;q2<tot;q2++) if(dhikrState(id,order[q2])>=d.items[order[q2]].c) doneN++;
     var allDone=doneN>=tot;
-    var remainPos=doorRemainingPos(d);
+    var remainPos=[]; for(var q3=0;q3<tot;q3++) if(dhikrState(id,order[q3])<d.items[order[q3]].c) remainPos.push(q3);
     var off=(119.4*(1-(it.c?Math.min(1,v/it.c):0))).toFixed(1);
-    var h=topbar(d.title,'',{back:true});
+    var h=topbar(istidrak?d.title+' — استدراك':d.title,'',{back:true});
+    if(id===29||id===30){
+      h+= istidrak
+        ? '<div class="note" style="margin:0 0 12px">🌿 <b>استدراك مختصر:</b> أهم أذكار '+(id===29?'الصباح':'المساء')+' بعدّاداتها، لو فاتك وقتها. الأصل إنها تتقال في وقتها، والاستدراك عند الفوات خير من الترك. العدّ هنا بيتحسب في المجموعة الكاملة.</div>'
+          +'<a class="btn ghost" style="display:block;text-align:center;margin:0 0 12px" href="#/adhkar/'+id+'">اقرأ '+esc(d.title)+' كاملة ('+arNum(d.items.length)+' ذكرًا)</a>'
+        : '<a class="btn ghost" style="display:block;text-align:center;margin:0 0 12px" href="#/adhkar/'+id+'-istidrak">🌿 فاتك وقتها؟ استدراك مختصر — أهم الأذكار</a>';
+    }
     h+=adhTabs(id===29?'morning':id===30?'evening':id===25?'prayer':'');
-    h+='<div class="doorbar"><span class="prog">خلصت <b class="num">'+arNum(doneN)+'</b> من <b class="num">'+arNum(tot)+'</b> ذكر النهاردة</span>'+
+    h+='<div class="doorbar"><span class="prog">خلصت <b class="num">'+arNum(doneN)+'</b> من <b class="num">'+arNum(tot)+'</b> ذكر'+(istidrak?' في الاستدراك':' النهاردة')+'</span>'+
        '<button class="btn ghost" type="button" data-act="dhresetall" data-door="'+id+'">تصفير المجموعة</button></div>';
     h+='<div class="dhpos"><span>الذكر <b class="num">'+arNum(pos+1)+'</b> من <b class="num">'+arNum(tot)+'</b></span>'+
        '<span class="dhpos-bar"><span style="width:'+(tot?Math.round((pos+1)/tot*100):0)+'%"></span></span></div>';
@@ -2386,10 +2404,10 @@ function viewDoor(id){
       (pos<tot-1
         ? '<button class="btn primary dhnext" type="button" id="dhnext">الذكر اللي بعده ‹</button>'
         : (allDone
-          ? '<a class="btn primary dhnext" href="#/adhkar">خلصت المجموعة ✓ · رجوع للأذكار</a>'
+          ? '<a class="btn primary dhnext" href="#/adhkar">'+(istidrak?'خلصت الاستدراك ✓':'خلصت المجموعة ✓')+' · رجوع للأذكار</a>'
           : '<button class="btn primary dhnext" type="button" id="dhremain">باقي '+arNum(remainPos.length)+' ذكر لسه ما خلصش — روح لأول ذكر ناقص</button>'))+
       '</div>';
-    h+='<details class="dhall"><summary>كل أذكار الباب ('+arNum(tot)+') — اختار ذكر</summary><div class="dhall-list">';
+    h+= '<details class="dhall"><summary>'+(istidrak?'أذكار الاستدراك':'كل أذكار الباب')+' ('+arNum(tot)+') — اختار ذكر</summary><div class="dhall-list">';
     for(var k=0;k<tot;k++){
       var oi=order[k], ov=dhikrState(id,oi), od=ov>=d.items[oi].c;
       h+='<button type="button" class="dhjump'+(k===pos?' cur':'')+(od?' done':'')+'" data-pos="'+k+'">'+
@@ -2401,7 +2419,7 @@ function viewDoor(id){
     appEl.innerHTML=h;
     var _started=false; for(var _s=0;_s<tot;_s++) if(dhikrState(id,order[_s])>0) _started=true;
     curDoor=(allDone||!_started)?null:id;
-    function go(npos){ doorPos[id]=Math.max(0,Math.min(tot-1,npos)); viewDoor(id); window.scrollTo(0,0); }
+    function go(npos){ doorPos[posKey]=Math.max(0,Math.min(tot-1,npos)); viewDoor(id,istidrak); window.scrollTo(0,0); }
     var nb=document.getElementById('dhnext'); if(nb) nb.addEventListener('click',function(){ go(pos+1); });
     var pb=document.getElementById('dhprev'); if(pb) pb.addEventListener('click',function(){ go(pos-1); });
     var rb=document.getElementById('dhremain'); if(rb) rb.addEventListener('click',function(){ if(remainPos.length) go(remainPos[0]); });
@@ -5805,7 +5823,7 @@ function route(){
   if(r==='goto') return viewGoto();
   if(r==='mushaf') return viewMushaf(a);
   if(r==='mushafs'||r==='mushaf-page'){ navBar('quran'); if(window.DeennaMushafs) return window.DeennaMushafs.render(); return viewNotFound(h); }
-  if(r==='adhkar') return a?viewDoor(a):viewAdhkar();
+  if(r==='adhkar'){ if(a&&/-istidrak$/.test(a)) return viewDoor(parseInt(a,10),true); return a?viewDoor(a):viewAdhkar(); }
   if(r==='tasbih') return viewTasbih();
   if(r==='prayer') return viewPrayer();
   if(r==='qibla') return viewQibla();
@@ -5867,9 +5885,10 @@ function dhikrPaint(door,idx,c){
       var d=null,j,done=0;
       for(j=0;j<A.length;j++) if(A[j].id===door) d=A[j];
       if(!d) return;
-      for(j=0;j<d.items.length;j++) if(dhikrState(door,j)>=d.items[j].c) done++;
-      curDoor=(done>=d.items.length)?null:door;
-      prog.innerHTML='خلصت <b class="num">'+arNum(done)+'</b> من <b class="num">'+arNum(d.items.length)+'</b> ذكر النهاردة';
+      var _ist=(curIstidrak===door), _o=_ist?istidrakOrder(d):d.items.map(function(_,j2){return j2;});
+      for(j=0;j<_o.length;j++) if(dhikrState(door,_o[j])>=d.items[_o[j]].c) done++;
+      curDoor=(done>=_o.length)?null:door;
+      prog.innerHTML='خلصت <b class="num">'+arNum(done)+'</b> من <b class="num">'+arNum(_o.length)+'</b> ذكر'+(_ist?' في الاستدراك':' النهاردة');
     });
   }
 }
@@ -5894,9 +5913,11 @@ function dhikrResetAll(door){
     var d=null,j;
     for(j=0;j<A.length;j++) if(A[j].id===door) d=A[j];
     if(!d) return;
-    for(j=0;j<d.items.length;j++) setDhikr(door,j,0);
+    var _ist=(curIstidrak===door);
+    var _idx=_ist?istidrakOrder(d):d.items.map(function(_,j2){return j2;});
+    for(j=0;j<_idx.length;j++) setDhikr(door,_idx[j],0);
     curDoor=door;
-    viewDoor(door);
+    viewDoor(door,_ist);
     toast('اتصفّرت المجموعة — ابدأ من جديد');
   });
 }
@@ -5924,9 +5945,12 @@ function dhikrSetCheck(door){
     var d=null, i, j;
     for(i=0;i<A.length;i++) if(A[i].id===door) d=A[i];
     if(!d) return;
-    for(j=0;j<d.items.length;j++){ if(dhikrState(door,j)<d.items[j].c){ curDoor=door; return; } }
+    for(j=0;j<d.items.length;j++){ if(dhikrState(door,j)<d.items[j].c){
+      if(curIstidrak===door && istidrakDone(d)){ curDoor=null; viewDoor(door,true); showSetDone('استدراك '+d.title); }
+      else curDoor=door;
+      return; } }
     curDoor=null;
-    viewDoor(door);
+    viewDoor(door,curIstidrak===door);
     showSetDone(d.title);
   });
 }
