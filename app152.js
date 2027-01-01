@@ -308,8 +308,12 @@ function adhanResume(){
   adhanUnlock().then(function(){ adhanPlayKey(k,true,mark); });
 }
 var ADHAN_CHECKING=false;
+function adhanNative(){ try{ return !!(window.DeennaAndroid||window.DeennaNative); }catch(e){ return false; } }
 function adhanDue(force){
   if(S.adhan===false) return;
+  // داخل غلاف أندرويد الأصلي خدمة الأذان الأصلية هي المصدر الوحيد للصوت،
+  // فالويب ما يشغّلش نسخته عشان الأذان ما يتسمعش مرتين والتطبيق مفتوح.
+  if(adhanNative()) return;
   if(!window.PT) return;
   if(ADHAN_CHECKING) return;
   ADHAN_CHECKING=true;
