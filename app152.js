@@ -836,6 +836,94 @@ function bindHomeSearch(){
   inp.addEventListener('focus',ensure);
 }
 
+
+/* ===== v225 «سماء حية»: بطاقات سريعة + إذاعة مميزة + حالة اليوم + آية اليوم ===== */
+function homeRadioHtml(){
+  var qp=window.__QP, now=qp&&qp.nowPlaying?qp.nowPlaying():null;
+  var last=qp&&qp.lastRadio?qp.lastRadio():null;
+  var sub, live, btn;
+  if(now){ sub='شغالة دلوقتي: '+(now.label||'إذاعة القرآن'); live='<span class="r-live on">🔴 بث مباشر شغال</span>';
+    btn='<button class="r-btn stop" id="home-radio-btn" type="button">⏹ إيقاف</button>'; }
+  else if(last&&last.url){ sub='أكمل الاستماع: '+(last.label||'آخر إذاعة'); live='<span class="r-live">🔴 بث مباشر</span>';
+    btn='<button class="r-btn" id="home-radio-btn" type="button">▶ شغّل</button>'; }
+  else { sub='مكة والقاهرة وكل القراء'; live='<span class="r-live">🔴 بث مباشر</span>';
+    btn='<button class="r-btn" id="home-radio-btn" type="button">▶ شغّل</button>'; }
+  return '<div class="radio225" role="region" aria-label="إذاعات القرآن">'+
+    '<a href="#/radio" style="display:flex;align-items:center;gap:13px;flex:1;min-width:0;text-decoration:none;color:inherit">'+
+    '<span class="r-ico" aria-hidden="true">📻</span><span class="r-tx"><b>إذاعات القرآن</b><i>'+esc(sub)+'</i>'+live+'</span></a>'+btn+'</div>';
+}
+function bindHomeRadio(){
+  var b=document.getElementById('home-radio-btn'); if(!b) return;
+  b.onclick=function(){
+    var qp=window.__QP; if(!qp) return;
+    var now=qp.nowPlaying?qp.nowPlaying():null;
+    if(now){ qp.stopAudio(); }
+    else{
+      var last=qp.lastRadio?qp.lastRadio():null;
+      if(last&&last.url) qp.play(last.url,last.label||'آخر إذاعة');
+      else qp.play('https://live.kwikmotion.com/sbrksaquranradiolive/ksaquranradio/playlist.m3u8','إذاعة القرآن الكريم من مكة المكرمة');
+    }
+    setTimeout(function(){
+      var box=document.getElementById('home-radio');
+      if(box){ box.innerHTML=homeRadioHtml(); bindHomeRadio(); }
+    },350);
+  };
+}
+function homeQuickHtml(){
+  var hour=new Date().getHours();
+  var morning=hour<15;
+  var k=(P&&P.khamsa&&typeof P.khamsa==='object')?P.khamsa:null;
+  var today=(k&&k.d===todayKey());
+  var cur=today?Math.max(0,+((k.c||{}).quran)||0):0;
+  var tg=Math.max(1,+(((k||{}).t||{}).quran)||1);
+  var wirdSub=cur>0?('سجلت '+khQFmt(cur,khQUnit(k))+' من '+khQFmt(tg,khQUnit(k))):('الهدف: '+khQFmt(tg,khQUnit(k)));
+  var cont=P.lastRead?('#/quran/'+P.lastRead.s):'#/quran';
+  var tasks=[]; try{ tasks=JSON.parse(localStorage.getItem('deenna.tasks.v1')||'[]')||[]; }catch(e){}
+  var tk=todayKey(), tt=tasks.filter(function(t){return t.date===tk;});
+  var doneN=tt.filter(function(t){return t.done;}).length;
+  var taskSub=tt.length?('خلصت '+arNum(doneN)+' من '+arNum(tt.length)+' مهمة النهاردة'):'مهام وورد سورة البقرة';
+  function q(href,ico,t,sub){ return '<a href="'+href+'"><span class="q-ico" aria-hidden="true">'+ico+'</span><b>'+t+'</b><i>'+esc(sub)+'</i></a>'; }
+  return '<div class="quick225">'+
+    q(cont,'📖','ورد القرآن',wirdSub)+
+    q(morning?'#/adhkar/29':'#/adhkar/30',morning?'🌿':'🌙',morning?'أذكار الصباح':'أذكار المساء','كمّل من حيث وقفت')+
+    q('#/notebook','✍️','مفكرتي',taskSub)+
+    q('#/prayer','🕌','مواقيت الصلاة',hasPlace()?('كل مواقيت '+placeName()):'حدّد مدينتك الأول')+
+    '</div>';
+}
+function homeStatusHtml(){
+  var k=(P&&P.khamsa&&typeof P.khamsa==='object')?P.khamsa:null;
+  var today=(k&&k.d===todayKey());
+  var cur=today?Math.max(0,+((k.c||{}).quran)||0):0;
+  var tg=Math.max(1,+(((k||{}).t||{}).quran)||1);
+  var wpct=Math.min(100,Math.round(cur/tg*100));
+  var tasks=[]; try{ tasks=JSON.parse(localStorage.getItem('deenna.tasks.v1')||'[]')||[]; }catch(e){}
+  var tk=todayKey(), tt=tasks.filter(function(t){return t.date===tk;});
+  var doneN=tt.filter(function(t){return t.done;}).length;
+  return '<div class="status225" aria-label="حالة اليوم">'+
+    '<a href="#/wird/khamsa"><b>'+arNum(wpct)+'٪</b><i>ورد القرآن</i></a>'+
+    '<a href="#/adhkar"><b id="home-adhkar-pct">…</b><i>أذكار اليوم</i></a>'+
+    '<a href="#/notebook"><b>'+arNum(doneN)+'/'+arNum(tt.length)+'</b><i>مهام النهاردة</i></a></div>';
+}
+function fillHomeStatus(){
+  adhkarData().then(function(A){
+    var el=document.getElementById('home-adhkar-pct'); if(!el) return;
+    var morning=null,evening=null;
+    for(var i=0;i<A.length;i++){ if(A[i].id===29)morning=A[i]; if(A[i].id===30)evening=A[i]; }
+    var d=new Date().getHours()<15?morning:evening;
+    if(!d){ el.textContent='—'; return; }
+    var pct=d.items.length?Math.round(adhDoneCount(d)/d.items.length*100):0;
+    el.textContent=arNum(pct)+'٪';
+  }).catch(function(){ var el=document.getElementById('home-adhkar-pct'); if(el)el.textContent='—'; });
+}
+function fillHomeAyah(){
+  dailyPick().then(function(D){
+    var el=document.getElementById('home-ayah'); if(!el) return;
+    el.innerHTML='<a class="ayah225" href="#/daily"><div class="a-h">آية اليوم</div>'+
+      '<div class="a-t">﴿'+esc(D.ay.t)+'﴾</div>'+
+      '<div class="a-s">سورة '+esc(D.ay.name)+' — الآية '+arNum(D.ay.a)+' · اضغط لحديث اليوم</div></a>';
+  }).catch(function(){});
+}
+
 function viewHome(){
   navBar('home');
   var newUser=isNewUser();
@@ -860,11 +948,14 @@ function viewHome(){
   }
   /* v203: رئيسية مبسطة بجد — بحث، صلاة، ورد، وكارتين مجمعين بس،
      وكل باقي الأقسام في «المزيد» من غير حذف أي راوت. */
-  appEl.innerHTML = topbar('ديننا','قرآن وأذكار ومواقيت') +
+  appEl.innerHTML = topbar('ديننا',(hasPlace()?placeName()+' · ':'')+(hijriTxt()||'قرآن وأذكار ومواقيت')) +
     (newUser?'<div class="note" style="margin:0 0 14px"><b>أهلًا بيك في ديننا.</b> حدّد مدينتك عشان مواقيت الصلاة والقبلة يبقوا على مكانك، وبعدين ابدأ بآية اليوم أو أذكار الصباح والمساء. باقي الأقسام كلها في «المزيد» تحت.</div>':'') +
-    homeSearchHtml() +
     '<div id="hero"></div>' +
-    homeWirdCard() +
+    '<div id="home-radio">'+homeRadioHtml()+'</div>' +
+    homeQuickHtml() +
+    homeStatusHtml() +
+    '<div id="home-ayah"></div>' +
+    homeSearchHtml() +
     '<div class="card hgroup203"><div class="hg-head"><b>يومك</b><a href="#/names">اسم الله اليوم ‹</a></div>' +
       day.join('') + '</div>' +
     '<div class="card hgroup203"><div class="hg-head"><b>أدواتي</b></div><div class="htiles203">' +
@@ -878,7 +969,12 @@ function viewHome(){
       '<a class="hall" href="#/works"><span>أعمالي ✨</span><span class="chev">‹</span></a>' +
       '<button class="hall share-home" data-act="shareapp"><span>شارك التطبيق 🌿</span><span class="chev">‹</span></button>' +
     '</div>';
+  ptReady().then(function(){ var bs=document.querySelector('.brand .bs');
+    if(bs&&hijriTxt()) bs.textContent=(hasPlace()?placeName()+' · ':'')+hijriTxt(); }).catch(function(){});
   bindHomeSearch();
+  bindHomeRadio();
+  fillHomeStatus();
+  fillHomeAyah();
   fillHomeTracks();
   if(!newUser) fillNameDay();
   if(P.lastRead){
@@ -923,6 +1019,12 @@ function heroTick(){
   var f=(hNow-s.prev)/span; if(f<0) f=0; if(f>1) f=1;
   var bi=document.getElementById('hbar');
   if(bi) bi.style.width=(f*100).toFixed(1)+'%';
+  var orb=document.getElementById('sky-orb');
+  if(orb){
+    var ang=Math.PI*(1-f);
+    orb.style.left=(50+40*Math.cos(ang)).toFixed(1)+'%';
+    orb.style.top=(196-128*Math.sin(ang)).toFixed(1)+'px';
+  }
 }
 function heroStart(st){ heroStop(); HERO_S=st; heroTick(); HERO_T=setInterval(heroTick,1000); }
 try{ document.addEventListener('visibilitychange',function(){ if(document.visibilityState==='visible' && HERO_S) heroTick(); }); }catch(e){}
@@ -971,7 +1073,8 @@ function renderHero(t){
     var tm=parts[0], per=parts[1]||'';
     var seq=['fajr','dhuhr','asr','maghrib','isha'];
     var idx=seq.indexOf(nx.key), prev=null;
-    if(idx>0) prev=t[seq[idx-1]];
+    if(nx.key==='sunrise') prev=t.fajr;
+    else if(idx>0) prev=t[seq[idx-1]];
     if(prev==null){
       var y=new Date(Date.now()-86400000);
       var ty=PT.prayerTimes(y, t.lat, t.lon, t.method, {tz:t.zone||''});
@@ -980,12 +1083,23 @@ function renderHero(t){
     if(prev==null) prev=nx.at-1;
     var el=document.getElementById('hero');
     if(!el) return;
-    el.innerHTML='<div class="hero scene-hero scene-'+nx.key+'">'+prayerScene(nx.key)+
-      '<div class="top"><span class="label">الصلاة القادمة</span><button class="locchip" data-act="locsheet" aria-label="تغيير المدينة">'+PINSVG+'<span>مدينتك: <b>'+esc(placeName())+'</b></span><span class="locswap" title="تغيير المدينة" aria-hidden="true">'+SWAPSVG+'</span></button></div>'+
-      '<div class="row"><span class="name">'+nx.label+'</span><span class="time num">'+tm+' <small>'+per+'</small></span></div>'+
-      '<div class="bar"><i id="hbar" style="width:0%"></i></div>'+
-      '<div class="foot"><span class="muted" id="hcd" style="color:rgba(245,241,232,.75)">بعد '+PT.fmtRemaining(nx.remaining)+(nx.tomorrow?' (بكرة)':'')+'</span>'+
-      '<span class="muted" style="color:rgba(245,241,232,.75)">'+hijriTxt()+'</span></div></div>';
+    var phase=nx.key, orbKind=(nx.key==='isha'||nx.key==='fajr')?'moon':'sun';
+    var labels={fajr:'الفجر',dhuhr:'الظهر',asr:'العصر',maghrib:'المغرب',isha:'العشاء'};
+    var dots=seq.map(function(k2,i2){
+      var cls=k2===nx.key?'on':(nx.tomorrow||i2<idx||(nx.key==='sunrise'&&k2==='fajr')?'done':'');
+      return '<span class="sky-dot '+cls+'"><i></i>'+labels[k2]+'</span>';
+    }).join('');
+    el.innerHTML='<div class="sky225" data-phase="'+phase+'" data-orb="'+orbKind+'" role="region" aria-label="الصلاة القادمة '+nx.label+'">'+
+      '<div class="sky-stars" aria-hidden="true"></div>'+
+      '<div class="sky-arc" aria-hidden="true"><svg viewBox="0 0 300 150" preserveAspectRatio="none"><path d="M6 146 A144 144 0 0 1 294 146" fill="none" stroke="rgba(255,249,234,.55)" stroke-width="2.4" stroke-dasharray="7 8" stroke-linecap="round"/></svg></div>'+
+      '<div class="sky-orb" id="sky-orb" aria-hidden="true" style="left:90%;top:196px"></div>'+
+      '<div class="sky-ground" aria-hidden="true"></div>'+
+      '<div class="sky-in">'+
+      '<div class="sky-top"><span class="sky-label">الصلاة القادمة</span><button class="locchip" data-act="locsheet" aria-label="تغيير المدينة">'+PINSVG+'<span>مدينتك: <b>'+esc(placeName())+'</b></span><span class="locswap" title="تغيير المدينة" aria-hidden="true">'+SWAPSVG+'</span></button></div>'+
+      '<div class="sky-mid"><div class="sky-row"><span class="sky-name">'+nx.label+'</span><span class="sky-time num">'+tm+' <small>'+per+'</small></span></div>'+
+      '<div class="sky-cd" id="hcd">بعد '+PT.fmtRemaining(nx.remaining)+(nx.tomorrow?' (بكرة)':'')+'</div>'+
+      '<div class="sky-bar"><i id="hbar" style="width:0%"></i></div>'+
+      '<div class="sky-dots">'+dots+'</div></div></div></div>';
     heroStart({nx:nx, prev:prev, tz:t.zone||place().tz||''});
   });
 }

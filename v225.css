@@ -1,0 +1,99 @@
+/* ===== v225 «سماء حية» — رئيسية ديننا ===== */
+.sky225{position:relative;overflow:hidden;border-radius:190px 190px 30px 30px;min-height:344px;
+  margin:4px 0 14px;color:#FFF9EA;box-shadow:0 20px 42px rgba(8,51,46,.30);
+  background:linear-gradient(180deg,#3E6E8E 0%,#6E9A9B 55%,#8A9A6B 100%);
+  transition:background 1.2s ease}
+.sky225[data-phase="fajr"]{background:linear-gradient(180deg,#1B3355 0%,#5C5570 48%,#C98A6B 78%,#6E7A55 100%)}
+.sky225[data-phase="sunrise"]{background:linear-gradient(180deg,#5E93B4 0%,#A8C4B8 52%,#E8C98F 80%,#7A8A5C 100%)}
+.sky225[data-phase="dhuhr"]{background:linear-gradient(180deg,#35688C 0%,#6E9A9B 58%,#93A26E 100%)}
+.sky225[data-phase="asr"]{background:linear-gradient(180deg,#4E7E96 0%,#9AA87E 55%,#C9A96B 84%,#7A7A52 100%)}
+.sky225[data-phase="maghrib"]{background:linear-gradient(180deg,#2C2A55 0%,#7A4460 48%,#D9764F 78%,#4E5A44 100%)}
+.sky225[data-phase="isha"]{background:linear-gradient(180deg,#081A33 0%,#122C4D 55%,#1C3A3E 84%,#0E2E26 100%)}
+.sky225 .sky-stars{position:absolute;inset:0;opacity:0;transition:opacity 1.2s ease;pointer-events:none;
+  background-image:radial-gradient(1.6px 1.6px at 12% 16%,#fff 50%,transparent 51%),
+  radial-gradient(1.2px 1.2px at 28% 9%,#fff 50%,transparent 51%),
+  radial-gradient(1.5px 1.5px at 46% 20%,#fff 50%,transparent 51%),
+  radial-gradient(1.1px 1.1px at 63% 8%,#fff 50%,transparent 51%),
+  radial-gradient(1.6px 1.6px at 79% 15%,#fff 50%,transparent 51%),
+  radial-gradient(1.2px 1.2px at 90% 27%,#fff 50%,transparent 51%),
+  radial-gradient(1.1px 1.1px at 36% 30%,#fff 50%,transparent 51%),
+  radial-gradient(1.3px 1.3px at 70% 33%,#fff 50%,transparent 51%)}
+.sky225[data-phase="isha"] .sky-stars,.sky225[data-phase="fajr"] .sky-stars,
+.sky225[data-phase="maghrib"] .sky-stars{opacity:.9}
+.sky225 .sky-arc{position:absolute;left:7%;right:7%;top:52px;height:150px;pointer-events:none}
+.sky225 .sky-arc svg{width:100%;height:100%;overflow:visible}
+.sky225 .sky-orb{position:absolute;width:74px;height:74px;border-radius:50%;pointer-events:none;
+  transform:translate(-50%,-50%);transition:left 1.2s ease,top 1.2s ease;
+  background:radial-gradient(circle at 42% 40%,#FFF3C4 0%,#F7C96B 55%,#E8A33D 100%);
+  box-shadow:0 0 0 14px rgba(247,201,107,.22),0 0 54px 22px rgba(247,201,107,.45)}
+.sky225[data-orb="moon"] .sky-orb{background:radial-gradient(circle at 38% 36%,#FFFFFF 0%,#F5EFDC 58%,#D8CFB2 100%);
+  box-shadow:0 0 0 10px rgba(245,239,220,.14),0 0 42px 14px rgba(245,239,220,.32)}
+.sky225[data-orb="moon"] .sky-orb::after{content:"";position:absolute;inset:4px -6px 10px 16px;border-radius:50%;
+  background:rgba(18,44,77,.55)}
+.sky225 .sky-ground{position:absolute;left:-10%;right:-10%;bottom:-46px;height:96px;border-radius:50%;
+  background:radial-gradient(ellipse at 50% 0%,rgba(90,104,62,.95),rgba(52,72,46,.98) 72%);pointer-events:none}
+.sky225[data-phase="isha"] .sky-ground,.sky225[data-phase="fajr"] .sky-ground,
+.sky225[data-phase="maghrib"] .sky-ground{background:radial-gradient(ellipse at 50% 0%,rgba(30,52,42,.97),rgba(14,36,30,.99) 72%)}
+.sky225 .sky-in{position:relative;z-index:2;padding:60px 34px 16px;display:flex;flex-direction:column;min-height:344px}
+.sky225 .sky-top{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.sky225 .sky-label{background:rgba(255,249,234,.20);border:1px solid rgba(255,249,234,.45);
+  border-radius:999px;padding:5px 14px;font-size:12.5px;font-weight:700;backdrop-filter:blur(3px)}
+.sky225 .locchip{background:rgba(8,51,46,.38);border:1px solid rgba(255,249,234,.35);color:#FFF9EA;
+  border-radius:999px;padding:6px 12px;font-size:12px;font-weight:700;display:inline-flex;align-items:center;gap:5px;cursor:pointer}
+.sky225 .locchip svg{width:13px;height:13px}
+.sky225 .sky-mid{margin-top:auto;padding-top:38px}
+.sky225 .sky-row{display:flex;align-items:baseline;justify-content:space-between;gap:12px}
+.sky225 .sky-name{font-size:52px;font-weight:800;line-height:1.15;text-shadow:0 3px 18px rgba(0,0,0,.30)}
+.sky225 .sky-time{display:inline-flex;align-items:baseline;gap:7px;font-size:40px;font-weight:800;color:#FFE1A0;text-shadow:0 3px 16px rgba(0,0,0,.30);white-space:nowrap}
+.sky225 .sky-time small{font-size:19px}
+.sky225 .sky-cd{font-size:16.5px;font-weight:600;color:rgba(255,249,234,.95);margin-top:2px}
+.sky225 .sky-dots{display:flex;justify-content:space-between;margin-top:16px;padding:0 2px}
+.sky225 .sky-dot{display:flex;flex-direction:column;align-items:center;gap:5px;font-size:12.5px;
+  color:rgba(255,249,234,.88);font-weight:600;min-width:48px}
+.sky225 .sky-dot i{width:13px;height:13px;border-radius:50%;background:rgba(255,249,234,.55);
+  border:2px solid rgba(255,249,234,.35)}
+.sky225 .sky-dot.done i{background:rgba(255,249,234,.92)}
+.sky225 .sky-dot.on{color:#FFE1A0;font-weight:800}
+.sky225 .sky-dot.on i{background:#F2B84B;border-color:#FFE1A0;box-shadow:0 0 0 5px rgba(242,184,75,.30),0 0 16px rgba(242,184,75,.8)}
+.sky225 .sky-bar{height:3px;border-radius:3px;background:rgba(255,249,234,.22);margin-top:12px;overflow:hidden}
+.sky225 .sky-bar i{display:block;height:100%;background:linear-gradient(to left,#F2B84B,#F7D894);transition:width .9s linear}
+/* مدخل الإذاعة المميز */
+.radio225{position:relative;overflow:hidden;display:flex;align-items:center;gap:13px;text-decoration:none;
+  border-radius:28px;padding:16px;margin:0 0 12px;color:#FFF9EA;
+  background:radial-gradient(circle at 6% 8%,rgba(255,209,102,.55) 0 30px,transparent 31px),
+  linear-gradient(120deg,#0A7A52,#0E7490 55%,#0C4A42);
+  box-shadow:0 16px 34px rgba(11,95,110,.38);border:1px solid rgba(242,184,75,.55)}
+.radio225 .r-ico{display:grid;place-items:center;width:58px;height:58px;flex:0 0 auto;border-radius:19px;
+  background:rgba(255,255,255,.22);font-size:30px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.35)}
+.radio225 .r-tx{flex:1;min-width:0}
+.radio225 .r-tx b{display:block;font-size:19px}
+.radio225 .r-tx i{display:block;font-style:normal;font-size:12.5px;color:rgba(255,249,234,.92);
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px}
+.radio225 .r-live{display:inline-block;margin-top:6px;background:#FFD166;color:#4A2C00;font-size:11px;
+  font-weight:800;border-radius:999px;padding:3px 10px}
+.radio225 .r-live.on{background:#E86A4A;color:#fff}
+.radio225 .r-btn{flex:0 0 auto;border:0;cursor:pointer;background:#FFD166;color:#4A2C00;font-weight:800;
+  font-size:14.5px;border-radius:999px;padding:12px 18px;min-height:48px;box-shadow:0 8px 18px rgba(0,0,0,.25)}
+.radio225 .r-btn.stop{background:#E86A4A;color:#fff}
+/* البطاقات السريعة */
+.quick225{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:0 0 12px}
+.quick225 a{display:block;text-decoration:none;color:var(--ink);background:var(--surface);
+  border:1px solid var(--border);border-radius:26px;padding:16px;box-shadow:var(--card-shadow);min-height:118px}
+.quick225 .q-ico{font-size:27px;line-height:1;display:block;margin-bottom:9px}
+.quick225 b{display:block;font-size:18px;color:var(--emerald-ink)}
+html[data-theme='dark'] .quick225 b{color:#FFF6E0}
+.quick225 i{display:block;font-style:normal;font-size:12.5px;color:var(--ink-3);margin-top:4px;line-height:1.6}
+/* شريط حالة اليوم */
+.status225{display:flex;gap:8px;margin:0 0 12px}
+.status225 a{flex:1;text-decoration:none;text-align:center;background:var(--surface-alt);
+  border:1px solid var(--border);border-radius:18px;padding:10px 4px;color:var(--ink)}
+.status225 b{display:block;font-size:15px;color:var(--gold-ink)}
+.status225 i{display:block;font-style:normal;font-size:11.5px;color:var(--ink-3);margin-top:2px}
+/* آية اليوم */
+.ayah225{display:block;text-decoration:none;border-radius:28px;padding:18px;margin:0 0 14px;
+  background:linear-gradient(140deg,#0C4A42,#062A25);color:#FFF6E0;
+  box-shadow:0 16px 34px rgba(8,51,46,.32);border:1px solid rgba(242,184,75,.45)}
+.ayah225 .a-h{color:#F2B84B;font-weight:800;font-size:14px;margin-bottom:8px}
+.ayah225 .a-t{font-family:var(--font-quran,serif);font-size:21px;line-height:2.1}
+.ayah225 .a-s{font-size:12px;color:rgba(255,246,224,.75);margin-top:6px}
+@media (prefers-reduced-motion:reduce){.sky225,.sky225 .sky-orb,.sky225 .sky-stars{transition:none}}
