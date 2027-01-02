@@ -15,6 +15,7 @@ var pendingSeek=(saved.lastId&&saved.time>5)?saved.time:0;
 var lastSaveAt=0;
 var rerender=null;
 var playerClosed=false;
+var playerExpanded=false;
 
 function e(s){return typeof esc==='function'?esc(s):String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
 function loadSaved(){
@@ -85,8 +86,8 @@ function setMediaSession(c){
     navigator.mediaSession.setActionHandler('pause',function(){audio.pause();savePosition(true);refresh(false)});
     navigator.mediaSession.setActionHandler('previoustrack',function(){step(-1)});
     navigator.mediaSession.setActionHandler('nexttrack',function(){step(1)});
-    navigator.mediaSession.setActionHandler('seekbackward',function(){seekBy(-15)});
-    navigator.mediaSession.setActionHandler('seekforward',function(){seekBy(15)});
+    navigator.mediaSession.setActionHandler('seekbackward',function(){seekBy(-10)});
+    navigator.mediaSession.setActionHandler('seekforward',function(){seekBy(10)});
   }catch(x){}
 }
 function playClip(id,queueIds){
@@ -138,11 +139,13 @@ function closePlayer(){
   savePosition(true);
   audio.pause();
   playerClosed=true;
+  playerExpanded=false;
   try{audio.removeAttribute('src');audio.load()}catch(x){}
   refresh(false);
 }
 function refresh(scrollTop){
   if(typeof rerender==='function')rerender(!!scrollTop);
+  renderPlayer();
 }
 function updatePlayer(){
   var c=currentClip();if(!c)return;
@@ -160,6 +163,10 @@ function updatePlayer(){
     range.max=String(Math.max(1,total));
     range.value=String(audio.currentTime||0);
   }
+  var fill=document.getElementById('izniMiniFill');
+  if(fill)fill.style.width=(total?Math.min(100,(audio.currentTime||0)/total*100):0)+'%';
+  var mt=document.getElementById('izniMiniTime');
+  if(mt)mt.textContent=c.speaker+' · '+fmt(audio.currentTime||0)+' / '+fmt(total);
   document.querySelectorAll('[data-izni-audio-play]').forEach(function(b){
     var on=b.getAttribute('data-izni-audio-play')===currentId;
     b.textContent=on&&!audio.paused?'❚❚':'▶';
@@ -188,10 +195,7 @@ audio.addEventListener('error',function(){
 });
 window.addEventListener('beforeunload',function(){savePosition(true)});
 document.addEventListener('visibilitychange',function(){if(document.hidden)savePosition(true)});
-window.addEventListener('hashchange',function(){
-  var route=(location.hash||'').replace(/^#\/?/,'').split('/')[0];
-  if(route!=='izni'&&!audio.paused){audio.pause();savePosition(true)}
-});
+/* v227: التشغيل يستمر عند التنقل بين التابات، والمشغل المصغر ثابت فوقها. */
 
 var style='<style>'+
 '.izni-tabs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 14px}'+
@@ -217,18 +221,8 @@ var style='<style>'+
 '.izni-fav-one{width:56px;min-height:44px;border-radius:14px;border:1px solid var(--line);background:var(--surface);color:inherit;font-size:20px;cursor:pointer}'+
 '.izni-download-one{width:56px;min-height:44px;border-radius:14px;border:1px solid #d4af70;background:rgba(212,175,112,.16);color:inherit;font-size:20px;font-weight:900;cursor:pointer;display:flex;align-items:center;justify-content:center;text-decoration:none;box-sizing:border-box}'+
 '.izni-fav-one.on{background:#d4af70;color:#2a1e05;border-color:#d4af70}'+
-'.izni-player{position:sticky;bottom:calc(var(--nav-h,74px) + var(--safe-bottom,0px) + 16px);z-index:40;color:#fff;background:linear-gradient(145deg,#08291f,#15553f);border:1px solid #d4af70;border-radius:24px;padding:15px;margin:18px 0 8px;box-shadow:0 18px 38px rgba(0,0,0,.34)}'+
-'.izni-player-head{display:flex;align-items:center;justify-content:space-between;gap:10px}.izni-player-close{width:44px;height:44px;flex:0 0 44px;border-radius:50%;border:1px solid rgba(255,255,255,.35);background:rgba(255,255,255,.12);color:#fff;font:inherit;font-size:26px;line-height:1;font-weight:900;cursor:pointer}'+
-'.izni-player h4{margin:3px 0 2px;font-size:17px;line-height:1.5}.izni-player .who{color:rgba(255,255,255,.82);font-size:13px}'+
-'.izni-range-row{display:grid;grid-template-columns:44px 1fr 44px;align-items:center;gap:8px;margin:12px 0 8px;font-variant-numeric:tabular-nums;font-size:13px}'+
-'.izni-range-row input{width:100%;accent-color:#d4af70;height:34px;cursor:pointer}'+
-'.izni-controls{display:grid;grid-template-columns:repeat(5,1fr);gap:7px}'+
-'.izni-controls button{min-height:52px;border-radius:15px;border:1px solid rgba(255,255,255,.24);background:rgba(255,255,255,.10);color:#fff;font:inherit;font-weight:900;cursor:pointer;padding:7px 3px}'+
-'.izni-controls button.main{background:#d4af70;color:#2a1e05;border-color:#d4af70;font-size:21px}'+
-'.izni-speed-row{display:flex;align-items:center;gap:8px;margin-top:10px}.izni-speed-row span{font-size:13px;font-weight:800}.izni-speed-row select{flex:1;min-height:46px;border-radius:13px;border:1px solid rgba(255,255,255,.28);background:#0a2e23;color:#fff;font:inherit;padding:8px}'+
-'.izni-player-download{min-height:46px;border-radius:13px;border:1px solid #d4af70;background:#d4af70;color:#2a1e05;font:inherit;font-weight:900;padding:9px 12px;display:inline-flex;align-items:center;justify-content:center;text-decoration:none;white-space:nowrap}'+
 '.izni-empty{background:var(--surface);border:1px solid var(--line);border-radius:20px;padding:22px;text-align:center;line-height:1.9}'+
-'@media (max-width:380px){.izni-controls{grid-template-columns:repeat(3,1fr)}.izni-controls button{min-height:50px}.izni-audio-card{padding:12px}.izni-play-one{width:52px;height:52px}.izni-fav-one{width:52px}.izni-download-one{width:52px}}'+
+'@media (max-width:380px){.izni-audio-card{padding:12px}.izni-play-one{width:52px;height:52px}.izni-fav-one{width:52px}.izni-download-one{width:52px}}'+
 '</style>';
 
 function playerHtml(){
@@ -236,23 +230,99 @@ function playerHtml(){
   if(!c||playerClosed)return '';
   var rate=saved.rate||1;
   var speeds=[0.75,1,1.25,1.5,1.75,2];
-  return '<section class="izni-player" aria-label="مشغل عِظني الصوتي">'+
-    '<div class="izni-player-head"><span class="izni-badge" id="izniAudioBadge">'+(audio.paused?'جاهز للتشغيل':'بيشتغل دلوقتي')+'</span><button type="button" class="izni-player-close" data-izni-audio-close aria-label="إغلاق المشغل" title="إغلاق المشغل">×</button></div>'+
-    '<h4>'+e(c.title)+'</h4><div class="who">'+e(c.speaker)+' · '+e(c.category)+'</div>'+
-    '<div class="izni-range-row"><span id="izniAudioCur">'+fmt(audio.currentTime||saved.time||0)+'</span>'+
-    '<input id="izniAudioRange" type="range" min="0" max="'+c.duration+'" step="1" value="'+Math.round(audio.currentTime||0)+'" aria-label="موضع التشغيل">'+
-    '<span id="izniAudioDur">'+fmt(c.duration)+'</span></div>'+
-    '<div class="izni-controls">'+
-      '<button type="button" data-izni-audio-prev>السابق</button>'+
-      '<button type="button" data-izni-audio-back15 aria-label="رجوع ١٥ ثانية">−١٥ث</button>'+
-      '<button type="button" class="main" id="izniAudioPlay" data-izni-audio-toggle aria-label="'+(audio.paused?'تشغيل':'إيقاف مؤقت')+'">'+(audio.paused?'▶':'❚❚')+'</button>'+
-      '<button type="button" data-izni-audio-fwd15 aria-label="تقديم ١٥ ثانية">+١٥ث</button>'+
-      '<button type="button" data-izni-audio-next>التالي</button>'+
-    '</div>'+
-    '<div class="izni-speed-row"><span>سرعة التشغيل</span><select id="izniAudioSpeed" aria-label="سرعة التشغيل">'+
-      speeds.map(function(s){return '<option value="'+s+'"'+(Math.abs(rate-s)<0.01?' selected':'')+'>'+String(s).replace('.',',')+'×</option>'}).join('')+
-    '</select>'+downloadLink(c,'izni-player-download','⬇ تنزيل')+'<button type="button" class="izni-fav-one'+(isFav(c.id)?' on':'')+'" data-izni-audio-fav="'+e(c.id)+'" aria-label="حفظ المقطع" aria-pressed="'+isFav(c.id)+'">'+(isFav(c.id)?'★':'☆')+'</button></div>'+
-  '</section>';
+  var total=isFinite(audio.duration)&&audio.duration?audio.duration:c.duration;
+  var pct=total?Math.min(100,(audio.currentTime||0)/total*100):0;
+  var h='<div class="izni-mini-progress" aria-hidden="true"><i id="izniMiniFill" style="width:'+pct+'%"></i></div>'+
+    '<div class="izni-mini-row">'+
+      '<button type="button" class="izni-mini-play" id="izniAudioPlay" data-izni-audio-toggle aria-label="'+(audio.paused?'تشغيل':'إيقاف مؤقت')+'">'+(audio.paused?'▶':'❚❚')+'</button>'+
+      '<button type="button" class="izni-mini-meta" data-izni-audio-expand aria-expanded="'+playerExpanded+'" aria-label="توسيع المشغل">'+
+        '<b>'+e(c.title)+'</b><span id="izniMiniTime">'+e(c.speaker)+' · '+fmt(audio.currentTime||0)+' / '+fmt(total)+'</span></button>'+
+      '<button type="button" class="izni-mini-btn" data-izni-audio-expand aria-expanded="'+playerExpanded+'" aria-label="'+(playerExpanded?'تصغير المشغل':'توسيع المشغل')+'">'+(playerExpanded?'⌄':'⌃')+'</button>'+
+      '<button type="button" class="izni-mini-btn" data-izni-audio-close aria-label="إغلاق المشغل" title="إغلاق المشغل">×</button>'+
+    '</div>';
+  if(playerExpanded){
+    h+='<div class="izni-expanded">'+
+      '<div class="izni-range-row"><span id="izniAudioCur">'+fmt(audio.currentTime||saved.time||0)+'</span>'+
+      '<input id="izniAudioRange" type="range" min="0" max="'+c.duration+'" step="1" value="'+Math.round(audio.currentTime||0)+'" aria-label="موضع التشغيل">'+
+      '<span id="izniAudioDur">'+fmt(c.duration)+'</span></div>'+
+      '<div class="izni-controls">'+
+        '<button type="button" data-izni-audio-prev>السابق</button>'+
+        '<button type="button" data-izni-audio-back10 aria-label="رجوع ١٠ ثواني">−١٠ث</button>'+
+        '<button type="button" data-izni-audio-fwd10 aria-label="تقديم ١٠ ثواني">+١٠ث</button>'+
+        '<button type="button" data-izni-audio-next>التالي</button>'+
+      '</div>'+
+      '<div class="izni-speed-row"><span>سرعة التشغيل</span><select id="izniAudioSpeed" aria-label="سرعة التشغيل">'+
+        speeds.map(function(sp){return '<option value="'+sp+'"'+(Math.abs(rate-sp)<0.01?' selected':'')+'>'+String(sp).replace('.',',')+'×</option>'}).join('')+
+      '</select>'+downloadLink(c,'izni-player-download','⬇ تنزيل')+'<button type="button" class="izni-fav-one'+(isFav(c.id)?' on':'')+'" data-izni-audio-fav="'+e(c.id)+'" aria-label="حفظ المقطع" aria-pressed="'+isFav(c.id)+'">'+(isFav(c.id)?'★':'☆')+'</button></div>'+
+    '</div>';
+  }
+  return h;
+}
+function renderPlayer(){
+  var c=currentClip();
+  var el=document.getElementById('izniMiniPlayer');
+  if(!c||playerClosed){
+    if(el)el.remove();
+    document.body.classList.remove('izni-player-open');
+    return;
+  }
+  if(!el){
+    el=document.createElement('section');
+    el.id='izniMiniPlayer';
+    document.body.appendChild(el);
+  }
+  el.className='izni-player'+(playerExpanded?' expanded':'');
+  el.setAttribute('aria-label','مشغل عِظني الصوتي');
+  el.innerHTML=playerHtml();
+  document.body.classList.add('izni-player-open');
+  bindPlayer(el);
+  updatePlayer();
+}
+function bindPlayer(scope){
+  scope.querySelectorAll('[data-izni-audio-expand]').forEach(function(b){
+    b.onclick=function(){playerExpanded=!playerExpanded;renderPlayer()};
+  });
+  var close=scope.querySelector('[data-izni-audio-close]');if(close)close.onclick=function(){closePlayer()};
+  var toggle=scope.querySelector('[data-izni-audio-toggle]');
+  if(toggle)toggle.onclick=function(){if(audio.paused)playCurrent();else{audio.pause();savePosition(true);refresh(false)}};
+  var prev=scope.querySelector('[data-izni-audio-prev]');if(prev)prev.onclick=function(){step(-1)};
+  var next=scope.querySelector('[data-izni-audio-next]');if(next)next.onclick=function(){step(1)};
+  var back=scope.querySelector('[data-izni-audio-back10]');if(back)back.onclick=function(){seekBy(-10)};
+  var fwd=scope.querySelector('[data-izni-audio-fwd10]');if(fwd)fwd.onclick=function(){seekBy(10)};
+  scope.querySelectorAll('[data-izni-audio-fav]').forEach(function(b){
+    b.onclick=function(){toggleFav(b.getAttribute('data-izni-audio-fav'))};
+  });
+  scope.querySelectorAll('[data-izni-audio-download]').forEach(function(a){
+    a.onclick=function(ev){downloadClick(a,ev)};
+  });
+  var range=scope.querySelector('#izniAudioRange');
+  if(range){
+    range.addEventListener('input',function(){
+      var cur=document.getElementById('izniAudioCur');if(cur)cur.textContent=fmt(+range.value);
+    });
+    range.addEventListener('change',function(){
+      if(!audio.src&&currentId){pendingSeek=+range.value;playClip(currentId,state.queue);return}
+      audio.currentTime=+range.value;savePosition(true);updatePlayer();
+    });
+  }
+  var speed=scope.querySelector('#izniAudioSpeed');
+  if(speed)speed.addEventListener('change',function(){
+    saved.rate=+speed.value||1;audio.playbackRate=saved.rate;persist();
+    if(typeof toast==='function')toast('سرعة التشغيل '+String(saved.rate).replace('.',',')+'×');
+  });
+}
+function downloadClick(a,ev){
+  if(window.DeennaNative){if(typeof toast==='function')toast('بدأ تنزيل المقطع على هاتفك ⬇');return}
+  ev.preventDefault();
+  if(typeof toast==='function')toast('بنجهّز المقطع للتنزيل ⬇');
+  fetch(a.href).then(function(r){if(!r.ok)throw new Error('download');return r.blob()}).then(function(blob){
+    var url=URL.createObjectURL(blob);
+    var tmp=document.createElement('a');
+    tmp.href=url;tmp.download=a.getAttribute('download')||'izni.m4a';
+    document.body.appendChild(tmp);tmp.click();tmp.remove();
+    setTimeout(function(){URL.revokeObjectURL(url)},4000);
+    if(typeof toast==='function')toast('بدأ تنزيل المقطع على هاتفك ⬇');
+  }).catch(function(){window.location.href=a.href});
 }
 function html(){
   var list=filtered();
@@ -290,7 +360,6 @@ function html(){
         '</div></article>';
     }).join('')+'</div>';
   }
-  h+=playerHtml();
   h+='<p class="izni-note">المقاطع منسوبة لأصحابها كما هو مكتوب على كل مقطع، وتُعرض للنفع والدعوة؛ ولو صاحب مقطع طلب تعديل النسبة أو الحذف، بلّغنا من صفحة «بلّغ عن خطأ». تقدر تنزّل أي مقطع على هاتفك بزر ⬇. المقاطع بتتحمّل عند التشغيل أو التنزيل فقط، وآخر موضع وسرعة التشغيل والمحفوظة بيتخزنوا على جهازك.</p>';
   return h;
 }
@@ -317,50 +386,14 @@ function bind(onRerender){
   document.querySelectorAll('[data-izni-audio-fav]').forEach(function(b){
     b.onclick=function(){toggleFav(b.getAttribute('data-izni-audio-fav'))};
   });
-  document.querySelectorAll('[data-izni-audio-download]').forEach(function(a){
-    a.onclick=function(ev){
-      if(window.DeennaNative){if(typeof toast==='function')toast('بدأ تنزيل المقطع على هاتفك ⬇');return}
-      ev.preventDefault();
-      if(typeof toast==='function')toast('بنجهّز المقطع للتنزيل ⬇');
-      fetch(a.href).then(function(r){if(!r.ok)throw new Error('download');return r.blob()}).then(function(blob){
-        var url=URL.createObjectURL(blob);
-        var tmp=document.createElement('a');
-        tmp.href=url;tmp.download=a.getAttribute('download')||'izni.m4a';
-        document.body.appendChild(tmp);tmp.click();tmp.remove();
-        setTimeout(function(){URL.revokeObjectURL(url)},4000);
-        if(typeof toast==='function')toast('بدأ تنزيل المقطع على هاتفك ⬇');
-      }).catch(function(){window.location.href=a.href});
-    };
-  });
+  document.querySelectorAll('[data-izni-audio-download]').forEach(function(a){a.onclick=function(ev){downloadClick(a,ev)}});
   var resume=document.querySelector('[data-izni-audio-resume]');
   if(resume)resume.onclick=function(){playClip(resume.getAttribute('data-izni-audio-resume'),CLIPS.map(function(c){return c.id}))};
-  var close=document.querySelector('[data-izni-audio-close]');if(close)close.onclick=function(){closePlayer()};
-  var toggle=document.querySelector('[data-izni-audio-toggle]');
-  if(toggle)toggle.onclick=function(){if(audio.paused)playCurrent();else{audio.pause();savePosition(true);refresh(false)}};
-  var prev=document.querySelector('[data-izni-audio-prev]');if(prev)prev.onclick=function(){step(-1)};
-  var next=document.querySelector('[data-izni-audio-next]');if(next)next.onclick=function(){step(1)};
-  var back=document.querySelector('[data-izni-audio-back15]');if(back)back.onclick=function(){seekBy(-15)};
-  var fwd=document.querySelector('[data-izni-audio-fwd15]');if(fwd)fwd.onclick=function(){seekBy(15)};
-  var range=document.getElementById('izniAudioRange');
-  if(range){
-    range.addEventListener('input',function(){
-      var cur=document.getElementById('izniAudioCur');if(cur)cur.textContent=fmt(+range.value);
-    });
-    range.addEventListener('change',function(){
-      if(!audio.src&&currentId){pendingSeek=+range.value;playClip(currentId,state.queue);return}
-      audio.currentTime=+range.value;savePosition(true);updatePlayer();
-    });
-  }
-  var speed=document.getElementById('izniAudioSpeed');
-  if(speed)speed.addEventListener('change',function(){
-    saved.rate=+speed.value||1;audio.playbackRate=saved.rate;persist();
-    if(typeof toast==='function')toast('سرعة التشغيل '+String(saved.rate).replace('.',',')+'×');
-  });
-  updatePlayer();
+  renderPlayer();
 }
 window.DeennaIzniAudio={
   html:html,bind:bind,clips:CLIPS,categories:CATS,
-  state:function(){return {query:state.query,cat:state.cat,speaker:state.speaker,currentId:currentId,playerClosed:playerClosed,paused:audio.paused,currentTime:audio.currentTime,duration:audio.duration,rate:audio.playbackRate,queue:state.queue.slice(),saved:JSON.parse(JSON.stringify(saved))}},
+  state:function(){return {query:state.query,cat:state.cat,speaker:state.speaker,currentId:currentId,playerClosed:playerClosed,playerExpanded:playerExpanded,paused:audio.paused,currentTime:audio.currentTime,duration:audio.duration,rate:audio.playbackRate,queue:state.queue.slice(),saved:JSON.parse(JSON.stringify(saved))}},
   play:playClip,close:closePlayer,pause:function(){audio.pause();savePosition(true)},step:step,seekBy:seekBy
 };
 })();

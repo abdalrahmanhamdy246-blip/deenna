@@ -1,0 +1,21 @@
+/* ديننا v227 — مشغل عِظني مدمج: شريط رفيع ثابت فوق التابات، والتوسيع عند الضغط. */
+.izni-player{position:fixed;inset-inline:8px;bottom:calc(var(--nav-h,52px) + var(--safe-bottom,0px) + 16px);z-index:55;max-width:560px;margin-inline:auto;color:#fff;background:linear-gradient(145deg,#08291f,#15553f);border:1px solid #d4af70;border-radius:18px;box-shadow:0 14px 32px rgba(0,0,0,.36);overflow:hidden}
+.izni-mini-progress{height:4px;background:rgba(255,255,255,.18)}
+.izni-mini-progress i{display:block;height:100%;background:#d4af70;border-radius:99px;transition:width .3s linear}
+.izni-mini-row{display:flex;align-items:center;gap:8px;padding:8px 10px}
+.izni-mini-play{width:46px;height:46px;flex:0 0 46px;border-radius:50%;border:0;background:#d4af70;color:#2a1e05;font-size:18px;font-weight:900;cursor:pointer}
+.izni-mini-meta{flex:1;min-width:0;border:0;background:transparent;color:#fff;font:inherit;text-align:start;cursor:pointer;padding:2px 0}
+.izni-mini-meta b{display:block;font-size:14.5px;line-height:1.45;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.izni-mini-meta span{display:block;font-size:12px;color:rgba(255,255,255,.82);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-variant-numeric:tabular-nums}
+.izni-mini-btn{width:40px;height:40px;flex:0 0 40px;border-radius:50%;border:1px solid rgba(255,255,255,.32);background:rgba(255,255,255,.10);color:#fff;font:inherit;font-size:20px;line-height:1;font-weight:900;cursor:pointer}
+.izni-expanded{padding:2px 12px 12px;border-top:1px solid rgba(255,255,255,.16)}
+.izni-range-row{display:grid;grid-template-columns:42px 1fr 42px;align-items:center;gap:8px;margin:6px 0 4px;font-variant-numeric:tabular-nums;font-size:13px}
+.izni-range-row input{width:100%;accent-color:#d4af70;height:30px;cursor:pointer}
+.izni-controls{display:grid;grid-template-columns:repeat(4,1fr);gap:7px}
+.izni-controls button{min-height:46px;border-radius:14px;border:1px solid rgba(255,255,255,.24);background:rgba(255,255,255,.10);color:#fff;font:inherit;font-weight:900;cursor:pointer;padding:6px 3px}
+.izni-speed-row{display:flex;align-items:center;gap:8px;margin-top:9px}
+.izni-speed-row span{font-size:13px;font-weight:800;white-space:nowrap}
+.izni-speed-row select{flex:1;min-width:0;min-height:44px;border-radius:13px;border:1px solid rgba(255,255,255,.28);background:#0a2e23;color:#fff;font:inherit;padding:8px}
+.izni-player-download{min-height:44px;border-radius:13px;border:1px solid #d4af70;background:#d4af70;color:#2a1e05;font:inherit;font-weight:900;padding:8px 12px;display:inline-flex;align-items:center;justify-content:center;text-decoration:none;white-space:nowrap}
+.izni-player .izni-fav-one{width:48px;min-height:44px;flex:0 0 48px}
+body.izni-player-open .app,body.izni-player-open .page{padding-bottom:calc(var(--nav-h,52px) + var(--safe-bottom,0px) + 128px)}
