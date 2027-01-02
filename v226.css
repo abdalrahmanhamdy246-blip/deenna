@@ -1,0 +1,11 @@
+/* v226: هيدر أصغر ومسافة علوية أقل فقط — فوق v225 من غير تغيير تصميم */
+#dBackBar{padding:4px 14px 0}
+#dBackBtn{min-height:44px;padding:4px 14px 4px 5px}
+#dBackBtn .db-arrow{width:32px;height:32px}
+.topbar{padding:6px 0 6px;gap:8px}
+.brand{gap:8px}
+.brand .mark{width:38px;height:38px;border-radius:11px}
+.iconbtn{width:38px;height:38px}
+#dAcctGreet{margin:0 0 8px!important;gap:10px!important}
+#dAcctGreet img{width:38px!important;height:38px!important}
+.sky225{margin-top:2px}

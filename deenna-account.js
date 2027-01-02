@@ -104,7 +104,7 @@
         greet.style.display = "flex";
         greet.innerHTML =
           (a.photo ? '<img src="' + a.photo + '" alt="" style="width:44px;height:44px;border-radius:50%;object-fit:cover;border:2px solid #d9b45b">' : "") +
-          '<span style="font-weight:800">أهلًا' + (a.name ? "، " + esc(a.name) : "") + " 👋</span>";
+          '<span style="font-weight:800">السلام عليكم' + (a.name ? "، " + esc(a.name) : "") + " 👋</span>";
       } else greet.style.display = "none";
     }
     lastPaint = sig;
