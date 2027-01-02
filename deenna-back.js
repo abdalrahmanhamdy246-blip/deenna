@@ -37,8 +37,34 @@
     story: "stories", seerah: "seerah", riyad: "riyad", arbaeen: "arbaeen",
     quiz: "quiz", wird: "wird", hifz: "hifz", asbab: "asbab", mut: "mut"
   };
-  var DEST = { home: "الرئيسية", quran: "القرآن", adhkar: "الأذكار", prayer: "الصلاة",
-               more: "المزيد", mushafs: "المصاحف", notebook: "مفكرتي" };
+  /* تسميات وجهة الرجوع بصياغة عربية سليمة كاملة (v224):
+     «لـ» + «ال» بتتكتب «لل» من غير ألف، فبنخزن الصيغة النهائية
+     لكل وجهة بدل التركيب الآلي اللي كان بيطلع «لالرئيسية». */
+  var DEST = {
+    home: "للرئيسية", quran: "للقرآن", adhkar: "للأذكار", prayer: "للصلاة",
+    more: "للمزيد", mushafs: "للمصاحف", mushaf: "للمصحف", "mushaf-page": "للمصاحف",
+    notebook: "لمفكرتي", settings: "للإعدادات", notifications: "للتنبيهات",
+    sources: "للمصادر", privacy: "للخصوصية", report: "للإبلاغ",
+    daily: "لآية اليوم", track: "للمتابعة", muhasaba: "للمحاسبة",
+    habits: "للعادات", stats: "للإحصائيات", wird: "للورد", nafs: "للجانب النفسي",
+    izni: "لعِظني", dua: "للدعاء", "duas-need": "لأدعية الحاجة",
+    learn: "للعلوم الشرعية", stories: "للقصص", story: "للقصص",
+    "prophets-stories": "لقصص الأنبياء", seerah: "للسيرة", quiz: "للمسابقات",
+    kids: "للأطفال", women: "للسيدات", sheikhs: "للدعاة والمشايخ", ask: "لاسأل",
+    course: "للدورات", silsila: "للسلاسل", names: "لأسماء الله الحسنى",
+    riyad: "لرياض الصالحين", arbaeen: "للأربعين النووية", ruqya: "للرقية",
+    asbab: "لأسباب النزول", mut: "للمتشابهات", maw: "لمواضع القرآن",
+    baqara: "لورد البقرة", hifz: "للحفظ", hifz2: "للحفظ والتسميع",
+    "khatma-plan": "لخطة الختمة", search: "للبحث", goto: "للموضع",
+    "tafsir-search": "للبحث في التفسير", "tafsir-trans": "للتفسير والترجمة",
+    tilawa: "لتدريب التلاوة", radio: "للإذاعة", surahs: "للسور",
+    "quran-scroll": "لعرض الآيات", "quran-plus": "لأدوات القرآن",
+    tasbih: "للتسبيح", qibla: "للقبلة", fasting: "للصيام", ramadan: "لرمضان",
+    "ramadan-calendar": "لتقويم رمضان", qada: "للقضاء", favorites: "للمفضلة",
+    money: "لأموالي", zakat: "لحاسبة الزكاة", works: "لأعمالي",
+    english: "للإنجليزية", "reciters-all": "للقراء", roadmap: "للخطة",
+    install: "للتثبيت", "adhkar-audio": "للأذكار"
+  };
 
   function parts() {
     return (location.hash || "").replace(/^#\/?/, "").split("/").filter(Boolean);
@@ -120,7 +146,7 @@
     } else {
       var d = backDest();
       var dr = String(d).split("/")[0];
-      lbl.textContent = "رجوع" + (DEST[dr] ? " لـ" + DEST[dr] : "");
+      lbl.textContent = "رجوع" + (DEST[dr] ? " " + DEST[dr] : "");
       if (btn) btn.setAttribute("aria-label", lbl.textContent);
     }
   }
