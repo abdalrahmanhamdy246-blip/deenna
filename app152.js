@@ -816,7 +816,7 @@ function bindHomeSearch(){
   function ensure(){
     if(loading||(surahs&&adhkar)) return; loading=true;
     Promise.all([qmeta().catch(function(){return null;}),adhkarData().catch(function(){return null;})]).then(function(res){
-      if(res[0]&&res[0].meta) surahs=res[0].meta.map(function(m,i){return {t:'سورة '+m.name,s:'السورة '+arNum(i+1)+' · '+arNum(m.count)+' آية',href:'#/quran/'+(i+1),kind:'سورة'};});
+      if(res[0]&&res[0].meta) surahs=res[0].meta.map(function(m,i){return {t:'سورة '+m.name,s:'السورة '+arNum(i+1)+' · '+arNum(m.count)+' آية',href:'#/quran/'+(i+1)+'~1',kind:'سورة'};});
       if(res[1]) adhkar=res[1].map(function(d){return {t:d.title,s:'أذكار — اضغط وابدأ العدّ',href:'#/adhkar/'+d.id,kind:'ذكر'};});
       loading=false; draw();
     });
@@ -1821,27 +1821,59 @@ var qSearch='';
 function viewQuran(){
   navBar('quran');
   loader('بجيب فهرس السور…');
-  qmeta().then(function(Q){
+  Promise.all([qmeta(),data('pages').catch(function(){return null;})]).then(function(R){
+    var Q=R[0], PG=R[1];
+    window.__qStartPage={};
+    if(PG){ for(var i=0;i<PG.length;i++){ var r=PG[i];
+      for(var sn=r[1];sn<=r[3];sn++){ if(window.__qStartPage[sn]==null && (sn>r[1]||r[2]===1)) window.__qStartPage[sn]=r[0]; }
+    } }
     var h=topbar('ديننا','القرآن الكريم',{noGear:false});
+    /* v222: أكمل من حيث وقفت مضغوط، والسور بدري، والأدوات قابلة للطي */
+    var pm=pmLast();
+    if(pm){
+      h+='<a class="qcont" href="#/mushaf/'+pm.page+'"><span class="qc-ic">'+IL.quran+'</span>'+
+        '<span class="qc-tx"><span class="qc-t">أكمل من حيث وقفت</span><span class="qc-s">'+esc(pmWhere(pm))+'</span></span>'+
+        '<span class="chev">‹</span></a>';
+    } else if(P.lastRead && Q.meta[P.lastRead.s-1]){
+      h+='<a class="qcont" href="#/quran/'+P.lastRead.s+'"><span class="qc-ic">'+IL.quran+'</span>'+
+        '<span class="qc-tx"><span class="qc-t">أكمل من حيث وقفت</span><span class="qc-s">سورة '+esc(Q.meta[P.lastRead.s-1].name)+' · من الآية '+arNum(P.lastRead.a||1)+'</span></span>'+
+        '<span class="chev">‹</span></a>';
+    }
     h+='<div class="search"><span>🔍</span><input id="qs" placeholder="دوّر على سورة بالاسم أو الرقم" value="'+esc(qSearch)+'" inputmode="text"></div>';
-    h+='<div class="qsch"><button data-act="go" data-href="#/search">🔍 بحث في الآيات</button><button data-act="go" data-href="#/goto">↧ روح لموضع</button></div>';
-    h+='<div class="sc-h">أدوات القرآن</div>';
-    h+=featCard('#/mushafs','quran','المصاحف','مصحف المدينة المطبوع والتجويد الملون، فاتح وداكن');
-    h+=featCard('#/tilawa','ruqya','مساعد تدريب التلاوة','سجّل وقارن بالقارئ — مساعد تدريب لا يغني عن شيخ');
-    h+=featCard('#/khatma-plan','quran','خطة الحفظ والختمة','ختمة أو حفظ بهدف يومي وسلسلة أيام');
-    h+=featCard('#/tafsir-search','book2','بحث القرآن والتفسير','ابحث بكلمة في الآيات وشوف التفسير الميسر');
-    h+=featCard('#/hifz2','quran','الحفظ والتسميع','كرر واخفي وسجّل وقارن بصوت القارئ');
-    h+=reciterBar();
-    h+=pmCard();
-    h+='<div class="qdlsum" id="qdlsum" hidden></div>';
+    h+='<div class="qchips"><button data-act="go" data-href="#/search">🔍 بحث في الآيات</button>'+
+       '<button data-act="go" data-href="#/goto">↧ روح لموضع</button>'+
+       '<button id="qtools-btn" aria-expanded="false">🧰 أدوات القرآن ▾</button></div>';
+    h+='<div class="qtools" id="qtools" hidden><div class="qtool-grid">'+
+      qTool('#/mushafs','quran','المصاحف')+
+      qTool('#/tilawa','ruqya','تدريب التلاوة')+
+      qTool('#/khatma-plan','quran','الحفظ والختمة')+
+      qTool('#/tafsir-search','book2','بحث وتفسير')+
+      qTool('#/hifz2','quran','الحفظ والتسميع')+
+      qTool('#/baqara','quran','ورد البقرة')+
+      qTool('#/radio','quran','إذاعات القرآن')+
+      qTool('#/wird','adhkar','وردي')+
+      qTool('#/mushaf/1','quran','المصحف بالصفحات')+
+      '</div>'+reciterBar()+
+      '<div class="qdlsum" id="qdlsum" hidden></div></div>';
+    h+='<div class="qsurah-h"><b>السور</b><span>'+arNum(Q.meta.length)+' سورة · دوس على أي كارت للقراءة</span></div>';
     h+='<div id="qlist"></div>';
     appEl.innerHTML=h;
     drawSurahList(Q);
     dlSummary();
     qaSync();
+    var tb=document.getElementById('qtools-btn'), tp=document.getElementById('qtools');
+    if(tb&&tp) tb.addEventListener('click',function(){
+      var open=tp.hidden; tp.hidden=!open;
+      tb.classList.toggle('on',open);
+      tb.setAttribute('aria-expanded',open?'true':'false');
+      tb.textContent=open?'🧰 أدوات القرآن ▴':'🧰 أدوات القرآن ▾';
+    });
     var inp=document.getElementById('qs');
     inp.addEventListener('input',function(){ qSearch=inp.value; drawSurahList(Q); });
   }).catch(fail);
+}
+function qTool(href,icon,label){
+  return '<a class="qtool" href="'+href+'"><span class="qt-ic">'+(IL[icon]||IL.quran)+'</span><span>'+label+'</span></a>';
 }
 function drawSurahList(Q){
   var list=document.getElementById('qlist'); if(!list) return;
@@ -1850,9 +1882,14 @@ function drawSurahList(Q){
   for(var i=0;i<Q.meta.length;i++){
     var m=Q.meta[i];
     if(term && m.name.indexOf(term)===-1 && String(m.n)!==term && arNum(m.n)!==term) continue;
-    rows+='<div class="qrowline"><a class="row" href="#/quran/'+m.n+'"><span class="ic num num-tabular" dir="ltr" style="font-size:13px;font-weight:700">'+arNum(m.n)+'</span>'+
-      '<span><span class="t">سورة '+esc(m.name)+' <span class="dlmark" data-dlm="'+m.n+'" hidden>محمّل</span></span><br><span class="s">'+m.type+' · <span class="num num-tabular">'+arNum(m.count)+'</span> آية</span></span>'+
-      '<span class="chev">‹</span></a>'+playBtn(m.n,m.name)+dlBtn(m.n)+'</div>';
+    var pg=window.__qStartPage?window.__qStartPage[m.n]:null;
+    rows+='<div class="qcard2"><a class="qc-main" href="#/quran/'+m.n+'~1">'+
+      '<span class="qc-top"><span class="qc-num num num-tabular" dir="ltr">'+arNum(m.n)+'</span>'+
+      '<span class="qc-name">سورة '+esc(m.name)+'</span></span>'+
+      '<span class="qc-meta">'+m.type+' · <span class="num num-tabular">'+arNum(m.count)+'</span> آية'+
+      (pg?' · صفحة <span class="num num-tabular">'+arNum(pg)+'</span>':'')+
+      ' <span class="dlmark" data-dlm="'+m.n+'" hidden>· محمّل ✓</span></span></a>'+
+      '<div class="qc-act">'+playBtn(m.n,m.name)+dlBtn(m.n)+'</div></div>';
   }
   list.innerHTML = rows || '<div class="empty">مفيش سورة بالاسم ده</div>';
   try{ qaSync(); }catch(e){}
@@ -1875,6 +1912,11 @@ function juzOfVerse(s,a){
   for(i=0;i<MSH.hizb.length;i++){ var hz=MSH.hizb[i]; if(hz[0]<s||(hz[0]===s&&hz[1]<=a)) out.hizb=hz[2]; }
   return out;
 }
+function pageOfAyah(s,a,PG){
+  for(var i=0;i<PG.length;i++){ var r=PG[i];
+    if((r[1]<s||(r[1]===s&&r[2]<=a))&&(r[3]>s||(r[3]===s&&r[4]>=a))) return r[0]; }
+  return 1;
+}
 function pageOfSurah(s){
   return data('pages').then(function(PG){
     for(var i=0;i<PG.length;i++){ if(PG[i][1]<=s&&s<=PG[i][3]) return PG[i][0]; }
@@ -1883,7 +1925,7 @@ function pageOfSurah(s){
 }
 var MSHLINES=null, PAGEJUZ=null;
 function mshLines(){ return MSHLINES?Promise.resolve(MSHLINES):data('lines').then(function(j){ MSHLINES=j; return j; }); }
-function renderMushafPage(page,PG,Q){
+function renderMushafPage(page,PG,Q,ctx){ /* v223: ctx={s,a} قارئ سورة بالصفحات */
   var L=MSHLINES[String(page)]||[];
   var prow=PG[page-1]||[page,1,1,1,1];
   var starts=juzOfPage(page);
@@ -1898,8 +1940,14 @@ function renderMushafPage(page,PG,Q){
     var T={}; for(i=0;i<sids.length;i++) T[sids[i]]=texts[i];
     var _pp=mshPaperOn(), _pn=[], _k;
     for(_k=prow[1];_k<=prow[3];_k++) if(Q.meta[_k-1]) _pn.push('سورة '+Q.meta[_k-1].name);
-    var h=topbar('المصحف','الجزء '+arNum(starts.juz)+' · الحزب '+arNum(starts.hizb),{back:true,left:'<button class="asmini" data-act="autoscroll" id="asbtn">تمرير تلقائي</button><button class="asmini" data-act="asspeed" id="assp" hidden>'+asLabel()+'</button>'});
-    h+='<div class="msh-sel">'+
+    var _rng=(prow[1]===prow[3])
+      ?('الآيات '+arNum(prow[2])+'–'+arNum(prow[4]))
+      :('سورة '+esc(Q.meta[prow[1]-1].name)+' '+arNum(prow[2])+' ← سورة '+esc(Q.meta[prow[3]-1].name)+' '+arNum(prow[4]));
+    var h=ctx
+      ? topbar('سورة '+esc(Q.meta[ctx.s-1].name),'صفحة '+arNum(page)+' من '+arNum(PG.length)+' · '+_rng+' · الجزء '+arNum(starts.juz),{back:true})
+      : topbar('المصحف','الجزء '+arNum(starts.juz)+' · الحزب '+arNum(starts.hizb),{back:true,left:'<button class="asmini" data-act="autoscroll" id="asbtn">تمرير تلقائي</button><button class="asmini" data-act="asspeed" id="assp" hidden>'+asLabel()+'</button>'});
+    if(ctx){ P.lastRead={s:ctx.s,a:ctx.a||prow[2],p:page}; saveP(); }
+    if(!ctx) h+='<div class="msh-sel">'+
       '<a class="chip on" href="#/mushaf/'+page+'">📖 ديننا — حفص</a>'+
       '<a class="chip" href="#/mushaf-page/madani-dark/'+page+'">🕌 المدينة مطبوع</a>'+
       '<a class="chip" href="#/mushaf-page/tajweed-dark/'+page+'">🎨 تجويد</a>'+
@@ -1909,7 +1957,7 @@ function renderMushafPage(page,PG,Q){
       '<div class="msh-zoombar"><button class="btn ghost" id="msh-zout">➖ تصغير</button>'+
       '<span class="small" id="msh-zlbl">١٠٠٪</span>'+
       '<button class="btn ghost" id="msh-zin">➕ تكبير</button></div>';
-    h+=pmPageBar(page,prow[1],prow[2]); /* v210: العلامة فوق الصفحة كمان عشان تبقى باينة */
+    if(!ctx) h+=pmPageBar(page,prow[1],prow[2]); /* v210: العلامة فوق الصفحة كمان عشان تبقى باينة */
     h+= _pp ? '<div class="msh-zoomwrap" id="mshzoomwrap"><div class="msh paper" id="mshpage"><div class="pg-frame"><div class="pg-head"><span class="pg-sura">'+esc(_pn[0]||'')+'</span><span class="pg-juzh">الجزء '+arNum(starts.juz)+' · الحزب '+arNum(starts.hizb)+'</span></div><div class="pg-body" id="mshbody" data-pg="'+page+'">'
             : '<div class="msh-zoomwrap" id="mshzoomwrap"><div class="msh" id="mshpage"><div class="msh-pg" id="mshbody" data-pg="'+page+'">';
     for(i=0;i<L.length;i++){
@@ -1945,10 +1993,10 @@ function renderMushafPage(page,PG,Q){
         }
         for(k=w1;k<=w2;k++){
           var u=units[k-1]; if(!u) continue;
-          h+='<span class="w" data-sid="'+s+'" data-i="'+ay+'" data-w="'+k+'">'+esc(u.w)+'</span>'+(u.m?'<span class="msh-mk">'+esc(u.m)+'</span>':'')+' ';
+          h+='<span class="w'+(ctx&&s===ctx.s&&ay===ctx.a&&!(prow[1]===s&&prow[2]===ay)?' ay-hl':'')+'" data-sid="'+s+'" data-i="'+ay+'" data-w="'+k+'">'+esc(u.w)+'</span>'+(u.m?'<span class="msh-mk">'+esc(u.m)+'</span>':'')+' ';
         }
         var isVerseEnd=(r[3]===units.length);
-        if(isVerseEnd) h+=' <span class="an mo ayah" data-sid="'+s+'" data-i="'+ay+'">'+arNum(ay)+'</span> ';
+        if(isVerseEnd) h+=' <span class="an mo ayah'+(ctx&&s===ctx.s&&ay===ctx.a&&!(prow[1]===s&&prow[2]===ay)?' ay-hl':'')+'" data-sid="'+s+'" data-i="'+ay+'">'+arNum(ay)+'</span> ';
       }
       h+='</div>';
     }
@@ -1958,6 +2006,18 @@ function renderMushafPage(page,PG,Q){
          '<span class="pg-num">'+arNum(page)+'</span>'+
          '<span class="pg-side">'+esc((prow[3]&&Q.meta[prow[3]-1])?Q.meta[prow[3]-1].name:'')+'</span></div></div></div></div>';
     } else { h+='</div></div>'; }
+    if(ctx){
+      var _pv=page>1?PG[page-2]:null, _nx=page<PG.length?PG[page]:null;
+      h+='<div class="msh-nav pg-nav">'+
+         (_pv?'<a class="btn ghost" id="pg-prev" href="#/quran/'+_pv[1]+'~'+_pv[2]+'">‹ السابقة</a>':'<span></span>')+
+         '<span class="pg-ind">صفحة '+arNum(page)+' / '+arNum(PG.length)+'</span>'+
+         (_nx?'<a class="btn ghost" id="pg-next" href="#/quran/'+_nx[1]+'~'+_nx[2]+'">التالية ›</a>':'<span></span>')+
+         '</div>';
+      h+='<div class="pg-tools"><button class="btn ghost" id="msh-zout">➖</button><span class="small" id="msh-zlbl">١٠٠٪</span><button class="btn ghost" id="msh-zin">➕ تكبير</button>'+
+         '<a class="btn ghost" style="text-decoration:none" href="#/quran-scroll/'+ctx.s+'~'+(ctx.a||1)+'">عرض الآيات بالتمرير</a></div>';
+      h+=pmPageBar(page,prow[1],prow[2]);
+      h+='<div class="note">اسحب يمين للصفحة التالية وشمال للسابقة، أو استخدم الأزرار. دوس على أي كلمة يجيب نطقها وتفسير آيتها، وعلى رقم الآية يفتح التفسير.</div>';
+    } else {
     h+='<div class="msh-ft"'+(_pp?' style="margin-top:12px"':'')+'><span>صفحة '+arNum(page)+' من '+arNum(PG.length)+'</span></div>';
     h+=pmPageBar(page,prow[1],prow[2]);
     h+='<div class="msh-nav">'+
@@ -1967,12 +2027,27 @@ function renderMushafPage(page,PG,Q){
     h+='<div class="msh-jump"><label class="small">روح لصفحة (١–٦٠٤)</label><input id="msh-jump-pg" type="number" min="1" max="604" value="'+page+'"><button class="btn ghost" id="msh-jump-go">روح</button>'+
        '<a class="btn ghost" style="text-decoration:none" href="#/mushaf-page/madani-dark/'+page+'">🖼 صورة الصفحة المطبوعة</a></div>';
     h+='<div class="note">دي صفحة مصحف المدينة بسطورها الحقيقية (٦٠٤ صفحة، ١٥ سطر للصفحة)، والخط بيتصغّر لوحده عشان كل سطر يفضل في مكانه من غير ما يتكسر. دوس على أي كلمة يجيب نطقها وتفسير آيتها، وعلى رقم الآية يفتح التفسير. وكبّر الصفحة بأزرار التكبير، وبدّل المصحف أو الرواية من فوق. وعلامة ۞ الذهبية عند بداية كل ربع وحزب وجزء.</div>';
+    }
     appEl.innerHTML=h;
     window.scrollTo(0,0);
     mshFitPage();
     var _zi=document.getElementById('msh-zin'),_zo=document.getElementById('msh-zout');
     if(_zi)_zi.onclick=function(){ MSH_ZOOM=Math.min(2.5,Math.round((MSH_ZOOM+0.25)*100)/100); mshFitPage(); };
     if(_zo)_zo.onclick=function(){ MSH_ZOOM=Math.max(1,Math.round((MSH_ZOOM-0.25)*100)/100); mshFitPage(); };
+    if(ctx){
+      var _pgEl=document.getElementById('mshpage'), _tx=null, _ty=null;
+      if(_pgEl){
+        _pgEl.addEventListener('touchstart',function(e){ var t=e.changedTouches[0]; _tx=t.clientX; _ty=t.clientY; },{passive:true});
+        _pgEl.addEventListener('touchend',function(e){
+          if(_tx==null) return; var t=e.changedTouches[0], dx=t.clientX-_tx, dy=t.clientY-_ty; _tx=null;
+          if(Math.abs(dx)<60||Math.abs(dx)<Math.abs(dy)*1.4) return;
+          var b=document.getElementById(dx>0?'pg-next':'pg-prev'); if(b) location.hash=b.getAttribute('href');
+        },{passive:true});
+      }
+      var _hl=document.querySelector('.ay-hl');
+      if(_hl) setTimeout(function(){ try{ var r=_hl.getBoundingClientRect(); if(r.bottom>innerHeight-90||r.top<70) _hl.scrollIntoView({block:'center'}); }catch(e){} },80);
+      try{ qaSync(); }catch(e){}
+    }
     var _jg=document.getElementById('msh-jump-go');
     if(_jg)_jg.onclick=function(){var v=+document.getElementById('msh-jump-pg').value;
       if(v>=1&&v<=604)location.hash='#/mushaf/'+v;};
@@ -2065,6 +2140,26 @@ function viewMushaf(arg){
   }).catch(fail);
 }
 function viewSurah(n){
+  /* v223: فتح السورة = صفحات مصحف حقيقية صفحة صفحة، مش تمرير طويل.
+     #/quran/2~255 يفتح الصفحة اللي فيها الآية ويميّزها، و#/quran/2 من
+     «أكمل من حيث وقفت» يكمّل من آخر موضع، وكروت السور تبعت ~1 للبداية. */
+  navBar('quran');
+  var jumpA=0, hasA=String(n).indexOf('~')>-1;
+  if(hasA){ var jp=String(n).split('~'); n=+jp[0]; jumpA=+jp[1]||0; }
+  if(!/^\d+$/.test(String(n))){ location.hash='#/quran'; return; }
+  n=+n; if(!(n>=1&&n<=114)){ location.hash='#/quran'; return; }
+  if(!hasA && P.lastRead && P.lastRead.s===n && P.lastRead.a>1) jumpA=P.lastRead.a;
+  loader('بجلب الصفحة…');
+  Promise.all([data('pages'),mushafMeta(),qmeta(),mshLines().catch(function(){return null;}),
+    (PAGEJUZ?Promise.resolve(PAGEJUZ):data('pagejuz').then(function(j){PAGEJUZ=j;return j;}).catch(function(){return null;}))]).then(function(R){
+    var PG=R[0], Q=R[2], m=Q.meta[n-1];
+    if(!m){ location.hash='#/quran'; return; }
+    var a=Math.min(Math.max(jumpA||1,1),m.count);
+    if(!MSHLINES){ viewSurahScroll(n+'~'+a); return; }
+    renderMushafPage(pageOfAyah(n,a,PG),PG,Q,{s:n,a:a});
+  }).catch(function(){ viewSurahScroll(n+(jumpA?'~'+jumpA:'')); });
+}
+function viewSurahScroll(n){
   navBar('quran');
   var jumpA=0;
   if(String(n).indexOf('~')>-1){ var jp=String(n).split('~'); n=+jp[0]; jumpA=+jp[1]||0; }
@@ -2083,7 +2178,7 @@ function viewSurah(n){
     var h=topbar('سورة '+m.name, m.type+' · '+arNum(m.count)+' آية',{back:true});
     h+=tjLegend();
     h+='<div class="readerbar"><div class="b">'+
-       '<a class="btn ghost" href="#/mushaf/s'+n+'" style="padding:6px 10px;font-size:var(--fs-12);text-decoration:none">وضع المصحف</a>'+
+       '<a class="btn ghost" href="#/quran/'+n+'~'+(jumpA||1)+'" style="padding:6px 10px;font-size:var(--fs-12);text-decoration:none">📖 صفحات المصحف</a>'+
        '<button data-act="qsize" data-d="1" aria-label="تكبير">أ+</button>'+
        '<button data-act="qsize" data-d="-1" aria-label="تصغير">أ−</button>'+asButton()+'</div>'+
        '<div class="tiny muted">'+(S.tajweed?'الألوان للتجويد · اضغط على الآية تفتح تفسيرها':'كلمة = نطقها · رقم الآية = التفسير')+'</div></div>';
@@ -5888,6 +5983,7 @@ function route(){
   if(r==='izni'){ navBar('more'); if(window.DeennaIzni) return window.DeennaIzni.render(); return viewNotFound(h); }
   if(r==='dua') return viewDua();
   if(r==='quran') return a?viewSurah(a):viewQuran();
+  if(r==='quran-scroll') return a?viewSurahScroll(a):viewQuran();
   if(r==='search') return viewQSearch();
   if(r==='goto') return viewGoto();
   if(r==='mushaf') return viewMushaf(a);
@@ -6684,7 +6780,7 @@ window.viewSurahIndex22=function(){
       var n=i+1, madani=(m.type==='مدنية'), marked=b&&b.s===n;
       h+='<div class="hz22-irow'+(marked?' marked':'')+'">'+
         '<a class="hz22-ipage num" href="#/mushaf/s'+n+'">'+arNum(pageOf[n]||1)+'</a>'+
-        '<a class="hz22-iname" href="#/quran/'+n+'">'+esc(m.name)+'</a>'+
+        '<a class="hz22-iname" href="#/quran/'+n+'~1">'+esc(m.name)+'</a>'+
         '<span class="hz22-icount">'+(madani?dome():kaaba())+'<small>'+(madani?'مدنية':'مكية')+' · '+arNum(m.count)+'</small></span>'+
         '<span class="hz22-inum num">'+arNum(n)+'</span>'+
         '<button class="hz22-ribbon'+(marked?' on':'')+'" data-bk="'+n+'" data-name="'+esc(m.name)+'" data-page="'+(pageOf[n]||1)+'" aria-label="علامة سورة '+esc(m.name)+'"></button></div>';

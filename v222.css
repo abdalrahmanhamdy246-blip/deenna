@@ -1,0 +1,84 @@
+/* ===== v222: قسم القرآن أخف — السور بدري في كروت، والأدوات قابلة للطي ===== */
+/* شريط أكمل مضغوط */
+.qcont{display:flex;align-items:center;gap:10px;margin:2px 0 10px;padding:10px 14px;
+  border-radius:22px 22px 18px 18px;text-decoration:none;color:#FFF6E0;
+  background:linear-gradient(135deg,#11685A,#0C4A42 60%,#08332E);
+  border:1px solid rgba(242,184,75,.5);box-shadow:0 10px 24px rgba(8,51,46,.25)}
+.qcont .qc-ic{flex:0 0 auto;width:38px;height:38px;border-radius:14px;display:grid;place-items:center;
+  background:linear-gradient(180deg,#F7C96B,#E8A33D);color:#08332E}
+.qcont .qc-ic svg{width:22px;height:22px}
+.qcont .qc-tx{flex:1;min-width:0}
+.qcont .qc-t{display:block;font-weight:800;font-size:15px;line-height:1.25}
+.qcont .qc-s{display:block;font-size:12.5px;opacity:.85;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.qcont .chev{font-size:22px;color:#F7C96B}
+/* شرائح سريعة + زر الأدوات */
+.qchips{display:flex;gap:6px;margin:8px 0 4px}
+.qchips button{flex:1 1 0;min-height:44px;padding:8px 6px;border-radius:999px;font:inherit;
+  font-size:13px;font-weight:700;cursor:pointer;background:var(--surface);color:var(--ink);
+  border:1px solid var(--border);box-shadow:var(--card-shadow)}
+.qchips button.on{background:linear-gradient(180deg,#F7C96B,#E8A33D);color:#3A2703;border-color:#E8A33D}
+/* لوحة الأدوات القابلة للطي */
+.qtools{margin:8px 0 4px;padding:12px;border-radius:26px 26px 20px 20px;
+  background:var(--surface);border:1px solid var(--border);box-shadow:var(--card-shadow)}
+.qtools[hidden]{display:none}
+.qtool-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.qtool{display:flex;flex-direction:column;align-items:center;gap:6px;padding:12px 4px 10px;
+  border-radius:20px 20px 16px 16px;text-decoration:none;text-align:center;
+  background:var(--surface-alt);border:1px solid var(--border);color:var(--ink);
+  font-size:12.5px;font-weight:700;line-height:1.3;min-height:78px;justify-content:center}
+.qtool .qt-ic{width:34px;height:34px;border-radius:13px;display:grid;place-items:center;
+  background:linear-gradient(180deg,#F7C96B,#E8A33D);color:#08332E}
+.qtool .qt-ic svg{width:20px;height:20px}
+.qtools .qpick{width:100%;margin-top:10px}
+.qtools .qdlsum{margin-top:8px}
+/* عنوان السور */
+.qsurah-h{display:flex;align-items:baseline;gap:8px;margin:14px 2px 8px}
+.qsurah-h b{font-size:17px;color:var(--emerald-ink)}
+html[data-theme='dark'] .qsurah-h b{color:#F2B84B}
+.qsurah-h span{font-size:12.5px;color:var(--text-muted)}
+/* كروت السور: عمودين */
+#qlist{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.qcard2{position:relative;border-radius:26px 26px 20px 20px;overflow:hidden;
+  background:var(--surface);border:1px solid var(--border);box-shadow:var(--card-shadow)}
+.qcard2::before{content:"";position:absolute;inset:0 0 auto 0;height:44px;pointer-events:none;
+  background:radial-gradient(120px 60px at 85% -30px,rgba(242,184,75,.45),rgba(242,184,75,0) 70%)}
+.qcard2 .qc-main{display:block;padding:12px 12px 8px;text-decoration:none;color:var(--ink)}
+.qcard2 .qc-top{display:flex;align-items:center;gap:8px}
+.qcard2 .qc-num{flex:0 0 auto;width:34px;height:38px;display:grid;place-items:center;
+  font-weight:800;font-size:14px;color:#08332E;
+  background:linear-gradient(180deg,#F7C96B,#E8A33D);
+  border-radius:17px 17px 12px 12px;box-shadow:0 4px 10px rgba(232,163,61,.4)}
+.qcard2 .qc-name{font-weight:800;font-size:15.5px;line-height:1.3;min-width:0}
+.qcard2 .qc-meta{display:block;margin-top:7px;font-size:12px;color:var(--text-muted);line-height:1.5}
+.qcard2 .qc-meta .dlmark{color:var(--gold-ink);font-weight:700}
+.qcard2 .qc-act{display:flex;gap:6px;padding:0 10px 10px}
+.qcard2 .qc-act button{flex:1;min-height:38px;border-radius:999px;border:1px solid var(--border);
+  background:var(--surface-alt);color:var(--emerald-ink);font:inherit;font-size:13px;cursor:pointer;
+  display:grid;place-items:center}
+html[data-theme='dark'] .qcard2 .qc-act button{color:#F2B84B}
+.qcard2 .qc-act button svg{width:18px;height:18px}
+#qlist .empty{grid-column:1/-1}
+/* ===== زر الرجوع بهوية نور الفجر ===== */
+#dBackBar{position:sticky;top:0;z-index:95;padding:8px 14px 4px;
+  background:linear-gradient(180deg,var(--bg) 72%,transparent)}
+#dBackBtn{display:inline-flex!important;width:auto!important;align-items:center;gap:8px;font:inherit;font-weight:800;font-size:14.5px;
+  color:var(--emerald-ink)!important;background:var(--surface)!important;border:1px solid var(--gold-line);
+  border-radius:999px;padding:5px 16px 5px 6px;cursor:pointer;min-height:48px;
+  box-shadow:0 8px 20px rgba(122,84,20,.14)}
+html[data-theme='dark'] #dBackBtn{color:#FFF6E0}
+#dBackBtn .db-arrow{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;
+  background:linear-gradient(180deg,#F7C96B,#E8A33D);color:#08332E;font-size:20px;line-height:1}
+#dBackBtn:active{transform:scale(.97)}
+#dExitSheet{position:fixed;inset:0;z-index:200;background:rgba(4,26,22,.55);
+  display:flex;align-items:flex-end;justify-content:center}
+#dExitSheet[hidden]{display:none}
+.dExitCard{background:var(--surface);color:var(--ink);border-radius:30px 30px 0 0;
+  border-top:2px solid rgba(242,184,75,.6);padding:22px 20px;width:100%;max-width:480px;text-align:center}
+.dExitCard h3{margin:0 0 6px;color:var(--emerald-ink)}
+html[data-theme='dark'] .dExitCard h3{color:#F2B84B}
+.dExitCard p{margin:0 0 16px;color:var(--text-muted)}
+.dExitRow{display:flex;gap:10px}
+.dExitRow button{flex:1;font:inherit;font-weight:800;border-radius:999px;padding:12px;cursor:pointer;border:0;min-height:50px}
+#dExitYes{background:linear-gradient(180deg,#F7C96B,#E8A33D);color:#3A2703}
+#dExitNo{background:transparent;color:var(--emerald-ink);border:1px solid var(--gold-line)}
+html[data-theme='dark'] #dExitNo{color:#FFF6E0}

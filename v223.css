@@ -1,0 +1,9 @@
+/* v223: قارئ السورة بالصفحات */
+.pg-nav{align-items:center;gap:8px}
+.pg-nav .btn{flex:1;text-align:center;text-decoration:none}
+.pg-ind{font-weight:700;white-space:nowrap;color:var(--ink)}
+.pg-tools{display:flex;gap:8px;align-items:center;justify-content:center;margin:10px 0;flex-wrap:wrap}
+.pg-tools .btn{text-decoration:none}
+#mshbody .ay-hl{background:rgba(212,175,55,.38);border-radius:6px;box-decoration-break:clone;-webkit-box-decoration-break:clone}
+.pg-nav{position:sticky;bottom:76px;z-index:30;background:var(--bg,#f7efdd);padding:8px 2px;border-radius:16px}
+.pg-head{padding-inline:10px}
