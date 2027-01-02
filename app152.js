@@ -309,11 +309,24 @@ function adhanResume(){
 }
 var ADHAN_CHECKING=false;
 function adhanNative(){ try{ return !!(window.DeennaAndroid||window.DeennaNative); }catch(e){ return false; } }
+function adhanNativeFiredAt(){
+  try{
+    if(window.DeennaNative && typeof window.DeennaNative.lastAdhanAt==='function')
+      return +window.DeennaNative.lastAdhanAt()||0;
+  }catch(e){}
+  return -1; // غلاف قديم ما يعرفش يقول: ما نشغّلش عشان ما يتكررش
+}
 function adhanDue(force){
   if(S.adhan===false) return;
-  // داخل غلاف أندرويد الأصلي خدمة الأذان الأصلية هي المصدر الوحيد للصوت،
-  // فالويب ما يشغّلش نسخته عشان الأذان ما يتسمعش مرتين والتطبيق مفتوح.
-  if(adhanNative()) return;
+  // داخل غلاف أندرويد الأصلي خدمة الأذان الأصلية هي المصدر الأول للصوت
+  // عشان الأذان ما يتسمعش مرتين والتطبيق مفتوح. بس لو عدّت 25 ثانية
+  // على الوقت والمنبه الأصلي ما وصلش (سجلّه فاضي)، الويب يشغّل كاحتياطي
+  // بدل ما الأذان يفوت خالص والتطبيق مفتوح قدامه.
+  var nativeFallback=false;
+  if(adhanNative()){
+    if(adhanNativeFiredAt()<0) return;
+    nativeFallback=true;
+  }
   if(!window.PT) return;
   if(ADHAN_CHECKING) return;
   ADHAN_CHECKING=true;
@@ -330,6 +343,10 @@ function adhanDue(force){
       if(typeof t[k]!=='number') continue;            // المواقيت راجعة بالساعات العشرية
       at=dayStart+Math.round(t[k]*3600000);
       if(now>=at && now-at<180000){
+        if(nativeFallback){
+          if(now-at<25000) return; // ادي الأصلي فرصته الأول
+          if(Math.abs(adhanNativeFiredAt()-at)<60000) return; // وصل خلاص
+        }
         // الوقت عدّى والتطبيق كان مقفول؟ منشغّلش الأذان الفايت.
         if(!force && at<ADHAN_BOOT) return;
         var mark=stamp+'|'+k;
@@ -503,7 +520,7 @@ function timesNow(){
 var IC = {
   home:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M4 11.2 12 4l8 7.2V20a1 1 0 0 1-1 1h-4.6v-6H9.6v6H5a1 1 0 0 1-1-1z" stroke-linejoin="round"/></svg>',
   more:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="5" cy="12" r="1.4"/><circle cx="12" cy="12" r="1.4"/><circle cx="19" cy="12" r="1.4"/></svg>',
-  quran:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H19v15H6.5A2.5 2.5 0 0 0 4 20.5z" stroke-linejoin="round"/><path d="M8 7h7M8 10.5h5"/></svg>',
+  quran:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M3 18.6c3-1.3 6-1.2 9 .6 3-1.8 6-1.9 9-.6V6.4c-3-1.3-6-1.2-9 .6-3-1.8-6-1.9-9-.6z" stroke-linejoin="round"/><path d="M12 7v12.2M6 9.6c1.5-.5 3-.4 4.2.2M13.8 9.8c1.2-.6 2.7-.7 4.2-.2" stroke-linecap="round"/></svg>',
   adhkar:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="3.2"/><path d="M12 3v2.4M12 18.6V21M3 12h2.4M18.6 12H21M5.6 5.6l1.7 1.7M16.7 16.7l1.7 1.7M18.4 5.6l-1.7 1.7M7.3 16.7l-1.7 1.7" stroke-linecap="round"/></svg>',
   prayer:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 3.5c2.2 2.6 3.3 4.6 3.3 6.2a3.3 3.3 0 0 1-6.6 0c0-1.6 1.1-3.6 3.3-6.2z" stroke-linejoin="round"/><path d="M4 20.5h16M6.5 17.5h11" stroke-linecap="round"/></svg>',
   learn:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 4 3 8.3l9 4.3 9-4.3z" stroke-linejoin="round"/><path d="M7 10.6v4.6c0 1.6 2.2 2.8 5 2.8s5-1.2 5-2.8v-4.6"/></svg>',
@@ -529,78 +546,82 @@ var IC = {
 /* ============================ أيقونات مرسومة (Illustrated icons) ============================ */
 /* أيقونة لكل قسم: بلاطة مستديرة بلون من ألوان ديننا + رسمة مسطحة بسيطة،
    نفس المقاس ونفس سماكة الخط في كل الأيقونات. */
-var TILE_E='#123F35', TILE_G='#D4AF70', TILE_I='#F5F1E8';
+var TILE_E='#0C4A42', TILE_G='#E8A33D', TILE_I='#FFF6E0';
 function tile(fill,op){ return '<rect x="1" y="1" width="46" height="46" rx="15" fill="'+fill+'" fill-opacity="'+(op||'.14')+'"/>'; }
 var IL = {
-  quran:'<svg viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg">'+tile(TILE_G,'.18')+
-    '<path d="M11 30.5c5.4-2.2 9.6-1.8 13 1.1 3.4-2.9 7.6-3.3 13-1.1V15.2c-5.4-2.2-9.6-1.8-13 1.1-3.4-2.9-7.6-3.3-13-1.1z" fill="#F5F1E8" stroke="#123F35" stroke-width="1.7" stroke-linejoin="round"/>'+
-    '<path d="M24 16.3v15.3" stroke="#123F35" stroke-width="1.7" stroke-linecap="round"/>'+
-    '<path d="M11 34c5.4-2.2 9.6-1.8 13 1.1 3.4-2.9 7.6-3.3 13-1.1" stroke="#D4AF70" stroke-width="2.3" fill="none" stroke-linecap="round"/></svg>',
+  quran:'<svg viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="مصحف مفتوح">'+
+    '<path d="M5.5 37c6.2-2.8 12.7-2.6 18.5 1 5.8-3.6 12.3-3.8 18.5-1V12.8c-6.2-2.8-12.7-2.6-18.5 1-5.8-3.6-12.3-3.8-18.5-1z" fill="#08332E" stroke="#E8A33D" stroke-width="1.8" stroke-linejoin="round"/>'+
+    '<path d="M9.2 35.2c4.9-2.1 9.9-2 14.8.9 4.9-2.9 9.9-3 14.8-.9V15.4c-4.9-2.1-9.9-2-14.8.9-4.9-2.9-9.9-3-14.8-.9z" fill="#FFF6E0"/>'+
+    '<path d="M24 16.3v19.8" stroke="#E8A33D" stroke-width="1.8" stroke-linecap="round"/>'+
+    '<path d="M12.6 20.2c2.9-1 5.7-.9 8.2.3M12.6 24.4c2.9-1 5.7-.9 8.2.3M12.6 28.6c2.9-1 5.7-.9 8.2.3" stroke="#0C4A42" stroke-width="1.7" fill="none" stroke-linecap="round" opacity=".6"/>'+
+    '<path d="M27.2 20.5c2.5-1.2 5.3-1.3 8.2-.3M27.2 24.7c2.5-1.2 5.3-1.3 8.2-.3M27.2 28.9c2.5-1.2 5.3-1.3 8.2-.3" stroke="#0C4A42" stroke-width="1.7" fill="none" stroke-linecap="round" opacity=".6"/>'+
+    '<path d="M24 6.2l2.1 3-2.1 3-2.1-3z" fill="#F2B84B"/>'+
+    '<path d="M21.4 37.4h5.2v7.4L24 42.4l-2.6 2.4z" fill="#E8A33D" stroke="#08332E" stroke-width=".9" stroke-linejoin="round"/></svg>',
   adhkar:'<svg viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg">'+tile(TILE_E,'.08')+
     '<mask id="adm"><rect width="48" height="48" fill="#000"/><circle cx="23" cy="26" r="10" fill="#fff"/><circle cx="28.5" cy="21.5" r="9" fill="#000"/></mask>'+
-    '<rect width="48" height="48" fill="#D4AF70" mask="url(#adm)"/>'+
-    '<path d="M33 13.5l1.2 2.7 2.7 1.2-2.7 1.2-1.2 2.7-1.2-2.7-2.7-1.2 2.7-1.2z" fill="#D4AF70"/>'+
-    '<circle cx="37" cy="24" r="1.4" fill="#D4AF70"/></svg>',
+    '<rect width="48" height="48" fill="#E8A33D" mask="url(#adm)"/>'+
+    '<path d="M33 13.5l1.2 2.7 2.7 1.2-2.7 1.2-1.2 2.7-1.2-2.7-2.7-1.2 2.7-1.2z" fill="#E8A33D"/>'+
+    '<circle cx="37" cy="24" r="1.4" fill="#E8A33D"/></svg>',
   prayer:'<svg viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg">'+tile(TILE_E,'.07')+
-    '<path d="M13 33V25.5a11 11 0 0 1 22 0V33z" fill="#F5F1E8" stroke="#123F35" stroke-width="1.7" stroke-linejoin="round"/>'+
-    '<path d="M19 33v-5.4a5 5 0 0 1 10 0V33" fill="#123F35" fill-opacity=".16"/>'+
-    '<path d="M24 12c-2.3 2.4-3.4 3.9-3.4 5.2a3.4 3.4 0 0 0 6.8 0c0-1.3-1.1-2.8-3.4-5.2z" fill="#D4AF70"/>'+
-    '<rect x="9" y="33" width="30" height="3.2" rx="1.6" fill="#D4AF70"/></svg>',
+    '<path d="M13 33V25.5a11 11 0 0 1 22 0V33z" fill="#FFF6E0" stroke="#0C4A42" stroke-width="1.7" stroke-linejoin="round"/>'+
+    '<path d="M19 33v-5.4a5 5 0 0 1 10 0V33" fill="#0C4A42" fill-opacity=".16"/>'+
+    '<path d="M24 12c-2.3 2.4-3.4 3.9-3.4 5.2a3.4 3.4 0 0 0 6.8 0c0-1.3-1.1-2.8-3.4-5.2z" fill="#E8A33D"/>'+
+    '<rect x="9" y="33" width="30" height="3.2" rx="1.6" fill="#E8A33D"/></svg>',
   learn:'<svg viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg">'+tile(TILE_G,'.18')+
-    '<rect x="13.5" y="11" width="21" height="27" rx="3" fill="#F5F1E8" stroke="#123F35" stroke-width="1.7"/>'+
-    '<path d="M20 11h7v12.5l-3.5-2.8-3.5 2.8z" fill="#D4AF70"/>'+
-    '<path d="M18 30h12" stroke="#123F35" stroke-width="1.5" stroke-linecap="round" opacity=".4"/></svg>',
+    '<rect x="13.5" y="11" width="21" height="27" rx="3" fill="#FFF6E0" stroke="#0C4A42" stroke-width="1.7"/>'+
+    '<path d="M20 11h7v12.5l-3.5-2.8-3.5 2.8z" fill="#E8A33D"/>'+
+    '<path d="M18 30h12" stroke="#0C4A42" stroke-width="1.5" stroke-linecap="round" opacity=".4"/></svg>',
   stories:'<svg viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg">'+tile(TILE_G,'.18')+
-    '<path d="M12 32.5c4.6-1.9 8.2-1.5 11 .9 2.8-2.4 6.4-2.8 11-.9V16.3c-4.6-1.9-8.2-1.5-11 .9-2.8-2.4-6.4-2.8-11-.9z" fill="#F5F1E8" stroke="#123F35" stroke-width="1.6" stroke-linejoin="round"/>'+
-    '<path d="M23 17.2v16.2" stroke="#123F35" stroke-width="1.5" stroke-linecap="round"/>'+
-    '<path d="M12 35.4c4.6-1.9 8.2-1.5 11 .9 2.8-2.4 6.4-2.8 11-.9" fill="none" stroke="#D4AF70" stroke-width="2.2" stroke-linecap="round"/>'+
-    '<path d="M33.5 12.2l.9 2 2 .9-2 .9-.9 2-.9-2-2-.9 2-.9z" fill="#D4AF70"/></svg>'+tile(TILE_E,'.08')+
-    '<path d="M14 12h16a4 4 0 0 1 4 4v20a4 4 0 0 1-4 4H14z" fill="#123F35"/>'+
-    '<path d="M14 12v28" stroke="#D4AF70" stroke-width="2.4" stroke-linecap="round"/>'+
-    '<path d="M27 18l1.7 3.7 4 .4-3 2.8.8 3.9-3.5-2-3.5 2 .8-3.9-3-2.8 4-.4z" fill="#D4AF70"/></svg>',
+    '<path d="M12 32.5c4.6-1.9 8.2-1.5 11 .9 2.8-2.4 6.4-2.8 11-.9V16.3c-4.6-1.9-8.2-1.5-11 .9-2.8-2.4-6.4-2.8-11-.9z" fill="#FFF6E0" stroke="#0C4A42" stroke-width="1.6" stroke-linejoin="round"/>'+
+    '<path d="M23 17.2v16.2" stroke="#0C4A42" stroke-width="1.5" stroke-linecap="round"/>'+
+    '<path d="M12 35.4c4.6-1.9 8.2-1.5 11 .9 2.8-2.4 6.4-2.8 11-.9" fill="none" stroke="#E8A33D" stroke-width="2.2" stroke-linecap="round"/>'+
+    '<path d="M33.5 12.2l.9 2 2 .9-2 .9-.9 2-.9-2-2-.9 2-.9z" fill="#E8A33D"/></svg>'+tile(TILE_E,'.08')+
+    '<path d="M14 12h16a4 4 0 0 1 4 4v20a4 4 0 0 1-4 4H14z" fill="#0C4A42"/>'+
+    '<path d="M14 12v28" stroke="#E8A33D" stroke-width="2.4" stroke-linecap="round"/>'+
+    '<path d="M27 18l1.7 3.7 4 .4-3 2.8.8 3.9-3.5-2-3.5 2 .8-3.9-3-2.8 4-.4z" fill="#E8A33D"/></svg>',
   quiz:'<svg viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg">'+tile(TILE_G,'.18')+
-    '<rect x="14" y="12" width="20" height="26" rx="3.4" fill="#F5F1E8" stroke="#123F35" stroke-width="1.7"/>'+
-    '<rect x="19" y="9" width="10" height="5.4" rx="2.4" fill="#D4AF70"/>'+
-    '<path d="M19 26.5l3.4 3.4L29.5 22" stroke="#123F35" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+    '<rect x="14" y="12" width="20" height="26" rx="3.4" fill="#FFF6E0" stroke="#0C4A42" stroke-width="1.7"/>'+
+    '<rect x="19" y="9" width="10" height="5.4" rx="2.4" fill="#E8A33D"/>'+
+    '<path d="M19 26.5l3.4 3.4L29.5 22" stroke="#0C4A42" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>',
   dua:'<svg viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg">'+tile(TILE_G,'.18')+
-    '<path d="M24 34s-9.5-5.9-9.5-12A5.9 5.9 0 0 1 24 18.2a5.9 5.9 0 0 1 9.5 3.8C33.5 28.1 24 34 24 34z" fill="#D4AF70"/>'+
-    '<path d="M15 14.5l.9 2 2 .9-2 .9-.9 2-.9-2-2-.9 2-.9z" fill="#123F35" fill-opacity=".55"/>'+
-    '<circle cx="33.5" cy="15" r="1.5" fill="#123F35" fill-opacity=".45"/></svg>',
+    '<path d="M24 34s-9.5-5.9-9.5-12A5.9 5.9 0 0 1 24 18.2a5.9 5.9 0 0 1 9.5 3.8C33.5 28.1 24 34 24 34z" fill="#E8A33D"/>'+
+    '<path d="M15 14.5l.9 2 2 .9-2 .9-.9 2-.9-2-2-.9 2-.9z" fill="#0C4A42" fill-opacity=".55"/>'+
+    '<circle cx="33.5" cy="15" r="1.5" fill="#0C4A42" fill-opacity=".45"/></svg>',
   nafs:'<svg viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg">'+tile(TILE_E,'.08')+
-    '<path d="M22.6 12.6c4.6 0 8 3.2 8 7.6 0 2.4-.9 4.1-2.4 5.4-.9.8-1.4 1.5-1.4 2.7v1.1h-5.6v-2.2c0-1.2-.5-1.9-1.4-2.7-1.7-1.5-2.4-3.2-2.4-5.3 0-4.2 2.9-6.6 5.2-6.6z" fill="#F5F1E8" stroke="#123F35" stroke-width="1.7" stroke-linejoin="round"/>'+
-    '<path d="M23.2 16.2c2.2 0 3.8 1.4 3.8 3.6" stroke="#123F35" stroke-width="1.3" stroke-linecap="round" opacity=".4"/>'+
-    '<path d="M10.5 34.6h5.4l2.3-4.8 3 8.2 2.6-4.9h5.3" stroke="#D4AF70" stroke-width="2.3" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+    '<path d="M22.6 12.6c4.6 0 8 3.2 8 7.6 0 2.4-.9 4.1-2.4 5.4-.9.8-1.4 1.5-1.4 2.7v1.1h-5.6v-2.2c0-1.2-.5-1.9-1.4-2.7-1.7-1.5-2.4-3.2-2.4-5.3 0-4.2 2.9-6.6 5.2-6.6z" fill="#FFF6E0" stroke="#0C4A42" stroke-width="1.7" stroke-linejoin="round"/>'+
+    '<path d="M23.2 16.2c2.2 0 3.8 1.4 3.8 3.6" stroke="#0C4A42" stroke-width="1.3" stroke-linecap="round" opacity=".4"/>'+
+    '<path d="M10.5 34.6h5.4l2.3-4.8 3 8.2 2.6-4.9h5.3" stroke="#E8A33D" stroke-width="2.3" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>',
   sprout:'<svg viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg">'+tile(TILE_G,'.18')+
-    '<path d="M24 35V21.5" stroke="#123F35" stroke-width="1.9" stroke-linecap="round"/>'+
-    '<path d="M24.4 22.4c0-5 3.6-8.6 9.1-8.6 0 5-3.7 8.6-9.1 8.6z" fill="#D4AF70"/>'+
-    '<path d="M23.6 27.6c0-4.3-3.1-7.4-7.7-7.4 0 4.3 3.1 7.4 7.7 7.4z" fill="#123F35" fill-opacity=".5"/>'+
-    '<path d="M15 35.6h18" stroke="#123F35" stroke-width="1.8" stroke-linecap="round" opacity=".45"/></svg>',
+    '<path d="M24 35V21.5" stroke="#0C4A42" stroke-width="1.9" stroke-linecap="round"/>'+
+    '<path d="M24.4 22.4c0-5 3.6-8.6 9.1-8.6 0 5-3.7 8.6-9.1 8.6z" fill="#E8A33D"/>'+
+    '<path d="M23.6 27.6c0-4.3-3.1-7.4-7.7-7.4 0 4.3 3.1 7.4 7.7 7.4z" fill="#0C4A42" fill-opacity=".5"/>'+
+    '<path d="M15 35.6h18" stroke="#0C4A42" stroke-width="1.8" stroke-linecap="round" opacity=".45"/></svg>',
   beads:'<svg viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg">'+tile(TILE_G,'.18')+
-    '<circle cx="24" cy="23" r="9.5" fill="none" stroke="#123F35" stroke-width="1.6" stroke-opacity=".35"/>'+
-    '<g fill="#D4AF70"><circle cx="24" cy="13.5" r="2.5"/><circle cx="31" cy="16" r="2.5"/><circle cx="34" cy="23" r="2.5"/><circle cx="31" cy="30" r="2.5"/><circle cx="24" cy="32.5" r="2.5"/><circle cx="17" cy="30" r="2.5"/><circle cx="14" cy="23" r="2.5"/><circle cx="17" cy="16" r="2.5"/></g>'+
-    '<path d="M24 35v4" stroke="#123F35" stroke-width="1.6" stroke-linecap="round"/></svg>',
+    '<circle cx="24" cy="23" r="9.5" fill="none" stroke="#0C4A42" stroke-width="1.6" stroke-opacity=".35"/>'+
+    '<g fill="#E8A33D"><circle cx="24" cy="13.5" r="2.5"/><circle cx="31" cy="16" r="2.5"/><circle cx="34" cy="23" r="2.5"/><circle cx="31" cy="30" r="2.5"/><circle cx="24" cy="32.5" r="2.5"/><circle cx="17" cy="30" r="2.5"/><circle cx="14" cy="23" r="2.5"/><circle cx="17" cy="16" r="2.5"/></g>'+
+    '<path d="M24 35v4" stroke="#0C4A42" stroke-width="1.6" stroke-linecap="round"/></svg>',
   sun:'<svg viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg">'+tile(TILE_G,'.18')+
-    '<circle cx="24" cy="24" r="8" fill="#D4AF70"/>'+
-    '<g stroke="#D4AF70" stroke-width="2" stroke-linecap="round"><path d="M24 9.5v3.6M24 34.9v3.6M9.5 24h3.6M34.9 24h3.6M14.6 14.6l2.6 2.6M30.8 30.8l2.6 2.6M33.4 14.6l-2.6 2.6M17.2 30.8l-2.6 2.6"/></g></svg>',
+    '<circle cx="24" cy="24" r="8" fill="#E8A33D"/>'+
+    '<g stroke="#E8A33D" stroke-width="2" stroke-linecap="round"><path d="M24 9.5v3.6M24 34.9v3.6M9.5 24h3.6M34.9 24h3.6M14.6 14.6l2.6 2.6M30.8 30.8l2.6 2.6M33.4 14.6l-2.6 2.6M17.2 30.8l-2.6 2.6"/></g></svg>',
   book2:'<svg viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg">'+tile(TILE_E,'.08')+
-    '<path d="M12 13.5A3.5 3.5 0 0 1 15.5 10H36v24H15.5A3.5 3.5 0 0 0 12 37.5z" fill="#F5F1E8" stroke="#123F35" stroke-width="1.7" stroke-linejoin="round"/>'+
-    '<path d="M18 17h11M18 22h8" stroke="#123F35" stroke-width="1.6" stroke-linecap="round" opacity=".55"/></svg>',
+    '<path d="M12 13.5A3.5 3.5 0 0 1 15.5 10H36v24H15.5A3.5 3.5 0 0 0 12 37.5z" fill="#FFF6E0" stroke="#0C4A42" stroke-width="1.7" stroke-linejoin="round"/>'+
+    '<path d="M18 17h11M18 22h8" stroke="#0C4A42" stroke-width="1.6" stroke-linecap="round" opacity=".55"/></svg>',
   shield:'<svg viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg">'+tile(TILE_E,'.08')+
-    '<path d="M24 11.5l9.5 3.6v8.2c0 6-3.9 10.6-9.5 13-5.6-2.4-9.5-7-9.5-13v-8.2z" fill="#F5F1E8" stroke="#123F35" stroke-width="1.7" stroke-linejoin="round"/>'+
-    '<path d="M24 17.6v9.2M19.4 22.2h9.2" stroke="#D4AF70" stroke-width="2.4" stroke-linecap="round"/>'+
-    '<circle cx="24" cy="22.2" r="3.1" fill="none" stroke="#123F35" stroke-width="1.2" opacity=".45"/></svg>'+tile(TILE_G,'.18')+
-    '<path d="M24 11l10 3.4v9c0 6.4-4.2 11.4-10 13.6-5.8-2.2-10-7.2-10-13.6v-9z" fill="#F5F1E8" stroke="#123F35" stroke-width="1.7" stroke-linejoin="round"/>'+
-    '<path d="M24 18l1.8 3.9 4.2.5-3.1 2.9.8 4.1-3.7-2.1-3.7 2.1.8-4.1-3.1-2.9 4.2-.5z" fill="#D4AF70"/></svg>',
-  ruqya:'<svg viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg">'+tile('#0E6B63','.22')+'<path d="M12.6 27.4v-3.1c0-6.6 4.9-11.6 11.4-11.6s11.4 5 11.4 11.6v3.1" fill="none" stroke="#D4AF70" stroke-width="2.6" stroke-linecap="round"/>'+'<rect x="8.4" y="25.2" width="7.4" height="11.4" rx="3.7" fill="#D4AF70"/>'+'<rect x="32.2" y="25.2" width="7.4" height="11.4" rx="3.7" fill="#D4AF70"/>'+'<path d="M35.9 30.6h-1.2M13.3 30.6h1.2" stroke="#123F35" stroke-width="1.6" stroke-linecap="round" opacity=".45"/></svg>',
+    '<path d="M24 11.5l9.5 3.6v8.2c0 6-3.9 10.6-9.5 13-5.6-2.4-9.5-7-9.5-13v-8.2z" fill="#FFF6E0" stroke="#0C4A42" stroke-width="1.7" stroke-linejoin="round"/>'+
+    '<path d="M24 17.6v9.2M19.4 22.2h9.2" stroke="#E8A33D" stroke-width="2.4" stroke-linecap="round"/>'+
+    '<circle cx="24" cy="22.2" r="3.1" fill="none" stroke="#0C4A42" stroke-width="1.2" opacity=".45"/></svg>'+tile(TILE_G,'.18')+
+    '<path d="M24 11l10 3.4v9c0 6.4-4.2 11.4-10 13.6-5.8-2.2-10-7.2-10-13.6v-9z" fill="#FFF6E0" stroke="#0C4A42" stroke-width="1.7" stroke-linejoin="round"/>'+
+    '<path d="M24 18l1.8 3.9 4.2.5-3.1 2.9.8 4.1-3.7-2.1-3.7 2.1.8-4.1-3.1-2.9 4.2-.5z" fill="#E8A33D"/></svg>',
+  ruqya:'<svg viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg">'+tile('#0E6B63','.22')+'<path d="M12.6 27.4v-3.1c0-6.6 4.9-11.6 11.4-11.6s11.4 5 11.4 11.6v3.1" fill="none" stroke="#E8A33D" stroke-width="2.6" stroke-linecap="round"/>'+'<rect x="8.4" y="25.2" width="7.4" height="11.4" rx="3.7" fill="#E8A33D"/>'+'<rect x="32.2" y="25.2" width="7.4" height="11.4" rx="3.7" fill="#E8A33D"/>'+'<path d="M35.9 30.6h-1.2M13.3 30.6h1.2" stroke="#0C4A42" stroke-width="1.6" stroke-linecap="round" opacity=".45"/></svg>',
   home:'<svg viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg">'+tile(TILE_E,'.08')+
-    '<path d="M12 24.5 24 14l12 10.5V35a1.5 1.5 0 0 1-1.5 1.5h-21A1.5 1.5 0 0 1 12 35z" fill="#F5F1E8" stroke="#123F35" stroke-width="1.7" stroke-linejoin="round"/>'+
-    '<path d="M21 36.5v-7h6v7" fill="#D4AF70"/></svg>',
+    '<path d="M12 24.5 24 14l12 10.5V35a1.5 1.5 0 0 1-1.5 1.5h-21A1.5 1.5 0 0 1 12 35z" fill="#FFF6E0" stroke="#0C4A42" stroke-width="1.7" stroke-linejoin="round"/>'+
+    '<path d="M21 36.5v-7h6v7" fill="#E8A33D"/></svg>',
   habits:'<svg viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg">'+tile(TILE_G,'.18')+
-    '<rect x="15" y="11" width="19" height="26" rx="4" fill="#F5F1E8" stroke="#123F35" stroke-width="1.7"/>'+
-    '<path d="M15 17h-3M15 24h-3M15 31h-3" stroke="#123F35" stroke-width="1.7" stroke-linecap="round"/>'+
-    '<path d="M24.5 29s-5-3.2-5-6.2a2.9 2.9 0 0 1 5-1.8 2.9 2.9 0 0 1 5 1.8c0 3-5 6.2-5 6.2z" fill="#D4AF70"/></svg>',
+    '<rect x="15" y="11" width="19" height="26" rx="4" fill="#FFF6E0" stroke="#0C4A42" stroke-width="1.7"/>'+
+    '<path d="M15 17h-3M15 24h-3M15 31h-3" stroke="#0C4A42" stroke-width="1.7" stroke-linecap="round"/>'+
+    '<path d="M24.5 29s-5-3.2-5-6.2a2.9 2.9 0 0 1 5-1.8 2.9 2.9 0 0 1 5 1.8c0 3-5 6.2-5 6.2z" fill="#E8A33D"/></svg>',
   more:'<svg viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg">'+tile(TILE_G,'.18')+
-    '<g fill="#123F35"><circle cx="16" cy="24" r="2.6"/><circle cx="24" cy="24" r="2.6" fill="#D4AF70"/><circle cx="32" cy="24" r="2.6"/></g></svg>'
+    '<g fill="#0C4A42"><circle cx="16" cy="24" r="2.6"/><circle cx="24" cy="24" r="2.6" fill="#E8A33D"/><circle cx="32" cy="24" r="2.6"/></g></svg>'
 };
 IL.tasbih=IL.beads; IL.moon=IL.adhkar;
 
@@ -630,7 +651,7 @@ function fallbackCopy(txt){
   }catch(e){ toast('رابط Uptodown: '+UPTODOWN_URL); }
 }
 var FQ=(function(){ try{ var v=getComputedStyle(document.documentElement).getPropertyValue('--font-quran').trim(); return v||'serif'; }catch(e){ return 'serif'; } })();
-var LOGO='deenna-icon-192.png?v=117';
+var LOGO='deenna-logo.png?v=220';
 function topbar(title, sub, opts){
   opts = opts||{};
   var right = opts.back
@@ -784,7 +805,8 @@ function bindHomeSearch(){
    ['المصحف الشريف','صفحات المصحف والعلامة','#/mushaf/1'],
    ['السبحة الإلكترونية','عدّاد التسبيح','#/tasbih'],
    ['اتجاه القبلة ومواقيت الصلاة','الصلاة القادمة والقبلة','#/prayer'],
-   ['مفكرتي','مفكرة تدوين على جهازك','#/notebook'],
+   ['مفكرتي','مهام اليوم وتدويناتك على جهازك','#/notebook'],
+   ['ورد سورة البقرة','خطة يومية لقراءة البقرة وتتبع التقدم','#/baqara'],
    ['قضاء الصلوات الفائتة','حاسبة ومتابعة القضاء','#/qada'],
    ['المفضلة','كل اللي علّمته بقلب','#/favorites'],
    ['أموالي','دخل ومصروف ورصيد','#/money'],
@@ -973,7 +995,7 @@ function featCard(href,icon,title,sub){
   return '<a class="qrow" href="'+href+'" style="margin-bottom:10px"><span class="ic" style="width:38px;height:38px;border-radius:11px;background:linear-gradient(145deg,#15553f,#0a2e23);display:grid;place-items:center;color:#e7c87a">'+(IL[icon]||IC[icon]||'')+'</span>'+
     '<span><span class="qt">'+title+'</span><br><span class="qs">'+sub+'</span></span><span class="chev">‹</span></a>';
 }
-IL.izni='<svg viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg">'+tile(TILE_G,'.20')+'<path d="M24 10c2.6 3.4 4 5.6 4 7.6a4 4 0 0 1-8 0c0-2 1.4-4.2 4-7.6z" fill="#D4AF70"/><path d="M14 38c3-6.5 6.5-9.5 10-9.5S31 31.5 34 38" fill="none" stroke="#123F35" stroke-width="2.4" stroke-linecap="round"/><path d="M11 41h26" stroke="#123F35" stroke-width="2.4" stroke-linecap="round"/></svg>';
+IL.izni='<svg viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg">'+tile(TILE_G,'.20')+'<path d="M24 10c2.6 3.4 4 5.6 4 7.6a4 4 0 0 1-8 0c0-2 1.4-4.2 4-7.6z" fill="#E8A33D"/><path d="M14 38c3-6.5 6.5-9.5 10-9.5S31 31.5 34 38" fill="none" stroke="#0C4A42" stroke-width="2.4" stroke-linecap="round"/><path d="M11 41h26" stroke="#0C4A42" stroke-width="2.4" stroke-linecap="round"/></svg>';
 
 function viewWorks(){
   navBar('more');
@@ -1004,7 +1026,8 @@ var MORE_GROUPS=[
     ['#/duas-need','dua','أدعية بالحاجة','هم ورزق وشفاء وسفر — ٨ فئات'],
     ['#/habits','habits','عاداتي','عادات يومية وسلسلة أيام'],
     ['#/izni','izni','عِظني','٥٦ مقطعًا صوتيًا وعظات مكتوبة عن التوبة'],
-    ['#/notebook','habits','مفكرتي','مفكرة تدوين بشكلها الحقيقي — على جهازك'],
+    ['#/baqara','quran','ورد سورة البقرة','٢٨٦ آية بخطة يومية وتتبع تقدم'],
+    ['#/notebook','habits','مفكرتي','مهام اليوم وتدويناتك — على جهازك'],
     ['#/favorites','dua','المفضلة','كل اللي علّمته بقلب في مكان واحد']
   ]],
   ['خاص',[
@@ -2205,7 +2228,48 @@ function openWordSheet(sid,idx,w,word){
 function closeSheet(){ sheetEl.hidden=true; sheetEl.innerHTML=''; MUH_DAY=null; }
 
 /* ============================ الأذكار ============================ */
-function adhkarData(){ return data('adhkar').then(function(A){ try{ A.forEach(function(d){ if(d.title==='أذكار الآذان') d.title='أذكار الأذان'; }); }catch(e){} return A; }); }
+function adhkarData(){ return data('adhkar').then(function(A){ try{
+  A.forEach(function(d){ if(d.title==='أذكار الآذان') d.title='أذكار الأذان'; });
+  /* بطلب عبدالرحمن: كل سورة من المعوذات لوحدها في الصباح والمساء
+     (والاستدراك بياخدها من نفس الباب)، بدل كارت واحد متصل.
+     الفصل في الكود مش البيانات عشان كاش adhkar.json القديم ما يكسرش العرض. */
+  A.forEach(function(d){
+    if(d.id!==29 && d.id!==30) return;
+    var it=d.items[1];
+    if(!it || it.t.indexOf('قُلْ هُوَ')===-1 || it.t.indexOf('الْفَلَقِ')===-1) return;
+    var parts=it.t.split(/(?=بسم الله الرحمن الرحيم)/).filter(function(s){ return s.trim(); });
+    if(parts.length!==3) return;
+    var names=['سورة الإخلاص','سورة الفلق','سورة الناس'];
+    var surahs=parts.map(function(s,i){
+      return {title:names[i], t:s.trim().replace(/\s*\(ثلاثَ مرَّاتٍ\)\.?$/,''), c:3};
+    });
+    d.items.splice.apply(d.items,[1,1].concat(surahs));
+  });
+  migrateMuawwidhatState();
+ }catch(e){} return A; }); }
+/* ترحيل عدّ اليوم مرة واحدة: الذكر المدمج القديم (فهرس 1) كان بيعدّ
+   الثلاث سور معًا، فعدّه بيتنسخ لكل سورة، واللي بعده بيتزحزح فهرسين. */
+function migrateMuawwidhatState(){
+  try{
+    if(localStorage.getItem('deenna.muawwidhatSplit.v1')) return;
+    [29,30].forEach(function(door){
+      Object.keys(P.dhikr||{}).forEach(function(dayKey){
+        var day=P.dhikr[dayKey], moved={};
+        Object.keys(day).forEach(function(k){
+          var m=k.match(/^(\d+)-(\d+)$/);
+          if(!m || +m[1]!==door) return;
+          var idx=+m[2], v=day[k]; delete day[k];
+          if(idx<1) moved[k]=v;
+          else if(idx===1){ moved[door+'-1']=v; moved[door+'-2']=v; moved[door+'-3']=v; }
+          else moved[door+'-'+(idx+2)]=v;
+        });
+        Object.keys(moved).forEach(function(k){ day[k]=moved[k]; });
+      });
+    });
+    saveP();
+    localStorage.setItem('deenna.muawwidhatSplit.v1','1');
+  }catch(e){}
+}
 var adhkarSearch='';
 function adhDoneCount(d){ var n=0; for(var i=0;i<d.items.length;i++) if(dhikrState(d.id,i)>=d.items[i].c) n++; return n; }
 /* v212: ترتيب العرض واحد في كل الحسابات (أذكار المائة مرة آخرًا)،
@@ -2220,7 +2284,7 @@ function istidrakOrder(d){
   /* آية الكرسي، المعوذات، أصبحنا/أمسينا، سيد الاستغفار، حسبي الله،
      بسم الله الذي لا يضر، رضيت بالله، يا حي يا قيوم، سبحان الله وبحمده،
      (المساء: أعوذ بكلمات الله) والصلاة على النبي */
-  var base=(d.id===30)?[0,1,2,4,8,11,12,13,16,19,20]:[0,1,2,4,8,11,12,13,16,22];
+  var base=(d.id===30)?[0,1,2,3,4,6,10,13,14,15,18,21,22]:[0,1,2,3,4,6,10,13,14,15,18,24];
   return base.filter(function(j){ return j<d.items.length; });
 }
 function istidrakDone(d){ var o=istidrakOrder(d); for(var k=0;k<o.length;k++) if(dhikrState(d.id,o[k])<d.items[o[k]].c) return false; return o.length>0; }
@@ -2313,15 +2377,15 @@ function shareDhikr(doorId,idx){
     g.addColorStop(0,'#132234'); g.addColorStop(.55,'#101C2B'); g.addColorStop(1,'#0B1520');
     x.fillStyle=g; x.fillRect(0,0,W,H);
     /* إطار ذهبي مزدوج */
-    x.strokeStyle='#D4AF70';
+    x.strokeStyle='#E8A33D';
     x.globalAlpha=.30; x.lineWidth=2; x.strokeRect(34,34,W-68,H-68);
     x.globalAlpha=.55; x.lineWidth=1.6; x.strokeRect(52,52,W-104,H-104);
     x.globalAlpha=1;
     /* معين ذهبي أعلى */
     x.save(); x.translate(W/2,150); x.rotate(Math.PI/4);
-    x.strokeStyle='#D4AF70'; x.lineWidth=2.4; x.strokeRect(-13,-13,26,26);
+    x.strokeStyle='#E8A33D'; x.lineWidth=2.4; x.strokeRect(-13,-13,26,26);
     x.restore();
-    x.fillStyle='#D4AF70'; x.textAlign='center'; x.textBaseline='middle';
+    x.fillStyle='#E8A33D'; x.textAlign='center'; x.textBaseline='middle';
     x.font='600 34px '+FQ;
     x.fillText(d.title||'ذكر', W/2, 240);
     /* النص */
@@ -2332,10 +2396,10 @@ function shareDhikr(doorId,idx){
       lh=Math.round(fs*1.95);
     } while(lines.length*lh > 780 && fs>26 && (fs-=3)>26);
     var startY=Math.round(H/2 - (lines.length*lh)/2 + lh/2) - 10;
-    x.fillStyle='#F5F1E8'; x.textAlign='center'; x.textBaseline='middle';
+    x.fillStyle='#FFF6E0'; x.textAlign='center'; x.textBaseline='middle';
     for(i=0;i<lines.length;i++) x.fillText(lines[i], W/2, startY+i*lh);
     /* التذييل */
-    x.fillStyle='#D4AF70'; x.font='600 32px '+FQ; x.fillText('ديننا', W/2, H-190);
+    x.fillStyle='#E8A33D'; x.font='600 32px '+FQ; x.fillText('ديننا', W/2, H-190);
     x.fillStyle='rgba(245,241,232,.62)'; x.font='400 24px '+FQ;
     x.fillText('أذكار من «حصن المسلم»', W/2, H-145);
     if(it.c>1){ x.fillStyle='rgba(245,241,232,.5)'; x.font='400 22px '+FQ; x.fillText('تُقال '+arNum(it.c)+' مرات', W/2, H-108); }
@@ -2390,6 +2454,7 @@ function viewDoor(id,istidrak){
     h+='<div class="dhpos"><span>الذكر <b class="num">'+arNum(pos+1)+'</b> من <b class="num">'+arNum(tot)+'</b></span>'+
        '<span class="dhpos-bar"><span style="width:'+(tot?Math.round((pos+1)/tot*100):0)+'%"></span></span></div>';
     h+='<div class="dh dhone'+(done?' done':'')+'" data-door="'+id+'" data-idx="'+jj+'" data-c="'+it.c+'">'+
+      (it.title?'<div class="dhtitle">'+esc(it.title)+'</div>':'')+
       '<div class="txt">'+esc(it.t)+'</div>'+
       (it.src?'<div class="dbsrc">'+esc(it.src)+'</div>':'')+
       (it.note?'<div class="dbnote">'+esc(it.note).replace(/\n/g,'<br>')+'</div>':'')+
@@ -2415,7 +2480,7 @@ function viewDoor(id,istidrak){
     for(var k=0;k<tot;k++){
       var oi=order[k], ov=dhikrState(id,oi), od=ov>=d.items[oi].c;
       h+='<button type="button" class="dhjump'+(k===pos?' cur':'')+(od?' done':'')+'" data-pos="'+k+'">'+
-         '<span class="num">'+arNum(k+1)+'</span><span class="dj-t">'+esc(d.items[oi].t.slice(0,60))+'…</span>'+
+         '<span class="num">'+arNum(k+1)+'</span><span class="dj-t">'+esc(d.items[oi].title||d.items[oi].t.slice(0,60))+(d.items[oi].title?'':'…')+'</span>'+
          '<span class="dj-s">'+(od?'✓':arNum(ov)+'/'+arNum(d.items[oi].c))+'</span></button>';
     }
     h+='</div></details>';
@@ -2757,7 +2822,7 @@ window.addEventListener('hashchange',function(){ rqStop(); });
 var RQ_CSS='<style>'+
   '.rq-a{display:flex;align-items:center;gap:9px;margin:11px 0 3px}'+
   '.rq-b{width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:rgba(212,175,112,.16);color:var(--gold-ink);font-size:14px;display:flex;align-items:center;justify-content:center;flex:0 0 auto;cursor:pointer}'+
-  '.rq-a.on .rq-b{background:var(--gold);color:#123F35;border-color:var(--gold)}'+
+  '.rq-a.on .rq-b{background:var(--gold);color:#0C4A42;border-color:var(--gold)}'+
   '.rq-bar{flex:1;height:7px;border-radius:99px;background:rgba(18,63,53,.16);overflow:hidden;cursor:pointer}'+
   '.rq-bar>i{display:block;height:100%;width:0;background:var(--gold);border-radius:99px;transition:width .18s linear}'+
   '.rq-time{font-size:var(--fs-11);color:var(--ink-3);min-width:70px;text-align:left;font-variant-numeric:tabular-nums}'+
@@ -5852,6 +5917,7 @@ function route(){
   if(r==='report') return viewReport();
   if(r==='settings') return viewSettings();
   if(r==='notifications') return viewNotifications();
+  if(r==='baqara'){ navBar('quran'); if(window.DeennaV221) return window.DeennaV221.renderBaqara(); return viewNotFound(h); }
   if(r==='notebook'){ navBar('more'); if(window.DeennaV200) return a?window.DeennaV200.renderNoteEdit(a):window.DeennaV200.renderNotebook(); return viewNotFound(h); }
   if(r==='qada'){ navBar('more'); if(window.DeennaV200) return window.DeennaV200.renderQada(); return viewNotFound(h); }
   if(r==='favorites'){ navBar('more'); if(window.DeennaV200) return window.DeennaV200.renderFavorites(); return viewNotFound(h); }
@@ -6334,6 +6400,11 @@ if('serviceWorker' in navigator){
   var swReloaded=false, swHadCtrl=!!navigator.serviceWorker.controller;
   navigator.serviceWorker.addEventListener('controllerchange',function(){
     if(!swHadCtrl){ swHadCtrl=true; return; }
+    /* إعادة التحميل بس لما المستخدم يدوس «تحديث» (deenna-update.js)،
+       مش لوحده في نص ما هو بيقرأ أو بيصلّي */
+    var accepted=false;
+    try{ accepted=!!sessionStorage.getItem('deenna.updateAccepted'); }catch(e){}
+    if(!accepted) return;
     if(swReloaded) return;
     swReloaded=true;
     try{ location.reload(); }catch(e){}

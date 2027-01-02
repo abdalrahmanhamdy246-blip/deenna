@@ -1,0 +1,79 @@
+/* ديننا v221 — مفكرتي وورد البقرة بهوية نور الفجر */
+.v221-hero{position:relative;overflow:hidden;border-radius:38px 38px 30px 30px;margin:4px 0 14px;
+  background:linear-gradient(160deg,var(--hero-1),var(--hero-2) 55%,var(--hero-3));color:#FFF6E0;
+  box-shadow:0 18px 38px rgba(8,51,46,.28);padding:20px 18px}
+.v221-sun{position:absolute;inset-inline-end:-34px;top:-44px;width:150px;height:150px;border-radius:50%;
+  background:radial-gradient(circle,#F6C453 0 34%,rgba(246,196,83,.35) 55%,transparent 72%)}
+.v221-hero-in{position:relative;display:flex;gap:14px;align-items:center;justify-content:space-between}
+.v221-title{font-size:30px;font-weight:800;line-height:1.2}
+.v221-hero p{margin:4px 0 0;opacity:.92;font-size:14px}
+.v221-hero-sub{font-weight:700;color:#F6C453}
+.v221-ring{position:relative;width:78px;height:78px;flex:0 0 78px}
+.v221-ring svg{width:78px;height:78px;transform:rotate(-90deg)}
+.v221-ring circle{fill:none;stroke-width:7}
+.v221-ring-bg{stroke:rgba(255,246,224,.25)}
+.v221-ring-fg{stroke:#F6C453;stroke-linecap:round;transition:stroke-dashoffset .5s}
+.v221-ring b{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:17px}
+.v221-bq-card{display:flex;gap:12px;align-items:center;text-decoration:none;color:var(--ink);
+  background:var(--surface);border:1px solid var(--gold-line);border-radius:30px 30px 24px 24px;
+  box-shadow:var(--card-shadow);padding:14px;margin-bottom:14px}
+.v221-bq-ic{flex:0 0 52px;width:52px;height:52px;border-radius:18px;display:flex;align-items:center;justify-content:center;
+  background:linear-gradient(160deg,var(--hero-1),var(--hero-3))}
+.v221-bq-ic svg{width:36px;height:36px}
+.v221-bq-in{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
+.v221-bq-in b{font-size:17px;color:var(--emerald-ink)}
+.v221-bq-in i{font-style:normal;font-size:13px;color:var(--text-muted)}
+.v221-bar{display:block;height:8px;border-radius:99px;background:var(--surface-alt);overflow:hidden;margin-top:5px}
+.v221-bar>span{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#E8A33D,#F6C453);transition:width .4s}
+.v221-bar.big{height:11px;margin:8px 0 12px}
+.v221-card{padding:16px}
+.v221-h{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.v221-h b{font-size:18px;color:var(--emerald-ink)}
+.v221-h span{font-size:13px;color:var(--text-muted);font-weight:700}
+.v221-add{display:flex;flex-direction:column;gap:9px;margin-bottom:10px}
+.v221-add input[type=text]{width:100%;box-sizing:border-box;padding:13px 14px;border-radius:16px;
+  border:1px solid var(--border);background:var(--surface);color:var(--ink);font:inherit;font-size:16px}
+.v221-add-row{display:flex;gap:9px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.v221-pris{display:flex;gap:6px}
+.v221-pri-btn{border:1px solid var(--border);background:var(--surface);color:var(--ink);border-radius:999px;
+  padding:8px 12px;font:inherit;font-size:13px;font-weight:700;cursor:pointer;min-height:40px}
+.v221-pri-btn.on{background:var(--emerald);color:#FFF6E0;border-color:var(--emerald)}
+.v221-add input[type=time]{padding:9px 10px;border-radius:14px;border:1px solid var(--border);
+  background:var(--surface);color:var(--ink);font:inherit;min-height:40px}
+.v221-quick{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:6px}
+.v221-quick span{font-size:13px;color:var(--text-muted);font-weight:700}
+.v221-chip{border:1px dashed var(--gold-line);background:transparent;color:var(--gold-ink);border-radius:999px;
+  padding:7px 11px;font:inherit;font-size:13px;font-weight:700;cursor:pointer;min-height:36px}
+.v221-task{display:flex;gap:9px;align-items:center;padding:11px 4px;border-top:1px solid var(--border)}
+.v221-task.carried{opacity:.92}
+.v221-check{flex:0 0 34px;width:34px;height:34px;border-radius:50%;border:2px solid var(--gold-line);
+  background:var(--surface);color:#FFF6E0;font-size:17px;font-weight:800;cursor:pointer}
+.v221-task.done .v221-check{background:var(--emerald);border-color:var(--emerald)}
+.v221-task-in{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.v221-task-in b{font-size:16px;overflow-wrap:anywhere}
+.v221-task.done .v221-task-in b{text-decoration:line-through;opacity:.55}
+.v221-task-in i{font-style:normal;font-size:12.5px;color:var(--text-muted)}
+.v221-ic{flex:0 0 38px;width:38px;height:38px;border:0;background:transparent;font-size:16px;cursor:pointer;border-radius:12px}
+.v221-mini{border:1px solid var(--gold-line);background:transparent;color:var(--gold-ink);border-radius:999px;
+  padding:7px 11px;font:inherit;font-size:12.5px;font-weight:800;cursor:pointer;min-height:36px;white-space:nowrap}
+.v221-carried-h{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:10px 0 2px;flex-wrap:wrap}
+.v221-carried-h b{font-size:14px;color:var(--gold-ink)}
+.v221-empty{text-align:center;color:var(--text-muted);padding:16px 8px 8px;font-size:14.5px}
+.v221-bq-note{color:var(--text-muted);font-size:14px;margin:0 0 12px}
+.v221-bq-btns{display:flex;gap:9px;margin:10px 0}
+.v221-bq-btns .btn{flex:1}
+.v221-plans{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0 14px}
+.v221-plan{border:1px solid var(--border);background:var(--surface);color:var(--ink);border-radius:18px;
+  padding:10px 6px;font:inherit;font-weight:800;font-size:14.5px;cursor:pointer;display:flex;flex-direction:column;gap:2px;min-height:56px}
+.v221-plan i{font-style:normal;font-size:11.5px;color:var(--text-muted);font-weight:600}
+.v221-plan.on{background:var(--emerald);color:#FFF6E0;border-color:var(--emerald)}
+.v221-plan.on i{color:#F6C453}
+.v221-days{display:flex;flex-direction:column}
+.v221-day{display:flex;gap:10px;align-items:center;padding:9px 4px;border-top:1px solid var(--border)}
+.v221-day span{flex:0 0 32px;width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+  background:var(--surface-alt);color:var(--text-muted);font-weight:800;font-size:13px}
+.v221-day.done span{background:var(--emerald);color:#FFF6E0}
+.v221-day.now span{background:#F6C453;color:#08332E}
+.v221-day b{flex:1;font-size:14.5px}
+.v221-day.now b{color:var(--emerald-ink)}
+.v221-day i{font-style:normal;font-size:13px;color:var(--text-muted)}

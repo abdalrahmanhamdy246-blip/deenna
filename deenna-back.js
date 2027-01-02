@@ -13,7 +13,7 @@
     search: "quran", "tafsir-search": "quran", hifz: "quran", tilawa: "quran",
     "khatma-plan": "quran", goto: "quran",
     "mushaf-page": "mushafs",
-    tasbih: "adhkar",
+    tasbih: "adhkar", baqara: "quran", notebook: "more",
     fasting: "prayer", "ramadan-calendar": "prayer", ramadan: "prayer"
   };
   function parts() {

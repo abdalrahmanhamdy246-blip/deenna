@@ -12,7 +12,7 @@
 </script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>ديننا — مواقيت الصلاة والأذان والقرآن الكريم</title>
-<meta name="theme-color" content="#0f4635">
+<meta name="theme-color" content="#0C4A42">
 <meta name="description" content="مواقيت الصلاة والأذان في مصر، القرآن الكريم، الأذكار والتسبيح، اتجاه القبلة، ودروس الفقه والسيرة والمسابقات. تطبيق ديننا مجاني وبدون إعلانات.">
 <meta name="robots" content="index,follow">
 <meta name="google-site-verification" content="IwIvskG5HijqAXHkNV3JT_iHbejR7WhqOc030x1W8FM" />
@@ -56,13 +56,14 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Amiri+Quran&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="manifest" href="deenna-manifest.webmanifest">
-<link rel="icon" href="deenna-favicon.ico" sizes="any">
+<link rel="icon" type="image/png" href="deenna-logo.png?v=220">
 <link rel="icon" type="image/png" sizes="192x192" href="deenna-icon-192.png?v=117">
 <link rel="apple-touch-icon" href="deenna-touch-180.png?v=117">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="ديننا">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
+<script>window.DEENNA_BUILD='v221';</script>
 <script src="fonts.js"></script>
 <script>
 /* المظهر قبل أول رسم — عشان ما يحصلش فلاش بالألوان الغلط */
@@ -70,8 +71,8 @@
   var s=JSON.parse(localStorage.getItem('deenna.settings')||'{}')||{};
   /* أول تشغيل = ليلي. بنكتب الاختيار في الإعدادات هنا عشان التطبيق نفسه
      يقراه من أول لحظة، وبعدها المستخدم يغيّره من الإعدادات زي ما يحب */
-  if(!s.theme){ s.theme='dark'; try{ localStorage.setItem('deenna.settings', JSON.stringify(s)); }catch(e){} }
-  var m=s.theme||'dark';
+  if(!s.theme){ s.theme='light'; try{ localStorage.setItem('deenna.settings', JSON.stringify(s)); }catch(e){} }
+  var m=s.theme||'light';
   var d=(m==='dark')||(m==='system'&&window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches);
   document.documentElement.setAttribute('data-theme', d?'dark':'light');
 }catch(e){}})();
@@ -80,9 +81,11 @@
 <link rel="stylesheet" href="home119.css?v=5">
 <link rel="stylesheet" href="mushaf1.css?v=2">
 <link rel="stylesheet" href="improve.css?v=36">
+<link rel="stylesheet" href="noor220.css?v=1">
+<link rel="stylesheet" href="v221.css?v=1">
 </head>
 <body>
-<div id="splash" aria-hidden="true"><div class="spl-in"><img src="deenna-icon-192.png" alt="" class="spl-ic"><div class="spl-n">ديننا</div><div class="spl-t">ديننا... نور حياتنا</div></div></div>
+<div id="splash" aria-hidden="true"><div class="spl-in"><img src="deenna-logo.png?v=220" alt="" class="spl-ic"><div class="spl-n">ديننا</div><div class="spl-t">ديننا... نور حياتنا</div></div></div>
 <div id="app" class="app"></div>
 <nav id="nav" class="nav" aria-label="أقسام التطبيق"></nav>
 <div id="sheet" class="sheet" hidden></div>
@@ -96,6 +99,6 @@
 <script src="learn-refs.js"></script>
 <script src="deenna-push.js?v=2"></script>
 <script src="audio/sounds.js?v=2"></script>
-<script src="roadmap-a.js"></script><script src="roadmap-b.js"></script><script src="roadmap-c.js"></script><script src="app152.js?v=50"></script><script src="deenna-back.js?v=3"></script><script src="deenna-account.js?v=4"></script><script src="deenna-quran-plus.js?v=8"></script><script src="deenna-women.js?v=14"></script><script src="deenna-mushafs.js?v=4"></script><script src="deenna-kids.js?v=2"></script><script src="deenna-izni-audio-data.js?v=2"></script><script src="deenna-izni-audio.js?v=3"></script><script src="deenna-izni.js?v=2"></script><script src="deenna-dhikr-reminders.js?v=2"></script><script src="deenna-v200-sections.js?v=1"></script>
+<script src="roadmap-a.js"></script><script src="roadmap-b.js"></script><script src="roadmap-c.js"></script><script src="app152.js?v=52"></script><script src="deenna-back.js?v=3"></script><script src="deenna-account.js?v=4"></script><script src="deenna-quran-plus.js?v=8"></script><script src="deenna-women.js?v=14"></script><script src="deenna-mushafs.js?v=4"></script><script src="deenna-kids.js?v=2"></script><script src="deenna-izni-audio-data.js?v=2"></script><script src="deenna-izni-audio.js?v=3"></script><script src="deenna-izni.js?v=2"></script><script src="deenna-dhikr-reminders.js?v=2"></script><script src="deenna-v200-sections.js?v=1"></script><script src="deenna-v221.js?v=1"></script><script src="deenna-update.js?v=1"></script>
 </body>
 </html>

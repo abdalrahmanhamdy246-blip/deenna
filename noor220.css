@@ -1,0 +1,97 @@
+/* ===== v220 «نور الفجر» — هوية ديننا الجديدة (معاينة) =====
+   عاجي دافئ + ذهبي شمس + أخضر مزرق عميق، كروت مقوسة، تابات داكنة عائمة.
+   الوضع الليلي نسخة ليلية من نفس الهوية، مش هوية تانية. */
+:root{
+  --navy:#08332E; --emerald:#0C4A42; --gold:#E8A33D; --ivory:#FFF6E0; --gray:#EFE3C8;
+  --bg:#FAF0DA; --surface:#FFFDF6; --surface-alt:#F6EAD0; --border:#EAD9B4;
+  --primary:#0C4A42; --accent:#9A6206; --text:#17352F; --text-muted:#5E7268;
+  --surface-2:var(--surface-alt); --ink:var(--text); --ink-2:var(--text-muted); --ink-3:var(--text-muted);
+  --line:var(--border); --line-2:var(--border);
+  --gold-ink:#9A6206; --emerald-ink:#0C4A42; --gold-line:rgba(232,163,61,.55);
+  --card-shadow:0 12px 28px rgba(122,84,20,.10);
+  --nav-bg:#08332E; --paper:var(--surface); --muted:var(--text-muted);
+  --hero-1:#11685A; --hero-2:#0C4A42; --hero-3:#062A25; --pattern-op:.08;
+  --r-sm:13px; --r-md:16px; --r-lg:20px; --r-xl:24px; --r-card:28px; --r-hero:34px;
+  --nav-h:60px;
+}
+html[data-theme='dark']{
+  --bg:#06231F; --surface:#0C352F; --surface-alt:#11453D; --border:#1E5A4E;
+  --primary:#2E9B84; --accent:#F2B84B; --text:#FFF6E0; --text-muted:#B9CFC2;
+  --surface-2:var(--surface-alt); --paper:var(--surface);
+  --ink:var(--text); --ink-2:var(--text-muted); --ink-3:var(--text-muted); --muted:var(--text-muted);
+  --line:var(--border); --line-2:var(--border);
+  --gold:#F2B84B; --gold-ink:#F2B84B; --emerald-ink:#5FD3B8; --gold-line:rgba(242,184,75,.5);
+  --card-shadow:0 14px 32px rgba(0,0,0,.42); --nav-bg:#041A16;
+  --hero-1:#11685A; --hero-2:#0C4A42; --hero-3:#041F1B; --pattern-op:.12;
+}
+/* شمس طالعة من فوق الصفحة */
+body{background:
+  radial-gradient(560px 300px at 88% -90px, rgba(242,184,75,.50), rgba(242,184,75,0) 68%),
+  radial-gradient(420px 260px at 4% -70px, rgba(232,163,61,.28), rgba(232,163,61,0) 70%),
+  var(--bg)}
+html[data-theme='dark'] body{background:
+  radial-gradient(560px 300px at 88% -90px, rgba(242,184,75,.16), rgba(242,184,75,0) 68%),
+  var(--bg)}
+/* كروت مقوسة بقوس علوي */
+.card,.dh,.qcard,.pmcard,.note,.hgroup203{border-radius:30px 30px 24px 24px;border:1px solid var(--border);box-shadow:var(--card-shadow)}
+.hero{border-radius:38px 38px 30px 30px;background:linear-gradient(160deg,var(--hero-1),var(--hero-2) 55%,var(--hero-3));box-shadow:0 18px 38px rgba(8,51,46,.28)}
+.hero .time{color:#F7C96B}
+.hero .bar i{background:linear-gradient(to left,#F2B84B,#F7D894)}
+.tile,.htile203,.seccard{border-radius:26px 26px 20px 20px}
+.qrow,.row .ic,.hrow203 .hr-ico{border-radius:16px}
+.hrow203{border-top-color:rgba(232,163,61,.25)}
+.hg-head b{color:var(--gold-ink)}
+.search,.home-search-box{border-radius:20px;border:1px solid var(--border);box-shadow:var(--card-shadow)}
+.btn{border-radius:999px;background:var(--emerald);color:#FFF6E0}
+.btn.gold{background:linear-gradient(180deg,#F7C96B,#E8A33D);color:#3A2703}
+.btn.ghost{background:var(--surface);color:var(--ink);border:1px solid var(--border)}
+html[data-theme='dark'] .btn:not(.ghost):not(.gold){background:linear-gradient(180deg,#F7C96B,#E8A33D);color:#3A2703}
+.chip,.pill{border-radius:999px}
+.sectabs{border-bottom-color:rgba(232,163,61,.35)}
+.sectabs a.on{color:var(--gold-ink);border-bottom-color:#E8A33D}
+.sheet-in{border-radius:32px 32px 0 0}
+.toast span{background:#08332E;color:#FFF6E0;border:1px solid rgba(242,184,75,.5)}
+/* الترويسة واللوجو: شمس داخل قوس */
+.brand .mark{width:44px;height:44px;border-radius:12px;overflow:hidden;box-shadow:0 8px 20px rgba(8,51,46,.25)}
+.brand .mark img{width:100%;height:100%;display:block}
+.brand .bt{color:var(--emerald-ink);font-weight:800}
+html[data-theme='dark'] .brand .bt{color:#FFF6E0}
+.iconbtn{border-radius:16px;background:var(--surface);border:1px solid var(--border);color:var(--emerald-ink);box-shadow:var(--card-shadow)}
+#splash .spl-ic{border-radius:24px;box-shadow:0 16px 40px rgba(8,51,46,.30)}
+#splash .spl-n{color:var(--emerald-ink)}
+html[data-theme='dark'] #splash .spl-n{color:#F2B84B}
+/* التابات: شريط داكن عائم، النشط كبسولة ذهبية، أيقونة أكبر عشان المصحف يبان */
+.nav{left:10px!important;right:10px!important;bottom:calc(10px + var(--safe-bottom));height:60px;padding:5px;
+  border-radius:999px;background:linear-gradient(180deg,#0C4A42,#062A25);
+  border:1px solid rgba(242,184,75,.45);box-shadow:0 14px 34px rgba(8,51,46,.38);overflow:hidden}
+.nav-inner{height:100%}
+.nav a,.nav button{flex:1 1 0;min-width:0;gap:1px;padding:3px 0 2px;border-radius:999px;
+  font-size:10.5px;line-height:1.1;min-height:50px;color:rgba(255,246,224,.68)}
+.nav a .tabic,.nav button .tabic{width:26px;height:26px;display:grid;place-items:center}
+.nav a .tabic svg,.nav button .tabic svg{width:26px;height:26px}
+.nav a.on,.nav button.on{background:linear-gradient(145deg,#F7C96B,#E8A33D);color:#08332E;
+  box-shadow:0 5px 16px rgba(232,163,61,.45);font-weight:800}
+.nav a.on::after,.nav button.on::after{display:none}
+.page,.app{padding-bottom:calc(var(--nav-h) + var(--safe-bottom) + 42px)}
+.mplayer{bottom:calc(var(--nav-h) + var(--safe-bottom) + 20px)}
+/* المصحف: إطار مقوس وذهبي حوالين الصفحة */
+.msh.paper .pg-frame,.msh-read.paper .pg-frame{border-radius:30px 30px 22px 22px}
+html[data-theme='dark'] .msh.paper .pg-frame,html[data-theme='dark'] .msh-read.paper .pg-frame{
+  box-shadow:0 14px 36px rgba(0,0,0,.5),0 0 0 1px rgba(242,184,75,.35)}
+/* شريط التحديث بهوية نور الفجر */
+#deennaUpdateBar{background:#0C4A42!important;border-color:rgba(242,184,75,.55)!important}
+#deennaUpdateBtn{background:linear-gradient(180deg,#F7C96B,#E8A33D)!important;color:#08332E!important}
+@media (prefers-reduced-motion: reduce){.nav a,.nav button{transition:none}}
+/* شريط الرجوع الموحد بهوية نور الفجر */
+#dBackBar{background:rgba(250,240,218,.92)!important;backdrop-filter:blur(8px)}
+html[data-theme='dark'] #dBackBar{background:rgba(6,35,31,.94)!important}
+#dBackBtn{background:linear-gradient(180deg,#F7C96B,#E8A33D)!important;color:#08332E!important;box-shadow:0 5px 16px rgba(232,163,61,.35)}
+.dExitCard{background:#FFFDF6!important;color:#17352F!important;border-radius:30px 30px 0 0!important}
+html[data-theme='dark'] .dExitCard{background:#0C352F!important;color:#FFF6E0!important}
+#dExitYes{background:linear-gradient(180deg,#F7C96B,#E8A33D)!important;color:#08332E!important}
+#dExitNo{color:inherit!important;border:1px solid #E8A33D!important}
+/* كبسولات اختيار المصحف/الروايات واضحة في الفاتح والداكن */
+.chip{background:var(--surface);color:var(--ink);border:1px solid var(--border)}
+.chip.on{background:#0C4A42;color:#FFF6E0;border-color:#E8A33D}
+html[data-theme='dark'] .chip{background:rgba(255,246,224,.08);color:var(--ink-2)}
+html[data-theme='dark'] .chip.on{background:linear-gradient(180deg,#F7C96B,#E8A33D);color:#08332E}
